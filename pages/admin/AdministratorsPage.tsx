@@ -131,6 +131,9 @@ export default function AdministratorsPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [processingInvitationId, setProcessingInvitationId] = useState<
+    string | null
+  >(null);
 
   const [showInviteForm, setShowInviteForm] = useState(false);
 
@@ -143,6 +146,10 @@ export default function AdministratorsPage() {
   const [error, setError] = useState("");
 
   const [search, setSearch] = useState("");
+
+  // -----------------------------------------------------
+  // LOAD ADMINISTRATOR DATA
+  // -----------------------------------------------------
 
   const loadData = useCallback(async (isRefresh = false) => {
     if (isRefresh) {
@@ -189,6 +196,10 @@ export default function AdministratorsPage() {
       setLoading(false);
     }
   }, [canManage, loadData]);
+
+  // -----------------------------------------------------
+  // CREATE ADMINISTRATOR INVITATION
+  // -----------------------------------------------------
 
   const handleInvite = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -237,6 +248,10 @@ export default function AdministratorsPage() {
     }
   };
 
+  // -----------------------------------------------------
+  // UPDATE ADMINISTRATOR STATUS
+  // -----------------------------------------------------
+
   const handleStatusChange = async (
     admin: Administrator,
     newStatus: AdminStatus
@@ -253,9 +268,9 @@ export default function AdministratorsPage() {
     setNotice("");
 
     try {
-      const response = await apiRequest<ApiResponse<{
-        administrator: Administrator;
-      }>>(`/admin/administrators/${admin.id}/status`, {
+      const response = await apiRequest<
+        ApiResponse<{ administrator: Administrator }>
+      >(`/admin/administrators/${admin.id}/status`, {
         method: "PATCH",
         body: JSON.stringify({ status: newStatus }),
       });
@@ -272,6 +287,10 @@ export default function AdministratorsPage() {
     }
   };
 
+  // -----------------------------------------------------
+  // REVOKE ADMINISTRATOR INVITATION
+  // -----------------------------------------------------
+
   const handleRevokeInvitation = async (invitation: Invitation) => {
     const confirmed = window.confirm(
       `Are you sure you want to revoke the invitation for ${
@@ -283,6 +302,7 @@ export default function AdministratorsPage() {
 
     setError("");
     setNotice("");
+    setProcessingInvitationId(invitation.id);
 
     try {
       const response = await apiRequest<ApiResponse<unknown>>(
@@ -301,8 +321,56 @@ export default function AdministratorsPage() {
           ? err.message
           : "Unable to revoke invitation."
       );
+    } finally {
+      setProcessingInvitationId(null);
     }
   };
+
+  // -----------------------------------------------------
+  // RESEND ADMINISTRATOR INVITATION
+  // -----------------------------------------------------
+
+  const handleResendInvitation = async (invitation: Invitation) => {
+    const recipientEmail =
+      invitation.adminUser?.email ?? "this administrator";
+
+    const confirmed = window.confirm(
+      `Send a new invitation email to ${recipientEmail}?`
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+    setNotice("");
+    setProcessingInvitationId(invitation.id);
+
+    try {
+      const response = await apiRequest<ApiResponse<unknown>>(
+        `/admin/administrators/invitations/${invitation.id}/resend`,
+        {
+          method: "POST",
+        }
+      );
+
+      setNotice(
+        response.message || "Invitation email sent successfully."
+      );
+
+      await loadData(true);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to resend administrator invitation."
+      );
+    } finally {
+      setProcessingInvitationId(null);
+    }
+  };
+
+  // -----------------------------------------------------
+  // COPY INVITATION LINK
+  // -----------------------------------------------------
 
   const handleCopyInvitation = async () => {
     try {
@@ -312,6 +380,10 @@ export default function AdministratorsPage() {
       setError("Unable to copy the invitation link.");
     }
   };
+
+  // -----------------------------------------------------
+  // FILTER AND CALCULATE DATA
+  // -----------------------------------------------------
 
   const filteredAdministrators = administrators.filter((admin) => {
     const searchValue = search.toLowerCase();
@@ -332,6 +404,10 @@ export default function AdministratorsPage() {
       new Date(invitation.expiresAt) > new Date()
   );
 
+  // -----------------------------------------------------
+  // ACCESS CONTROL
+  // -----------------------------------------------------
+
   if (!canManage) {
     return (
       <section className="admin-management-page">
@@ -347,8 +423,14 @@ export default function AdministratorsPage() {
     );
   }
 
+  // -----------------------------------------------------
+  // PAGE
+  // -----------------------------------------------------
+
   return (
     <section className="admin-management-page">
+      {/* PAGE HEADER */}
+
       <div className="admin-management-header">
         <div>
           <span className="admin-management-eyebrow">
@@ -394,10 +476,13 @@ export default function AdministratorsPage() {
         </div>
       </div>
 
+      {/* ERROR MESSAGE */}
+
       {error && (
         <div className="admin-management-alert admin-management-alert-error">
           <AlertCircle size={18} />
           <span>{error}</span>
+
           <button
             type="button"
             onClick={() => setError("")}
@@ -408,10 +493,13 @@ export default function AdministratorsPage() {
         </div>
       )}
 
+      {/* SUCCESS MESSAGE */}
+
       {notice && (
         <div className="admin-management-alert admin-management-alert-success">
           <CheckCircle2 size={18} />
           <span>{notice}</span>
+
           <button
             type="button"
             onClick={() => setNotice("")}
@@ -422,14 +510,18 @@ export default function AdministratorsPage() {
         </div>
       )}
 
+      {/* INVITATION LINK */}
+
       {invitationUrl && (
         <div className="admin-management-invitation-link">
           <div>
             <strong>Invitation link ready</strong>
+
             <p>
               Share this link with the invited administrator.
               It expires after 48 hours.
             </p>
+
             <code>{invitationUrl}</code>
           </div>
 
@@ -443,6 +535,8 @@ export default function AdministratorsPage() {
           </button>
         </div>
       )}
+
+      {/* INVITATION FORM */}
 
       {showInviteForm && canInvite && (
         <div className="admin-management-panel">
@@ -469,6 +563,7 @@ export default function AdministratorsPage() {
             <div className="admin-management-form-grid">
               <label>
                 Full name
+
                 <input
                   type="text"
                   value={name}
@@ -481,6 +576,7 @@ export default function AdministratorsPage() {
 
               <label>
                 Email address
+
                 <input
                   type="email"
                   value={email}
@@ -493,12 +589,14 @@ export default function AdministratorsPage() {
 
               <label>
                 Administrator role
+
                 <select
                   value={roleId}
                   onChange={(event) => setRoleId(event.target.value)}
                   required
                 >
                   <option value="">Select a role</option>
+
                   {roles
                     .filter(
                       (role) =>
@@ -533,6 +631,8 @@ export default function AdministratorsPage() {
         </div>
       )}
 
+      {/* MAIN CONTENT */}
+
       {loading ? (
         <div className="admin-management-loading">
           <RefreshCw size={23} className="admin-management-spinning" />
@@ -540,11 +640,14 @@ export default function AdministratorsPage() {
         </div>
       ) : (
         <>
+          {/* STATISTICS */}
+
           <div className="admin-management-stats">
             <div className="admin-management-stat-card">
               <div className="admin-management-stat-icon">
                 <Users size={21} />
               </div>
+
               <div>
                 <span>Total administrators</span>
                 <strong>{administrators.length}</strong>
@@ -555,6 +658,7 @@ export default function AdministratorsPage() {
               <div className="admin-management-stat-icon">
                 <CheckCircle2 size={21} />
               </div>
+
               <div>
                 <span>Active administrators</span>
                 <strong>
@@ -571,6 +675,7 @@ export default function AdministratorsPage() {
               <div className="admin-management-stat-icon">
                 <Clock size={21} />
               </div>
+
               <div>
                 <span>Pending invitations</span>
                 <strong>{pendingInvitations.length}</strong>
@@ -581,12 +686,15 @@ export default function AdministratorsPage() {
               <div className="admin-management-stat-icon">
                 <ShieldCheck size={21} />
               </div>
+
               <div>
                 <span>Available roles</span>
                 <strong>{roles.length}</strong>
               </div>
             </div>
           </div>
+
+          {/* ADMINISTRATOR ACCOUNTS */}
 
           <div className="admin-management-panel">
             <div className="admin-management-panel-header">
@@ -637,6 +745,7 @@ export default function AdministratorsPage() {
                           <div>
                             <strong>{admin.name}</strong>
                             <span>{admin.email}</span>
+
                             {admin.isSuperAdmin && (
                               <small>Super administrator</small>
                             )}
@@ -706,6 +815,8 @@ export default function AdministratorsPage() {
             </div>
           </div>
 
+          {/* ADMINISTRATOR ROLES */}
+
           <div className="admin-management-panel">
             <div className="admin-management-panel-header">
               <div>
@@ -736,6 +847,7 @@ export default function AdministratorsPage() {
                     <span>
                       {role._count.administrators} assigned administrator(s)
                     </span>
+
                     <span>
                       {role.permissions.length} permissions
                     </span>
@@ -743,7 +855,10 @@ export default function AdministratorsPage() {
 
                   <div className="admin-management-permissions">
                     {role.permissions.map(({ permission }) => (
-                      <span key={permission.id} title={permission.description ?? permission.key}>
+                      <span
+                        key={permission.id}
+                        title={permission.description ?? permission.key}
+                      >
                         {permission.key}
                       </span>
                     ))}
@@ -756,6 +871,8 @@ export default function AdministratorsPage() {
               )}
             </div>
           </div>
+
+          {/* ADMINISTRATOR INVITATIONS */}
 
           <div className="admin-management-panel">
             <div className="admin-management-panel-header">
@@ -780,27 +897,40 @@ export default function AdministratorsPage() {
                     <th>Created</th>
                     <th>Expires</th>
                     <th>Status</th>
-                    <th>Action</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
 
                 <tbody>
                   {invitations.map((invitation) => {
+                    const isExpired =
+                      new Date(invitation.expiresAt) <= new Date();
+
                     const isPending =
                       !invitation.acceptedAt &&
                       !invitation.revokedAt &&
-                      new Date(invitation.expiresAt) > new Date();
+                      !isExpired;
+
+                    const canResend =
+                      !invitation.acceptedAt &&
+                      !invitation.revokedAt &&
+                      invitation.adminUser?.status === "INVITED";
+
+                    const isProcessing =
+                      processingInvitationId === invitation.id;
 
                     const invitationStatus = invitation.acceptedAt
                       ? "Accepted"
                       : invitation.revokedAt
                         ? "Revoked"
-                        : new Date(invitation.expiresAt) <= new Date()
+                        : isExpired
                           ? "Expired"
                           : "Pending";
 
                     return (
                       <tr key={invitation.id}>
+                        {/* INVITEE */}
+
                         <td>
                           <div className="admin-management-person">
                             <div className="admin-management-avatar">
@@ -813,6 +943,7 @@ export default function AdministratorsPage() {
                               <strong>
                                 {invitation.adminUser?.name ?? "Unknown"}
                               </strong>
+
                               <span>
                                 {invitation.adminUser?.email ??
                                   "Administrator unavailable"}
@@ -821,6 +952,8 @@ export default function AdministratorsPage() {
                           </div>
                         </td>
 
+                        {/* INVITED BY */}
+
                         <td>
                           <div className="admin-management-inviter">
                             <strong>{invitation.invitedBy.name}</strong>
@@ -828,8 +961,12 @@ export default function AdministratorsPage() {
                           </div>
                         </td>
 
+                        {/* DATES */}
+
                         <td>{formatDate(invitation.createdAt)}</td>
                         <td>{formatDate(invitation.expiresAt)}</td>
+
+                        {/* INVITATION STATUS */}
 
                         <td>
                           <span
@@ -839,18 +976,44 @@ export default function AdministratorsPage() {
                           </span>
                         </td>
 
+                        {/* INVITATION ACTIONS */}
+
                         <td>
-                          {isPending ? (
-                            <button
-                              type="button"
-                              className="admin-management-danger-button"
-                              onClick={() =>
-                                void handleRevokeInvitation(invitation)
-                              }
-                            >
-                              <X size={15} />
-                              Revoke
-                            </button>
+                          {canResend ? (
+                            <div className="admin-management-invitation-actions">
+                              <button
+                                type="button"
+                                className="admin-management-secondary-button"
+                                onClick={() =>
+                                  void handleResendInvitation(invitation)
+                                }
+                                disabled={isProcessing}
+                              >
+                                <RefreshCw
+                                  size={15}
+                                  className={
+                                    isProcessing
+                                      ? "admin-management-spinning"
+                                      : ""
+                                  }
+                                />
+                                Resend
+                              </button>
+
+                              {isPending && (
+                                <button
+                                  type="button"
+                                  className="admin-management-danger-button"
+                                  onClick={() =>
+                                    void handleRevokeInvitation(invitation)
+                                  }
+                                  disabled={isProcessing}
+                                >
+                                  <X size={15} />
+                                  Revoke
+                                </button>
+                              )}
+                            </div>
                           ) : (
                             <span className="admin-management-protected">
                               —
