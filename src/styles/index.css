@@ -7839,3 +7839,10 @@ html.has-scroll-reveal [data-reveal].is-visible {
     align-items: flex-start;
   }
 }
+
+.admin-management-invitation-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
