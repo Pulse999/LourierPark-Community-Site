@@ -8,6 +8,7 @@ import {
   updateAdministratorStatus,
   getAdministratorInvitations,
   revokeAdministratorInvitation,
+  resendAdministratorInvitation,
 } from "../controllers/administrator.controller.js";
 
 import {
@@ -44,6 +45,11 @@ router.patch("/:id/status", updateAdministratorStatus);
 router.patch(
   "/invitations/:id/revoke",
   revokeAdministratorInvitation
+);
+
+router.post(
+  "/invitations/:id/resend",
+  resendAdministratorInvitation
 );
 
 export default router;
