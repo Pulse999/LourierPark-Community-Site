@@ -594,7 +594,7 @@ export default function AboutPage() {
               <div className="relative h-[340px] overflow-hidden bg-[#e9efea]">
 
                 <img
-                  src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=900&auto=format&fit=crop&q=85"
+                  src="/images/LP-stock-img.png"
                   alt="Placeholder portrait for the LourierPark ward councillor"
                   loading="lazy"
                   className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
@@ -649,70 +649,115 @@ export default function AboutPage() {
 
             </article>
 
-            {/* WEBSITE DEVELOPER */}
+           
+{/* WEBSITE DEVELOPER */}
 
-            <article
-              className="group overflow-hidden border border-[#092b40]/10 bg-[#f7f8f5] transition-all duration-500 hover:-translate-y-2 hover:shadow-xl"
-              data-about-reveal="card"
-            >
+<article
+  className="group overflow-hidden border border-[#092b40]/10 bg-[#f7f8f5] transition-all duration-500 hover:-translate-y-2 hover:shadow-xl"
+  data-about-reveal="card"
+>
+  {/* Developer portrait */}
 
-              <div className="relative h-[340px] overflow-hidden bg-[#e9efea]">
+  <div className="relative h-[340px] overflow-hidden bg-[#e9efea]">
 
-                <img
-                  src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=900&auto=format&fit=crop&q=85"
-                  alt="Placeholder portrait for the LourierPark website developer"
-                  loading="lazy"
-                  className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                />
+    <img
+      src="/images/Me.jpg"
+      alt="LourierPark website developer"
+      loading="lazy"
+      className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+    />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#092b40]/80 via-transparent to-transparent" />
+    <div className="absolute inset-0 bg-gradient-to-t from-[#092b40]/85 via-transparent to-transparent" />
 
-                <div className="absolute bottom-5 left-6">
+    <div className="absolute bottom-5 left-6">
+      <span className="inline-flex items-center gap-2 bg-white/15 px-3 py-2 text-[9px] font-bold tracking-[0.16em] text-white backdrop-blur-md">
+        <Code2 size={13} />
+        PLATFORM CREATOR
+      </span>
+    </div>
 
-                  <span className="inline-flex items-center gap-2 bg-white/15 px-3 py-2 text-[9px] font-bold tracking-[0.16em] text-white backdrop-blur-md">
-                    <Code2 size={13} />
-                    PLATFORM CREATOR
-                  </span>
+  </div>
 
-                </div>
+  {/* Developer information */}
 
-              </div>
+  <div className="p-7">
 
-              <div className="p-7">
+    <span className="eyebrow">
+      SOFTWARE ENGINEERING & TECHNOLOGY
+    </span>
 
-                <span className="eyebrow">
-                  DIGITAL INITIATIVE
-                </span>
+    <h3 className="mt-3 font-serif text-2xl text-[#092b40]">
+     IT · Software Engineer
+    </h3>
 
-                <h3 className="mt-3 font-serif text-2xl text-[#092b40]">
-                  Website Developer
-                </h3>
+    <p className="mt-2 text-xs font-semibold tracking-wide text-[#277a43]">
+      Cloud Computing · DevOps · Software Development
+    </p>
 
-                <p className="mt-4 text-sm leading-7 text-slate-600">
-                  The person behind the design and development
-                  of the LourierPark community website, bringing
-                  the idea of a shared digital neighbourhood
-                  resource to life.
-                </p>
+    <p className="mt-5 text-sm leading-7 text-slate-600">
+      The developer behind the LourierPark Community Platform.
+      A Software Engineering student passionate about building
+      reliable, secure and accessible digital solutions that
+      address real-world needs.
+    </p>
 
-                <div className="mt-6 border-t border-[#092b40]/10 pt-5">
+    <p className="mt-4 text-sm leading-7 text-slate-600">
+      With a growing foundation in full-stack software development,
+      Microsoft Azure and DevOps engineering, the focus extends
+      beyond writing code to designing, deploying and maintaining
+      dependable applications.
+    </p>
 
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#277a43]">
-                    <Code2 size={15} />
-                    Design &amp; Development
-                  </span>
+    {/* Technical focus */}
 
-                  <p className="mt-3 text-xs leading-6 text-slate-500">
-                    This platform was developed to make community
-                    information more accessible and give LourierPark
-                    residents a central place to stay connected.
-                  </p>
+    <div className="mt-6 border-t border-[#092b40]/10 pt-5">
 
-                </div>
+      <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#277a43]">
+        <Code2 size={15} />
+        Technical Focus
+      </span>
 
-              </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {[
+          "Software Engineering",
+          "Microsoft Azure",
+          "DevOps & CI/CD",
+          "GitHub Actions",
+          "Cloud Development",
+          "Application Security",
+        ].map((skill) => (
+          <span
+            key={skill}
+            className="border border-[#092b40]/10 bg-white px-3 py-2 text-[10px] font-medium text-slate-600"
+          >
+            {skill}
+          </span>
+        ))}
+      </div>
 
-            </article>
+    </div>
+
+    {/* Commitment */}
+
+    <div className="mt-6 border-l-2 border-[#eca02c] bg-[#e9efea] p-5">
+
+      <h4 className="text-sm font-semibold text-[#092b40]">
+        A commitment to the community
+      </h4>
+
+      <p className="mt-2 text-xs leading-6 text-slate-600">
+        This initiative reflects a commitment to applying
+        engineering knowledge responsibly, maintaining a
+        dependable digital resource and continuously improving
+        the technology that helps connect the LourierPark community.
+      </p>
+
+    </div>
+
+  </div>
+
+</article>
+
 
             {/* COMMUNITY LEADER */}
 
@@ -724,7 +769,7 @@ export default function AboutPage() {
               <div className="relative h-[340px] overflow-hidden bg-[#e9efea]">
 
                 <img
-                  src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=900&auto=format&fit=crop&q=85"
+                  src="/images/LP-stock-img.png"
                   alt="Placeholder portrait for a future community leader"
                   loading="lazy"
                   className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
