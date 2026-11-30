@@ -4,7 +4,8 @@ import type { Request, Response, NextFunction } from "express";
 import { AdminStatus } from "../generated/prisma/client.js";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import { prisma } from "../lib/prisma.js";
-
+import { createHash, randomBytes } from "node:crypto";
+import { sendAdminInvitationEmail } from "../utils/email.js";
 // -----------------------------------------------------
 // HELPERS
 // -----------------------------------------------------
@@ -464,6 +465,261 @@ export const revokeAdministratorInvitation = async (
       res.status(400).json({
         status: "error",
         message: "This invitation is no longer pending.",
+      });
+      return;
+    }
+
+    next(error);
+  }
+};
+
+
+// -----------------------------------------------------
+// RESEND ADMINISTRATOR INVITATION
+// -----------------------------------------------------
+
+export const resendAdministratorInvitation = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const currentAdmin = getCurrentAdmin(req);
+    const invitationId = getRouteParam(req.params.id);
+
+    if (!currentAdmin) {
+      res.status(401).json({
+        status: "error",
+        message: "Authentication required.",
+      });
+      return;
+    }
+
+    if (!invitationId) {
+      res.status(400).json({
+        status: "error",
+        message: "Invalid invitation ID.",
+      });
+      return;
+    }
+
+    const invitation = await prisma.adminInvitation.findUnique({
+      where: { id: invitationId },
+    });
+
+    if (!invitation) {
+      res.status(404).json({
+        status: "error",
+        message: "Invitation not found.",
+      });
+      return;
+    }
+
+    if (invitation.acceptedAt || invitation.revokedAt) {
+      res.status(400).json({
+        status: "error",
+        message: "This invitation has already been accepted or revoked.",
+      });
+      return;
+    }
+
+    const invitedAdmin = await prisma.adminUser.findUnique({
+      where: { id: invitation.adminUserId },
+      include: {
+        roles: {
+          include: {
+            role: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!invitedAdmin || invitedAdmin.status !== AdminStatus.INVITED) {
+      res.status(400).json({
+        status: "error",
+        message: "This administrator is no longer awaiting an invitation.",
+      });
+      return;
+    }
+
+    const anotherPendingInvitation = await prisma.adminInvitation.findFirst({
+      where: {
+        adminUserId: invitedAdmin.id,
+        id: { not: invitation.id },
+        acceptedAt: null,
+        revokedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+    });
+
+    if (anotherPendingInvitation) {
+      res.status(409).json({
+        status: "error",
+        message:
+          "A newer active invitation already exists. Refresh the invitation list and try again.",
+      });
+      return;
+    }
+
+    const roleName = invitedAdmin.roles[0]?.role.name;
+
+    if (!roleName) {
+      res.status(400).json({
+        status: "error",
+        message: "The invited administrator does not have an assigned role.",
+      });
+      return;
+    }
+
+    const rawToken = randomBytes(32).toString("hex");
+
+    const tokenHash = createHash("sha256")
+      .update(rawToken)
+      .digest("hex");
+
+    const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
+
+    const clientUrl = (
+      process.env.CLIENT_URL || "http://localhost:5173"
+    ).replace(/\/+$/, "");
+
+    const invitationUrl =
+      `${clientUrl}/admin/accept-invitation?token=${rawToken}`;
+
+    // Create the replacement invitation without invalidating
+    // the previous invitation yet.
+    const newInvitation = await prisma.adminInvitation.create({
+      data: {
+        adminUserId: invitedAdmin.id,
+        invitedById: currentAdmin.id,
+        tokenHash,
+        expiresAt,
+      },
+    });
+
+    let emailId: string;
+
+    // Attempt email delivery before invalidating the old invitation.
+    try {
+      emailId = await sendAdminInvitationEmail({
+        recipientEmail: invitedAdmin.email,
+        recipientName: invitedAdmin.name,
+        roleName,
+        invitationUrl,
+        expiresAt,
+      });
+    } catch (emailError) {
+      // Email delivery failed: invalidate only the new invitation.
+      // The previous invitation remains available.
+      await prisma.$transaction(async (tx) => {
+        await tx.adminInvitation.updateMany({
+          where: {
+            id: newInvitation.id,
+            acceptedAt: null,
+            revokedAt: null,
+          },
+          data: {
+            revokedAt: new Date(),
+          },
+        });
+
+        await tx.auditLog.create({
+          data: {
+            adminUserId: currentAdmin.id,
+            action: "ADMIN_INVITATION_EMAIL_FAILED",
+            resourceType: "AdminInvitation",
+            resourceId: newInvitation.id,
+            details: {
+              invitedEmail: invitedAdmin.email,
+              resent: true,
+              reason:
+                emailError instanceof Error
+                  ? emailError.message
+                  : "Unknown email delivery error",
+            },
+            ipAddress: req.ip,
+            userAgent: req.get("user-agent"),
+          },
+        });
+      });
+
+      res.status(502).json({
+        status: "error",
+        message:
+          "The invitation email could not be delivered. Your previous invitation has been kept intact. Please try again.",
+      });
+      return;
+    }
+
+    // Email was accepted by Resend.
+    // Now invalidate previous invitations and record the successful resend.
+    await prisma.$transaction(async (tx) => {
+      const replacement = await tx.adminInvitation.findUnique({
+        where: { id: newInvitation.id },
+      });
+
+      if (
+        !replacement ||
+        replacement.acceptedAt ||
+        replacement.revokedAt
+      ) {
+        throw new Error("NEW_INVITATION_NO_LONGER_VALID");
+      }
+
+      await tx.adminInvitation.updateMany({
+        where: {
+          adminUserId: invitedAdmin.id,
+          id: { not: newInvitation.id },
+          acceptedAt: null,
+          revokedAt: null,
+        },
+        data: {
+          revokedAt: new Date(),
+        },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          adminUserId: currentAdmin.id,
+          action: "ADMIN_INVITATION_RESENT",
+          resourceType: "AdminInvitation",
+          resourceId: newInvitation.id,
+          details: {
+            invitedEmail: invitedAdmin.email,
+            previousInvitationId: invitation.id,
+            emailId,
+          },
+          ipAddress: req.ip,
+          userAgent: req.get("user-agent"),
+        },
+      });
+    });
+
+    res.status(200).json({
+      status: "ok",
+      message: `A new invitation email was sent to ${invitedAdmin.email}.`,
+      data: {
+        invitation: {
+          id: newInvitation.id,
+          email: invitedAdmin.email,
+          role: roleName,
+          expiresAt: newInvitation.expiresAt,
+        },
+      },
+    });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "NEW_INVITATION_NO_LONGER_VALID"
+    ) {
+      res.status(409).json({
+        status: "error",
+        message:
+          "The new invitation is no longer valid. Please refresh and try again.",
       });
       return;
     }
