@@ -23,6 +23,7 @@ import {
 
 const app = express();
 
+// Trust the configured number of reverse-proxy hops.
 const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS ?? "0");
 
 if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0) {
@@ -31,14 +32,29 @@ if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0) {
 
 app.set("trust proxy", trustProxyHops);
 
+// Normalize the frontend URL to its origin.
+// This prevents trailing slashes or paths from causing CORS mismatches.
+const clientOrigin = new URL(
+  process.env.CLIENT_URL || "http://localhost:5173"
+).origin;
+
 // Security middleware.
 app.use(helmet());
 
+// CORS configuration.
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: clientOrigin,
     credentials: true,
-    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    methods: [
+      "GET",
+      "HEAD",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+      "OPTIONS",
+    ],
     allowedHeaders: [
       "Content-Type",
       "X-Requested-With",
@@ -47,6 +63,7 @@ app.use(
   })
 );
 
+// Request parsing middleware.
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
