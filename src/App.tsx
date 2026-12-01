@@ -1,4 +1,3 @@
-
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { SiteLayout } from "./components/SiteLayout";
@@ -21,6 +20,7 @@ import AdministratorsPage from "../pages/admin/AdministratorsPage";
 
 import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import AdminLayout from "./components/admin/AdminLayout";
+import CommunityFacilitiesPage from "../pages/CommunityFacilitiesPage";
 
 export default function App() {
   return (
@@ -37,10 +37,7 @@ export default function App() {
           <Route path="/gallery" element={<GalleryPage />} />
 
           {/* Explore */}
-          <Route
-            path="/local-businesses"
-            element={<LocalBusinessesPage />}
-          />
+          <Route path="/local-businesses" element={<LocalBusinessesPage />} />
 
           <Route
             path="/local-businesses/:categoryId"
@@ -89,10 +86,7 @@ export default function App() {
       </Route>
 
       {/* Administration */}
-      <Route
-        path="/admin/login"
-        element={<AdminLoginPage />}
-      />
+      <Route path="/admin/login" element={<AdminLoginPage />} />
 
       {/* Protected administration area */}
       <Route element={<ProtectedAdminRoute />}>
@@ -102,14 +96,15 @@ export default function App() {
             element={<Navigate to="/admin/dashboard" replace />}
           />
 
-          <Route
-            path="/admin/dashboard"
-            element={<AdminDashboardPage />}
-          />
+          <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
 
           <Route
             path="/admin/administrators"
-            element={<AdministratorsPage/>}
+            element={<AdministratorsPage />}
+          />
+          <Route
+            path="/community-facilities"
+            element={<CommunityFacilitiesPage />}
           />
         </Route>
       </Route>
