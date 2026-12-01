@@ -49,6 +49,11 @@ export default function App() {
             element={<BusinessProfilePage />}
           />
 
+          <Route
+            path="/community-facilities"
+            element={<CommunityFacilitiesPage />}
+          />
+
           {/* Existing pages */}
           <Route
             path="/explore"
@@ -102,10 +107,7 @@ export default function App() {
             path="/admin/administrators"
             element={<AdministratorsPage />}
           />
-          <Route
-            path="/community-facilities"
-            element={<CommunityFacilitiesPage />}
-          />
+          
         </Route>
       </Route>
     </Routes>

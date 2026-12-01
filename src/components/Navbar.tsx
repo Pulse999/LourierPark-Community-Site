@@ -33,8 +33,8 @@ const menus = {
     },
     {
       title: "Community facilities",
-      desc: "Useful places and local institutions",
-      href: "/explore",
+      desc: "Libraries, healthcare and shared community spaces",
+      href: "/community-facilities",
     },
     {
       title: "Parks & recreation",
@@ -240,11 +240,11 @@ export function Navbar() {
 
             <div className="mega-note">
               <span className="brand-mark">
-                LOURIER<span></span><span>PARK</span>
+                LOURIER<span></span>
+                <span>PARK</span>
               </span>
 
               <span className="brand-copy">
-                
                 <small>OUR NEIGHBOURHOOD, OUR HOME.</small>
               </span>
             </div>
