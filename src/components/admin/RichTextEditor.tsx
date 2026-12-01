@@ -1,5 +1,6 @@
 
 import { useEffect } from "react";
+import type { ReactNode } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
@@ -28,7 +29,6 @@ import {
   Minus,
 } from "lucide-react";
 
-import "../../styles/rich-text-editor.css";
 
 interface RichTextEditorProps {
   value: string;
@@ -43,7 +43,7 @@ interface ToolbarButtonProps {
   active?: boolean;
   disabled?: boolean;
   onClick: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 function ToolbarButton({
@@ -364,7 +364,7 @@ export default function RichTextEditor({
 
       <div className="rte-footer">
         <span>Rich text editor</span>
-        <span>{editor.storage.characterCount?.characters?.() ?? 0} </span>
+        <span>{editor.getText().length} characters</span>
       </div>
     </div>
   );

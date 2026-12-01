@@ -7846,3 +7846,202 @@ html.has-scroll-reveal [data-reveal].is-visible {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Rich-text-editor */
+
+
+.rte-wrapper {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #dce4df;
+  border-radius: 12px;
+  background: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rte-wrapper:focus-within {
+  border-color: #277a43;
+  box-shadow: 0 0 0 3px rgba(39, 122, 67, 0.09);
+}
+
+.rte-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 10px;
+  border-bottom: 1px solid #e7ece8;
+  background: #f7f8f5;
+}
+
+.rte-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.rte-toolbar-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #52616b;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.rte-toolbar-button:hover:not(:disabled) {
+  background: #e9efea;
+  color: #092b40;
+}
+
+.rte-toolbar-button.is-active {
+  border-color: #c9dfce;
+  background: #e5f0e7;
+  color: #277a43;
+}
+
+.rte-toolbar-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.rte-toolbar-divider {
+  width: 1px;
+  height: 23px;
+  margin: 0 4px;
+  background: #dce4df;
+}
+
+.rte-toolbar-spacer {
+  flex: 1;
+}
+
+.rte-editable-area {
+  padding: 22px 25px;
+  cursor: text;
+}
+
+.rte-content {
+  min-height: inherit;
+  outline: none;
+  color: #263943;
+  font-family: "DM Sans", sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.rte-content p {
+  margin: 0 0 14px;
+}
+
+.rte-content h1,
+.rte-content h2,
+.rte-content h3 {
+  margin: 24px 0 12px;
+  color: #092b40;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.rte-content h1 {
+  font-size: 2rem;
+}
+
+.rte-content h2 {
+  font-size: 1.65rem;
+}
+
+.rte-content h3 {
+  font-size: 1.35rem;
+}
+
+.rte-content ul,
+.rte-content ol {
+  margin: 12px 0 18px;
+  padding-left: 26px;
+}
+
+.rte-content li {
+  padding-left: 5px;
+  margin-bottom: 5px;
+}
+
+.rte-content blockquote {
+  margin: 20px 0;
+  padding: 14px 20px;
+  border-left: 4px solid #eca02c;
+  border-radius: 0 8px 8px 0;
+  background: #f7f8f5;
+  color: #52616b;
+}
+
+.rte-content a {
+  color: #277a43;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rte-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 20px auto;
+  border-radius: 9px;
+}
+
+.rte-content hr {
+  margin: 24px 0;
+  border: 0;
+  border-top: 1px solid #dce4df;
+}
+
+.rte-content p.is-editor-empty:first-child::before {
+  float: left;
+  height: 0;
+  color: #9aa7a0;
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.rte-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 15px;
+  border-top: 1px solid #e7ece8;
+  background: #fafbf9;
+  color: #89958e;
+  font-size: 11px;
+}
+
+.rte-loading {
+  padding: 25px;
+  border: 1px solid #dce4df;
+  border-radius: 12px;
+  color: #89958e;
+  background: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .rte-toolbar {
+    gap: 3px;
+    padding: 7px;
+  }
+
+  .rte-toolbar-divider {
+    margin: 0 2px;
+  }
+
+  .rte-editable-area {
+    padding: 16px;
+  }
+
+  .rte-content {
+    font-size: 14px;
+  }
+}

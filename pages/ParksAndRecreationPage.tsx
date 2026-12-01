@@ -2,7 +2,6 @@
 import { useState } from "react";
 import {
   ArrowUpRight,
-  Camera,
   MapPin,
   Trees,
   X,
