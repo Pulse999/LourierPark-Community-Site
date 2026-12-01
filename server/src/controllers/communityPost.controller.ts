@@ -1,8 +1,10 @@
+
 import type { Request, Response, NextFunction } from "express";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import { prisma } from "../lib/prisma.js";
 
 const CONTENT_TYPES = ["NEWS", "ANNOUNCEMENT"] as const;
+
 const CONTENT_STATUSES = [
   "DRAFT",
   "PUBLISHED",
@@ -21,7 +23,7 @@ const isContentStatus = (value: unknown): value is ContentStatus =>
   typeof value === "string" &&
   CONTENT_STATUSES.includes(value as ContentStatus);
 
-const slugify = (value: string) =>
+const slugify = (value: string): string =>
   value
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -32,6 +34,16 @@ const slugify = (value: string) =>
 
 const getAdmin = (req: Request) =>
   (req as AuthenticatedRequest).admin;
+
+const canPublish = (req: Request): boolean => {
+  const admin = getAdmin(req);
+
+  return Boolean(
+    admin &&
+      (admin.isSuperAdmin ||
+        admin.permissions.includes("content.publish"))
+  );
+};
 
 const writeAuditLog = async (
   req: Request,
@@ -118,15 +130,23 @@ export const getAdminPosts = async (
         ...(search
           ? {
               OR: [
-                { title: { contains: search, mode: "insensitive" } },
-                { excerpt: { contains: search, mode: "insensitive" } },
+                {
+                  title: {
+                    contains: search,
+                    mode: "insensitive",
+                  },
+                },
+                {
+                  excerpt: {
+                    contains: search,
+                    mode: "insensitive",
+                  },
+                },
               ],
             }
           : {}),
       },
-      orderBy: [
-        { updatedAt: "desc" },
-      ],
+      orderBy: [{ updatedAt: "desc" }],
       include: {
         author: {
           select: {
@@ -209,6 +229,15 @@ export const createPost = async (
 ) => {
   try {
     const admin = getAdmin(req);
+
+    if (!admin) {
+      res.status(401).json({
+        status: "error",
+        message: "Authentication required.",
+      });
+      return;
+    }
+
     const {
       type,
       title,
@@ -218,14 +247,6 @@ export const createPost = async (
       isFeatured,
       status,
     } = req.body ?? {};
-
-    if (!admin) {
-      res.status(401).json({
-        status: "error",
-        message: "Authentication required.",
-      });
-      return;
-    }
 
     if (!isContentType(type)) {
       res.status(400).json({
@@ -242,7 +263,8 @@ export const createPost = async (
     ) {
       res.status(400).json({
         status: "error",
-        message: "A title is required and must be 180 characters or fewer.",
+        message:
+          "A title is required and must be 180 characters or fewer.",
       });
       return;
     }
@@ -306,7 +328,20 @@ export const createPost = async (
     ) {
       res.status(400).json({
         status: "error",
-        message: "New posts can only be saved as drafts or published.",
+        message:
+          "New posts can only be saved as drafts or published.",
+      });
+      return;
+    }
+
+    // Only administrators with publishing permission may publish.
+    if (
+      requestedStatus === "PUBLISHED" &&
+      !canPublish(req)
+    ) {
+      res.status(403).json({
+        status: "error",
+        message: "You do not have permission to publish content.",
       });
       return;
     }
@@ -335,7 +370,11 @@ export const createPost = async (
         ? "COMMUNITY_POST_PUBLISHED"
         : "COMMUNITY_POST_CREATED",
       post.id,
-      { title: post.title, type: post.type, status: post.status }
+      {
+        title: post.title,
+        type: post.type,
+        status: post.status,
+      }
     );
 
     res.status(201).json({
@@ -363,6 +402,7 @@ export const updatePost = async (
 ) => {
   try {
     const { id } = req.params;
+
     const {
       type,
       title,
@@ -425,7 +465,10 @@ export const updatePost = async (
       return;
     }
 
-    if (body !== undefined && (typeof body !== "string" || !body.trim())) {
+    if (
+      body !== undefined &&
+      (typeof body !== "string" || !body.trim())
+    ) {
       res.status(400).json({
         status: "error",
         message: "Article content cannot be empty.",
@@ -486,7 +529,10 @@ export const updatePost = async (
       req,
       "COMMUNITY_POST_UPDATED",
       post.id,
-      { title: post.title, type: post.type }
+      {
+        title: post.title,
+        type: post.type,
+      }
     );
 
     res.status(200).json({
@@ -500,7 +546,7 @@ export const updatePost = async (
 };
 
 // -----------------------------------------------------
-// ADMIN: CHANGE STATUS
+// ADMIN: CHANGE POST STATUS
 // PATCH /api/admin/news/:id/status
 // -----------------------------------------------------
 
@@ -513,10 +559,22 @@ export const updatePostStatus = async (
     const { id } = req.params;
     const { status } = req.body ?? {};
 
-    if (typeof id !== "string" || !isContentStatus(status)) {
+    if (
+      typeof id !== "string" ||
+      !isContentStatus(status)
+    ) {
       res.status(400).json({
         status: "error",
         message: "Invalid post ID or status.",
+      });
+      return;
+    }
+
+    // Publishing and republishing require explicit permission.
+    if (status === "PUBLISHED" && !canPublish(req)) {
+      res.status(403).json({
+        status: "error",
+        message: "You do not have permission to publish content.",
       });
       return;
     }
@@ -548,7 +606,10 @@ export const updatePostStatus = async (
       req,
       `COMMUNITY_POST_${status}`,
       post.id,
-      { previousStatus: existing.status, newStatus: status }
+      {
+        previousStatus: existing.status,
+        newStatus: status,
+      }
     );
 
     res.status(200).json({
@@ -594,10 +655,12 @@ export const deletePost = async (
       return;
     }
 
+    const admin = getAdmin(req);
+
     await prisma.$transaction([
       prisma.auditLog.create({
         data: {
-          adminUserId: getAdmin(req)?.id,
+          adminUserId: admin?.id,
           action: "COMMUNITY_POST_DELETED",
           resourceType: "COMMUNITY_POST",
           resourceId: existing.id,
@@ -625,7 +688,7 @@ export const deletePost = async (
 };
 
 // -----------------------------------------------------
-// PUBLIC: PUBLISHED POSTS
+// PUBLIC: LIST PUBLISHED POSTS
 // GET /api/news
 // -----------------------------------------------------
 
@@ -671,7 +734,7 @@ export const getPublishedPosts = async (
 };
 
 // -----------------------------------------------------
-// PUBLIC: SINGLE PUBLISHED POST
+// PUBLIC: GET ONE PUBLISHED POST
 // GET /api/news/:slug
 // -----------------------------------------------------
 

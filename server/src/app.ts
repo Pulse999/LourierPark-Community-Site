@@ -20,6 +20,9 @@ import {
   generateCsrfToken,
   isInvalidCsrfTokenError,
 } from "./utils/csrf.js";
+import communityPostRoutes, {
+  publicNewsRouter,
+} from "./routes/communityPost.routes.js";
 
 const app = express();
 
@@ -94,9 +97,12 @@ app.use(doubleCsrfProtection);
 app.use("/api/auth", authRoutes);
 app.use("/api/businesses", businessRoutes);
 app.use("/api/business-categories", businessCategoryRoutes);
+app.use("/api/news", publicNewsRouter);
+
 app.use("/api/admin/dashboard", dashboardRoutes);
-app.use("/api/analytics", analyticsRoutes);
+app.use("/api/admin/news", communityPostRoutes);
 app.use("/api/admin/administrators", administratorRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 // API health check.
 app.get("/api/health", (_req, res) => {
