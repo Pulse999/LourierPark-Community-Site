@@ -39,7 +39,7 @@ const menus = {
     {
       title: "Parks & recreation",
       desc: "Outdoor spaces and destinations",
-      href: "/explore",
+      href: "/parks-recreation",
     },
   ],
   Community: [

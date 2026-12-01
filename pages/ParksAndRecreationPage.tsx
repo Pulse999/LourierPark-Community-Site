@@ -35,11 +35,11 @@ const destinations: Destination[] = [
     category: "PLAY • FAMILY • OUTDOORS",
     tagline: "A little space for play, laughter and growing up.",
     description:
-      "A neighbourhood outdoor space where children and families can enjoy time outside and make memories together.",
+      "Located in the heart of LourierPark, the Play Park offers children and families an open space to enjoy the outdoors, spend time together and create lasting memories. From playground adventures to peaceful afternoons surrounded by nature, it is a shared neighbourhood space where everyday moments bring our community closer together.",
     story:
-      "The LourierPark Play Park is part of the neighbourhood's shared outdoor spaces. We want to preserve its story by collecting photographs, memories and information from the people who have enjoyed it over the years.",
+      "Every neighbourhood has places that bring people together, and the LourierPark Play Park is one of those special spaces. It provides an opportunity for children to enjoy outdoor activities while families connect and neighbours share moments together. We are working to preserve the story of this space by gathering photographs, memories and contributions from residents. Whether you have visited the park for years or recently discovered it, your memories and experiences form part of its story.",
     importance:
-      "Accessible outdoor spaces give children room to play, encourage families to spend time together and help create a stronger sense of community.",
+      "Community spaces play an important role in creating neighbourhoods where people feel connected and welcome. Parks give children room to explore, play and develop, while offering parents and families an opportunity to spend meaningful time outdoors.",
     facts: [
       "A neighbourhood recreational space for children and families.",
       "An opportunity to enjoy outdoor activities close to home.",
@@ -52,6 +52,13 @@ const destinations: Destination[] = [
     ],
     images: [
       "/images/LP-Park.jpg",
+      "/images/Park/Park1.png",
+      "/images/Park/Park2.png",
+      "/images/Park/Park3.png",
+      "/images/Park/Park4.png",
+      "/images/Park/Park5.png",
+      "/images/Park/Park6.png",
+      "/images/Park/Park7.png",
     ],
     location:
       "https://www.google.com/maps/search/?api=1&query=-29.181384912617236%2C26.17524752054181",
