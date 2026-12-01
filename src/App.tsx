@@ -22,6 +22,7 @@ import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import AdminLayout from "./components/admin/AdminLayout";
 import CommunityFacilitiesPage from "../pages/CommunityFacilitiesPage";
 import ParksAndRecreationPage from "../pages/ParksAndRecreationPage";
+import NewsManagementPage from "../pages/admin/NewsManagementPage";
 
 export default function App() {
   return (
@@ -113,6 +114,7 @@ export default function App() {
             path="/admin/administrators"
             element={<AdministratorsPage />}
           />
+          <Route path="/admin/news" element={<NewsManagementPage />} />
         </Route>
       </Route>
     </Routes>
