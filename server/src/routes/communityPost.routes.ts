@@ -6,6 +6,7 @@ import {
   createPost,
   updatePost,
   updatePostStatus,
+  updateMissingAlertStatus,
   deletePost,
   getPublishedPosts,
   getPublishedPostBySlug,
@@ -54,6 +55,12 @@ router.patch(
   "/:id/status",
   requirePermission("content.publish"),
   updatePostStatus
+);
+
+router.patch(
+  "/:id/alert-status",
+  requirePermission("content.update"),
+  updateMissingAlertStatus
 );
 
 router.delete(

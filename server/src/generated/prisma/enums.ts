@@ -21,7 +21,10 @@ export type AdminStatus = (typeof AdminStatus)[keyof typeof AdminStatus]
 
 export const ContentType = {
   NEWS: 'NEWS',
-  ANNOUNCEMENT: 'ANNOUNCEMENT'
+  ANNOUNCEMENT: 'ANNOUNCEMENT',
+  MISSING_PERSON: 'MISSING_PERSON',
+  MISSING_PET: 'MISSING_PET',
+  SAFETY_ALERT: 'SAFETY_ALERT'
 } as const
 
 export type ContentType = (typeof ContentType)[keyof typeof ContentType]
@@ -35,6 +38,17 @@ export const ContentStatus = {
 } as const
 
 export type ContentStatus = (typeof ContentStatus)[keyof typeof ContentStatus]
+
+
+export const MissingAlertStatus = {
+  ACTIVE: 'ACTIVE',
+  SIGHTED: 'SIGHTED',
+  FOUND: 'FOUND',
+  REUNITED: 'REUNITED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type MissingAlertStatus = (typeof MissingAlertStatus)[keyof typeof MissingAlertStatus]
 
 
 export const EventStatus = {

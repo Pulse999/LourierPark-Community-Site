@@ -3,7 +3,13 @@ import type { Request, Response, NextFunction } from "express";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import { prisma } from "../lib/prisma.js";
 
-const CONTENT_TYPES = ["NEWS", "ANNOUNCEMENT"] as const;
+const CONTENT_TYPES = [
+  "NEWS",
+  "ANNOUNCEMENT",
+  "MISSING_PERSON",
+  "MISSING_PET",
+  "SAFETY_ALERT",
+] as const;
 
 const CONTENT_STATUSES = [
   "DRAFT",
@@ -12,8 +18,33 @@ const CONTENT_STATUSES = [
   "ARCHIVED",
 ] as const;
 
+const MISSING_ALERT_STATUSES = [
+  "ACTIVE",
+  "SIGHTED",
+  "FOUND",
+  "REUNITED",
+  "CLOSED",
+] as const;
+
 type ContentType = (typeof CONTENT_TYPES)[number];
 type ContentStatus = (typeof CONTENT_STATUSES)[number];
+type MissingAlertStatus = (typeof MISSING_ALERT_STATUSES)[number];
+
+type AlertFields = {
+  lastSeenAt?: Date | null;
+  lastSeenLocation?: string | null;
+  personAge?: number | null;
+  personDescription?: string | null;
+  clothingDescription?: string | null;
+  petName?: string | null;
+  petSpecies?: string | null;
+  petBreed?: string | null;
+  petColor?: string | null;
+  petDescription?: string | null;
+  contactName?: string | null;
+  contactPhone?: string | null;
+  contactEmail?: string | null;
+};
 
 const isContentType = (value: unknown): value is ContentType =>
   typeof value === "string" &&
@@ -22,6 +53,15 @@ const isContentType = (value: unknown): value is ContentType =>
 const isContentStatus = (value: unknown): value is ContentStatus =>
   typeof value === "string" &&
   CONTENT_STATUSES.includes(value as ContentStatus);
+
+const isMissingAlertStatus = (
+  value: unknown
+): value is MissingAlertStatus =>
+  typeof value === "string" &&
+  MISSING_ALERT_STATUSES.includes(value as MissingAlertStatus);
+
+const isMissingType = (type: ContentType): boolean =>
+  type === "MISSING_PERSON" || type === "MISSING_PET";
 
 const slugify = (value: string): string =>
   value
@@ -99,6 +139,151 @@ const generateUniqueSlug = async (
   return slug;
 };
 
+const optionalStringFields = [
+  "lastSeenLocation",
+  "personDescription",
+  "clothingDescription",
+  "petName",
+  "petSpecies",
+  "petBreed",
+  "petColor",
+  "petDescription",
+  "contactName",
+  "contactPhone",
+  "contactEmail",
+] as const;
+
+const validateAlertFields = (
+  body: Record<string, unknown>
+): string | null => {
+  for (const field of optionalStringFields) {
+    const value = body[field];
+
+    if (
+      value !== undefined &&
+      value !== null &&
+      typeof value !== "string"
+    ) {
+      return `${field} must be a string.`;
+    }
+  }
+
+  if (
+    typeof body.personAge === "number" &&
+    (!Number.isInteger(body.personAge) ||
+      body.personAge < 0 ||
+      body.personAge > 120)
+  ) {
+    return "Person age must be a valid age between 0 and 120.";
+  }
+
+  if (
+    body.personAge !== undefined &&
+    body.personAge !== null &&
+    typeof body.personAge !== "number"
+  ) {
+    return "Person age must be a number.";
+  }
+
+  if (body.lastSeenAt !== undefined && body.lastSeenAt !== null) {
+    if (
+      typeof body.lastSeenAt !== "string" ||
+      Number.isNaN(Date.parse(body.lastSeenAt))
+    ) {
+      return "Last-seen date must be a valid date.";
+    }
+  }
+
+  if (
+    typeof body.contactEmail === "string" &&
+    body.contactEmail.trim() &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.contactEmail.trim())
+  ) {
+    return "Enter a valid contact email address.";
+  }
+
+  const maximumLengths: Record<string, number> = {
+    lastSeenLocation: 300,
+    personDescription: 2000,
+    clothingDescription: 1500,
+    petName: 120,
+    petSpecies: 80,
+    petBreed: 120,
+    petColor: 120,
+    petDescription: 2000,
+    contactName: 150,
+    contactPhone: 40,
+    contactEmail: 254,
+  };
+
+  for (const [field, maximum] of Object.entries(maximumLengths)) {
+    const value = body[field];
+
+    if (typeof value === "string" && value.length > maximum) {
+      return `${field} must be ${maximum} characters or fewer.`;
+    }
+  }
+
+  return null;
+};
+
+const extractAlertFields = (
+  body: Record<string, unknown>
+): AlertFields => {
+  const fields: AlertFields = {};
+
+  if (body.lastSeenAt !== undefined) {
+    fields.lastSeenAt =
+      body.lastSeenAt === null
+        ? null
+        : new Date(body.lastSeenAt as string);
+  }
+
+  if (body.lastSeenLocation !== undefined) {
+    fields.lastSeenLocation =
+      typeof body.lastSeenLocation === "string"
+        ? body.lastSeenLocation.trim() || null
+        : null;
+  }
+
+  if (body.personAge !== undefined) {
+    fields.personAge =
+      typeof body.personAge === "number"
+        ? body.personAge
+        : null;
+  }
+
+  for (const field of optionalStringFields) {
+    if (field === "lastSeenLocation") continue;
+
+    if (body[field] !== undefined) {
+      const value = body[field];
+
+      (fields as Record<string, unknown>)[field] =
+        typeof value === "string" ? value.trim() || null : null;
+    }
+  }
+
+  return fields;
+};
+
+const emptyAlertFields = {
+  alertStatus: null,
+  lastSeenAt: null,
+  lastSeenLocation: null,
+  personAge: null,
+  personDescription: null,
+  clothingDescription: null,
+  petName: null,
+  petSpecies: null,
+  petBreed: null,
+  petColor: null,
+  petDescription: null,
+  contactName: null,
+  contactPhone: null,
+  contactEmail: null,
+};
+
 // -----------------------------------------------------
 // ADMIN: LIST POSTS
 // GET /api/admin/news
@@ -123,10 +308,15 @@ export const getAdminPosts = async (
       ? req.query.status
       : undefined;
 
+    const alertStatus = isMissingAlertStatus(req.query.alertStatus)
+      ? req.query.alertStatus
+      : undefined;
+
     const posts = await prisma.communityPost.findMany({
       where: {
         ...(type ? { type } : {}),
         ...(status ? { status } : {}),
+        ...(alertStatus ? { alertStatus } : {}),
         ...(search
           ? {
               OR: [
@@ -138,6 +328,18 @@ export const getAdminPosts = async (
                 },
                 {
                   excerpt: {
+                    contains: search,
+                    mode: "insensitive",
+                  },
+                },
+                {
+                  lastSeenLocation: {
+                    contains: search,
+                    mode: "insensitive",
+                  },
+                },
+                {
+                  petName: {
                     contains: search,
                     mode: "insensitive",
                   },
@@ -238,15 +440,15 @@ export const createPost = async (
       return;
     }
 
-    const {
-      type,
-      title,
-      excerpt,
-      body,
-      coverImage,
-      isFeatured,
-      status,
-    } = req.body ?? {};
+    const body = (req.body ?? {}) as Record<string, unknown>;
+
+    const type = body.type;
+const title = body.title;
+const excerpt = body.excerpt;
+const articleBody = body.body;
+const coverImage = body.coverImage;
+const isFeatured = body.isFeatured;
+const status = body.status;
 
     if (!isContentType(type)) {
       res.status(400).json({
@@ -263,13 +465,12 @@ export const createPost = async (
     ) {
       res.status(400).json({
         status: "error",
-        message:
-          "A title is required and must be 180 characters or fewer.",
+        message: "A title is required and must be 180 characters or fewer.",
       });
       return;
     }
 
-    if (typeof body !== "string" || !body.trim()) {
+    if (typeof articleBody !== "string" || !articleBody.trim()) {
       res.status(400).json({
         status: "error",
         message: "Article content is required.",
@@ -312,6 +513,16 @@ export const createPost = async (
       return;
     }
 
+    const validationError = validateAlertFields(body);
+
+    if (validationError) {
+      res.status(400).json({
+        status: "error",
+        message: validationError,
+      });
+      return;
+    }
+
     const requestedStatus = status ?? "DRAFT";
 
     if (!isContentStatus(requestedStatus)) {
@@ -328,23 +539,22 @@ export const createPost = async (
     ) {
       res.status(400).json({
         status: "error",
-        message:
-          "New posts can only be saved as drafts or published.",
+        message: "New posts can only be saved as drafts or published.",
       });
       return;
     }
 
-    // Only administrators with publishing permission may publish.
-    if (
-      requestedStatus === "PUBLISHED" &&
-      !canPublish(req)
-    ) {
+    if (requestedStatus === "PUBLISHED" && !canPublish(req)) {
       res.status(403).json({
         status: "error",
         message: "You do not have permission to publish content.",
       });
       return;
     }
+
+    const alertFields = isMissingType(type)
+      ? extractAlertFields(body)
+      : emptyAlertFields;
 
     const slug = await generateUniqueSlug(title.trim());
 
@@ -353,13 +563,19 @@ export const createPost = async (
         type,
         title: title.trim(),
         slug,
-        excerpt: excerpt?.trim() || null,
-        body,
-        coverImage: coverImage || null,
-        isFeatured: isFeatured ?? false,
+        excerpt:
+          typeof excerpt === "string" ? excerpt.trim() || null : null,
+        body: articleBody,
+        coverImage:
+          typeof coverImage === "string" ? coverImage || null : null,
+        isFeatured: typeof isFeatured === "boolean" ? isFeatured : false,
         status: requestedStatus,
         publishedAt:
           requestedStatus === "PUBLISHED" ? new Date() : null,
+        ...alertFields,
+        ...(isMissingType(type)
+          ? { alertStatus: "ACTIVE" }
+          : {}),
         authorId: admin.id,
       },
     });
@@ -374,6 +590,7 @@ export const createPost = async (
         title: post.title,
         type: post.type,
         status: post.status,
+        alertStatus: post.alertStatus,
       }
     );
 
@@ -402,15 +619,7 @@ export const updatePost = async (
 ) => {
   try {
     const { id } = req.params;
-
-    const {
-      type,
-      title,
-      excerpt,
-      body,
-      coverImage,
-      isFeatured,
-    } = req.body ?? {};
+    const body = (req.body ?? {}) as Record<string, unknown>;
 
     if (typeof id !== "string") {
       res.status(400).json({
@@ -431,6 +640,16 @@ export const updatePost = async (
       });
       return;
     }
+
+    const {
+      type,
+      title,
+      excerpt,
+      coverImage,
+      isFeatured,
+    } = body;
+
+    const articleBody = body.body;
 
     if (type !== undefined && !isContentType(type)) {
       res.status(400).json({
@@ -466,8 +685,8 @@ export const updatePost = async (
     }
 
     if (
-      body !== undefined &&
-      (typeof body !== "string" || !body.trim())
+      articleBody !== undefined &&
+      (typeof articleBody !== "string" || !articleBody.trim())
     ) {
       res.status(400).json({
         status: "error",
@@ -499,41 +718,95 @@ export const updatePost = async (
       return;
     }
 
+    const validationError = validateAlertFields(body);
+
+    if (validationError) {
+      res.status(400).json({
+        status: "error",
+        message: validationError,
+      });
+      return;
+    }
+
+    const nextType = (type ?? existing.type) as ContentType;
+
     const nextTitle =
-      title === undefined ? existing.title : title.trim();
+      title === undefined ? existing.title : (title as string).trim();
 
     const slug =
       nextTitle !== existing.title
         ? await generateUniqueSlug(nextTitle, id)
         : existing.slug;
 
-    const post = await prisma.communityPost.update({
-      where: { id },
-      data: {
-        ...(type !== undefined ? { type } : {}),
-        ...(title !== undefined
-          ? { title: nextTitle, slug }
-          : {}),
-        ...(excerpt !== undefined
-          ? { excerpt: excerpt?.trim() || null }
-          : {}),
-        ...(body !== undefined ? { body } : {}),
-        ...(coverImage !== undefined
-          ? { coverImage: coverImage || null }
-          : {}),
-        ...(isFeatured !== undefined ? { isFeatured } : {}),
-      },
-    });
+    const changingAwayFromMissing =
+  isMissingType(existing.type as ContentType) &&
+  !isMissingType(nextType);
 
-    await writeAuditLog(
-      req,
-      "COMMUNITY_POST_UPDATED",
-      post.id,
-      {
-        title: post.title,
-        type: post.type,
-      }
-    );
+const changingToMissing =
+  !isMissingType(existing.type as ContentType) &&
+  isMissingType(nextType);
+
+const alertFields = isMissingType(nextType)
+  ? extractAlertFields(body)
+  : emptyAlertFields;
+
+    const post = await prisma.communityPost.update({
+  where: { id },
+  data: {
+    ...(type !== undefined ? { type: nextType } : {}),
+    ...(title !== undefined ? { title: nextTitle, slug } : {}),
+    ...(excerpt !== undefined
+      ? {
+          excerpt:
+            typeof excerpt === "string"
+              ? excerpt.trim() || null
+              : null,
+        }
+      : {}),
+    ...(articleBody !== undefined
+      ? { body: articleBody as string }
+      : {}),
+    ...(coverImage !== undefined
+      ? {
+          coverImage:
+            typeof coverImage === "string"
+              ? coverImage || null
+              : null,
+        }
+      : {}),
+    ...(isFeatured !== undefined
+      ? { isFeatured: isFeatured as boolean }
+      : {}),
+    ...alertFields,
+    ...(changingToMissing
+      ? { alertStatus: "ACTIVE" as const }
+      : {}),
+    ...(changingAwayFromMissing
+      ? {
+          alertStatus: null,
+          lastSeenAt: null,
+          lastSeenLocation: null,
+          personAge: null,
+          personDescription: null,
+          clothingDescription: null,
+          petName: null,
+          petSpecies: null,
+          petBreed: null,
+          petColor: null,
+          petDescription: null,
+          contactName: null,
+          contactPhone: null,
+          contactEmail: null,
+        }
+      : {}),
+  },
+});
+
+    await writeAuditLog(req, "COMMUNITY_POST_UPDATED", post.id, {
+      title: post.title,
+      type: post.type,
+      alertStatus: post.alertStatus,
+    });
 
     res.status(200).json({
       status: "ok",
@@ -546,7 +819,7 @@ export const updatePost = async (
 };
 
 // -----------------------------------------------------
-// ADMIN: CHANGE POST STATUS
+// ADMIN: CHANGE PUBLICATION STATUS
 // PATCH /api/admin/news/:id/status
 // -----------------------------------------------------
 
@@ -570,7 +843,6 @@ export const updatePostStatus = async (
       return;
     }
 
-    // Publishing and republishing require explicit permission.
     if (status === "PUBLISHED" && !canPublish(req)) {
       res.status(403).json({
         status: "error",
@@ -602,19 +874,86 @@ export const updatePostStatus = async (
       },
     });
 
+    await writeAuditLog(req, `COMMUNITY_POST_${status}`, post.id, {
+      previousStatus: existing.status,
+      newStatus: status,
+    });
+
+    res.status(200).json({
+      status: "ok",
+      message: `Post status changed to ${status.toLowerCase()}.`,
+      data: post,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// -----------------------------------------------------
+// ADMIN: UPDATE MISSING PERSON / PET ALERT STATUS
+// PATCH /api/admin/news/:id/alert-status
+// -----------------------------------------------------
+
+export const updateMissingAlertStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+    const { alertStatus } = req.body ?? {};
+
+    if (
+      typeof id !== "string" ||
+      !isMissingAlertStatus(alertStatus)
+    ) {
+      res.status(400).json({
+        status: "error",
+        message: "Invalid post ID or alert status.",
+      });
+      return;
+    }
+
+    const existing = await prisma.communityPost.findUnique({
+      where: { id },
+    });
+
+    if (!existing) {
+      res.status(404).json({
+        status: "error",
+        message: "Post not found.",
+      });
+      return;
+    }
+
+    if (!isMissingType(existing.type as ContentType)) {
+      res.status(400).json({
+        status: "error",
+        message: "Alert status can only be changed for missing-person or missing-pet posts.",
+      });
+      return;
+    }
+
+    const post = await prisma.communityPost.update({
+      where: { id },
+      data: { alertStatus },
+    });
+
     await writeAuditLog(
       req,
-      `COMMUNITY_POST_${status}`,
+      "MISSING_ALERT_STATUS_UPDATED",
       post.id,
       {
-        previousStatus: existing.status,
-        newStatus: status,
+        previousAlertStatus: existing.alertStatus,
+        newAlertStatus: alertStatus,
+        title: post.title,
+        type: post.type,
       }
     );
 
     res.status(200).json({
       status: "ok",
-      message: `Post status changed to ${status.toLowerCase()}.`,
+      message: `Alert status changed to ${alertStatus.toLowerCase()}.`,
       data: post,
     });
   } catch (error) {
@@ -668,6 +1007,7 @@ export const deletePost = async (
             title: existing.title,
             type: existing.type,
             status: existing.status,
+            alertStatus: existing.alertStatus,
           },
           ipAddress: req.ip,
           userAgent: req.get("user-agent"),
@@ -720,6 +1060,20 @@ export const getPublishedPosts = async (
         coverImage: true,
         isFeatured: true,
         publishedAt: true,
+        alertStatus: true,
+        lastSeenAt: true,
+        lastSeenLocation: true,
+        personAge: true,
+        personDescription: true,
+        clothingDescription: true,
+        petName: true,
+        petSpecies: true,
+        petBreed: true,
+        petColor: true,
+        petDescription: true,
+        contactName: true,
+        contactPhone: true,
+        contactEmail: true,
       },
     });
 
@@ -769,6 +1123,20 @@ export const getPublishedPostBySlug = async (
         coverImage: true,
         isFeatured: true,
         publishedAt: true,
+        alertStatus: true,
+        lastSeenAt: true,
+        lastSeenLocation: true,
+        personAge: true,
+        personDescription: true,
+        clothingDescription: true,
+        petName: true,
+        petSpecies: true,
+        petBreed: true,
+        petColor: true,
+        petDescription: true,
+        contactName: true,
+        contactPhone: true,
+        contactEmail: true,
         author: {
           select: {
             name: true,

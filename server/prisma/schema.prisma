@@ -21,6 +21,9 @@ enum AdminStatus {
 enum ContentType {
   NEWS
   ANNOUNCEMENT
+  MISSING_PERSON
+  MISSING_PET
+  SAFETY_ALERT
 }
 
 enum ContentStatus {
@@ -28,6 +31,14 @@ enum ContentStatus {
   PUBLISHED
   UNPUBLISHED
   ARCHIVED
+}
+
+enum MissingAlertStatus {
+  ACTIVE
+  SIGHTED
+  FOUND
+  REUNITED
+  CLOSED
 }
 
 enum EventStatus {
@@ -177,17 +188,44 @@ model RolePermission {
 // -----------------------------------------------------
 
 model CommunityPost {
-  id          String        @id @default(cuid())
+  id          String      @id @default(cuid())
   type        ContentType
   title       String
-  slug        String        @unique
+  slug        String      @unique
   excerpt     String?
-  body        String        @db.Text
+  body        String      @db.Text
   coverImage  String?
+
+  // Publication workflow
   status      ContentStatus @default(DRAFT)
   isFeatured  Boolean       @default(false)
   publishedAt DateTime?
 
+  // Missing-person and missing-pet case tracking
+  alertStatus MissingAlertStatus?
+
+  // Last-seen information
+  lastSeenAt       DateTime?
+  lastSeenLocation String?
+
+  // Missing-person information
+  personAge            Int?
+  personDescription    String? @db.Text
+  clothingDescription  String? @db.Text
+
+  // Missing-pet information
+  petName        String?
+  petSpecies     String?
+  petBreed       String?
+  petColor       String?
+  petDescription String? @db.Text
+
+  // Public contact information
+  contactName  String?
+  contactPhone String?
+  contactEmail String?
+
+  // Author
   authorId String
   author   AdminUser @relation(fields: [authorId], references: [id])
 
@@ -197,6 +235,8 @@ model CommunityPost {
   @@index([type, status])
   @@index([publishedAt])
   @@index([isFeatured])
+  @@index([alertStatus])
+  @@index([lastSeenAt])
 }
 
 // -----------------------------------------------------

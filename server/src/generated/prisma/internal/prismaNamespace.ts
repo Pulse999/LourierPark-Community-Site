@@ -1962,6 +1962,20 @@ export const CommunityPostScalarFieldEnum = {
   status: 'status',
   isFeatured: 'isFeatured',
   publishedAt: 'publishedAt',
+  alertStatus: 'alertStatus',
+  lastSeenAt: 'lastSeenAt',
+  lastSeenLocation: 'lastSeenLocation',
+  personAge: 'personAge',
+  personDescription: 'personDescription',
+  clothingDescription: 'clothingDescription',
+  petName: 'petName',
+  petSpecies: 'petSpecies',
+  petBreed: 'petBreed',
+  petColor: 'petColor',
+  petDescription: 'petDescription',
+  contactName: 'contactName',
+  contactPhone: 'contactPhone',
+  contactEmail: 'contactEmail',
   authorId: 'authorId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2297,6 +2311,34 @@ export type ListEnumContentStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'MissingAlertStatus'
+ */
+export type EnumMissingAlertStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MissingAlertStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'MissingAlertStatus[]'
+ */
+export type ListEnumMissingAlertStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MissingAlertStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
  * Reference to a field of type 'OrganisationStatus'
  */
 export type EnumOrganisationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrganisationStatus'>
@@ -2363,20 +2405,6 @@ export type EnumEventSubmissionStatusFieldRefInput<$PrismaModel> = FieldRefInput
  * Reference to a field of type 'EventSubmissionStatus[]'
  */
 export type ListEnumEventSubmissionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EventSubmissionStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Int'
- */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-/**
- * Reference to a field of type 'Int[]'
- */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 
