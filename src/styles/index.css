@@ -8531,6 +8531,7 @@ html.has-scroll-reveal [data-reveal].is-visible {
   line-height: 1.7;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+line-clamp: 2;
 }
 
 .news-post-meta {
@@ -9416,6 +9417,7 @@ html.has-scroll-reveal [data-reveal].is-visible {
   line-height: 1.8;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+line-clamp: 3;
 }
 
 .community-news-card-link {
@@ -10694,5 +10696,74 @@ a.community-contact-detail:hover {
 
   .community-article-rich-text blockquote {
     padding: 1rem;
+  }
+}
+
+
+
+/* Rich text editor image upload feedback */
+
+.rte-upload-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 15px;
+  font-size: 0.85rem;
+  border-bottom: 1px solid rgba(9, 43, 64, 0.08);
+}
+
+.rte-upload-status.is-uploading {
+  background: #edf4f8;
+  color: #164b68;
+}
+
+.rte-upload-status.is-success {
+  background: #edf7ef;
+  color: #277a43;
+}
+
+.rte-upload-status.is-error {
+  background: #fff0ef;
+  color: #a52b24;
+}
+
+.rte-upload-spinner {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border: 2px solid rgba(22, 75, 104, 0.2);
+  border-top-color: #164b68;
+  border-radius: 50%;
+  animation: rte-spin 0.7s linear infinite;
+}
+
+@keyframes rte-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rte-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  border-radius: 8px;
+}
+
+.rte-content p {
+  line-height: 1.8;
+}
+
+.rte-content h2,
+.rte-content h3 {
+  font-family: var(--serif);
+  color: var(--navy);
+  line-height: 1.25;
+}
+
+@media (max-width: 640px) {
+  .rte-upload-status {
+    font-size: 0.78rem;
   }
 }

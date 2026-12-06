@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -24,11 +24,11 @@ import {
   AlignRight,
   Link as LinkIcon,
   Image as ImageIcon,
+  Upload,
   Undo2,
   Redo2,
   Minus,
 } from "lucide-react";
-
 
 interface RichTextEditorProps {
   value: string;
@@ -45,6 +45,34 @@ interface ToolbarButtonProps {
   onClick: () => void;
   children: ReactNode;
 }
+
+interface CsrfResponse {
+  status: string;
+  data: {
+    csrfToken: string;
+  };
+}
+
+interface UploadResponse {
+  status: string;
+  message?: string;
+  data?: {
+    url: string;
+    pathname: string;
+  };
+}
+
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/$/, "");
+
+const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
+
+const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
 
 function ToolbarButton({
   label,
@@ -74,6 +102,12 @@ export default function RichTextEditor({
   editable = true,
   minHeight = 320,
 }: RichTextEditorProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [uploading, setUploading] = useState(false);
+  const [uploadMessage, setUploadMessage] = useState("");
+  const [uploadError, setUploadError] = useState("");
+
   const editor = useEditor({
     immediatelyRender: false,
     editable,
@@ -137,7 +171,10 @@ export default function RichTextEditor({
 
   const addLink = () => {
     const previousUrl = editor.getAttributes("link").href;
-    const url = window.prompt("Enter the link URL:", previousUrl || "https://");
+    const url = window.prompt(
+      "Enter the link URL:",
+      previousUrl || "https://"
+    );
 
     if (url === null) return;
 
@@ -165,7 +202,7 @@ export default function RichTextEditor({
     }
   };
 
-  const addImage = () => {
+  const addImageUrl = () => {
     const url = window.prompt("Enter the image URL:");
 
     if (!url?.trim()) return;
@@ -178,13 +215,121 @@ export default function RichTextEditor({
         return;
       }
 
+      const alt = window.prompt("Describe the image:", "Article image");
+
+      if (alt === null) return;
+
       editor
         .chain()
         .focus()
-        .setImage({ src: url, alt: "Article image" })
+        .setImage({
+          src: url,
+          alt: alt.trim() || "Article image",
+        })
         .run();
     } catch {
-      window.alert("Please enter a valid image URL.");
+      window.alert("Please enter a valid URL.");
+    }
+  };
+
+  const uploadImage = async (file: File) => {
+    setUploadError("");
+    setUploadMessage("");
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setUploadError("Please select a JPEG, PNG or WebP image.");
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setUploadError("The image must be 4 MB or smaller.");
+      return;
+    }
+
+    setUploading(true);
+    setUploadMessage("Preparing image upload...");
+
+    try {
+      // Retrieve the CSRF token using the existing API endpoint.
+      const csrfResponse = await fetch(`${API_URL}/csrf-token`, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      });
+
+      const csrfData = (await csrfResponse.json()) as CsrfResponse;
+
+      if (!csrfResponse.ok || !csrfData.data?.csrfToken) {
+        throw new Error("Could not obtain a security token. Refresh and try again.");
+      }
+
+      setUploadMessage("Uploading image to LourierPark media...");
+
+      const response = await fetch(`${API_URL}/admin/media/upload`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": file.type,
+          "X-Requested-With": "XMLHttpRequest",
+          "X-CSRF-Token": csrfData.data.csrfToken,
+          "X-File-Name": encodeURIComponent(file.name),
+        },
+        body: file,
+      });
+
+      const result = (await response.json()) as UploadResponse;
+
+      if (!response.ok || !result.data?.url) {
+        throw new Error(
+          result.message || "The image could not be uploaded."
+        );
+      }
+
+      const alt = window.prompt(
+        "Add a short description for this image:",
+        file.name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " ")
+      );
+
+      if (alt === null) {
+        setUploadMessage("Image uploaded. It has not been inserted into the article.");
+        return;
+      }
+
+      editor
+        .chain()
+        .focus()
+        .setImage({
+          src: result.data.url,
+          alt: alt.trim() || "LourierPark community image",
+        })
+        .run();
+
+      setUploadMessage("Image uploaded and inserted successfully.");
+    } catch (error) {
+      setUploadError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while uploading the image."
+      );
+      setUploadMessage("");
+    } finally {
+      setUploading(false);
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  const handleFileChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+
+    if (file) {
+      void uploadImage(file);
     }
   };
 
@@ -195,6 +340,7 @@ export default function RichTextEditor({
           <ToolbarButton
             label="Bold"
             active={editor.isActive("bold")}
+            disabled={!editable || uploading}
             onClick={() => editor.chain().focus().toggleBold().run()}
           >
             <Bold size={17} />
@@ -203,6 +349,7 @@ export default function RichTextEditor({
           <ToolbarButton
             label="Italic"
             active={editor.isActive("italic")}
+            disabled={!editable || uploading}
             onClick={() => editor.chain().focus().toggleItalic().run()}
           >
             <Italic size={17} />
@@ -211,6 +358,7 @@ export default function RichTextEditor({
           <ToolbarButton
             label="Underline"
             active={editor.isActive("underline")}
+            disabled={!editable || uploading}
             onClick={() => editor.chain().focus().toggleUnderline().run()}
           >
             <UnderlineIcon size={17} />
@@ -219,6 +367,7 @@ export default function RichTextEditor({
           <ToolbarButton
             label="Strikethrough"
             active={editor.isActive("strike")}
+            disabled={!editable || uploading}
             onClick={() => editor.chain().focus().toggleStrike().run()}
           >
             <Strikethrough size={17} />
@@ -231,6 +380,7 @@ export default function RichTextEditor({
           <ToolbarButton
             label="Heading 1"
             active={editor.isActive("heading", { level: 1 })}
+            disabled={!editable || uploading}
             onClick={() =>
               editor.chain().focus().toggleHeading({ level: 1 }).run()
             }
@@ -241,6 +391,7 @@ export default function RichTextEditor({
           <ToolbarButton
             label="Heading 2"
             active={editor.isActive("heading", { level: 2 })}
+            disabled={!editable || uploading}
             onClick={() =>
               editor.chain().focus().toggleHeading({ level: 2 }).run()
             }
@@ -254,6 +405,7 @@ export default function RichTextEditor({
         <div className="rte-toolbar-group">
           <ToolbarButton
             label="Bullet list"
+            disabled={!editable || uploading}
             active={editor.isActive("bulletList")}
             onClick={() => editor.chain().focus().toggleBulletList().run()}
           >
@@ -262,6 +414,7 @@ export default function RichTextEditor({
 
           <ToolbarButton
             label="Numbered list"
+            disabled={!editable || uploading}
             active={editor.isActive("orderedList")}
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
           >
@@ -270,6 +423,7 @@ export default function RichTextEditor({
 
           <ToolbarButton
             label="Blockquote"
+            disabled={!editable || uploading}
             active={editor.isActive("blockquote")}
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
           >
@@ -278,6 +432,7 @@ export default function RichTextEditor({
 
           <ToolbarButton
             label="Horizontal divider"
+            disabled={!editable || uploading}
             onClick={() => editor.chain().focus().setHorizontalRule().run()}
           >
             <Minus size={18} />
@@ -289,30 +444,27 @@ export default function RichTextEditor({
         <div className="rte-toolbar-group">
           <ToolbarButton
             label="Align left"
+            disabled={!editable || uploading}
             active={editor.isActive({ textAlign: "left" })}
-            onClick={() =>
-              editor.chain().focus().setTextAlign("left").run()
-            }
+            onClick={() => editor.chain().focus().setTextAlign("left").run()}
           >
             <AlignLeft size={17} />
           </ToolbarButton>
 
           <ToolbarButton
             label="Align center"
+            disabled={!editable || uploading}
             active={editor.isActive({ textAlign: "center" })}
-            onClick={() =>
-              editor.chain().focus().setTextAlign("center").run()
-            }
+            onClick={() => editor.chain().focus().setTextAlign("center").run()}
           >
             <AlignCenter size={17} />
           </ToolbarButton>
 
           <ToolbarButton
             label="Align right"
+            disabled={!editable || uploading}
             active={editor.isActive({ textAlign: "right" })}
-            onClick={() =>
-              editor.chain().focus().setTextAlign("right").run()
-            }
+            onClick={() => editor.chain().focus().setTextAlign("right").run()}
           >
             <AlignRight size={17} />
           </ToolbarButton>
@@ -323,15 +475,37 @@ export default function RichTextEditor({
         <div className="rte-toolbar-group">
           <ToolbarButton
             label="Insert link"
+            disabled={!editable || uploading}
             active={editor.isActive("link")}
             onClick={addLink}
           >
             <LinkIcon size={17} />
           </ToolbarButton>
 
-          <ToolbarButton label="Insert image URL" onClick={addImage}>
+          <ToolbarButton
+            label="Insert image from computer"
+            disabled={!editable || uploading}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload size={17} />
+          </ToolbarButton>
+
+          <ToolbarButton
+            label="Insert image from URL"
+            disabled={!editable || uploading}
+            onClick={addImageUrl}
+          >
             <ImageIcon size={17} />
           </ToolbarButton>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            onChange={handleFileChange}
+            disabled={!editable || uploading}
+          />
         </div>
 
         <div className="rte-toolbar-spacer" />
@@ -339,7 +513,7 @@ export default function RichTextEditor({
         <div className="rte-toolbar-group">
           <ToolbarButton
             label="Undo"
-            disabled={!editor.can().undo()}
+            disabled={!editable || uploading || !editor.can().undo()}
             onClick={() => editor.chain().focus().undo().run()}
           >
             <Undo2 size={17} />
@@ -347,7 +521,7 @@ export default function RichTextEditor({
 
           <ToolbarButton
             label="Redo"
-            disabled={!editor.can().redo()}
+            disabled={!editable || uploading || !editor.can().redo()}
             onClick={() => editor.chain().focus().redo().run()}
           >
             <Redo2 size={17} />
@@ -355,10 +529,26 @@ export default function RichTextEditor({
         </div>
       </div>
 
-      <div
-        className="rte-editable-area"
-        style={{ minHeight }}
-      >
+      {uploading && (
+        <div className="rte-upload-status is-uploading" role="status">
+          <span className="rte-upload-spinner" />
+          {uploadMessage}
+        </div>
+      )}
+
+      {!uploading && uploadMessage && (
+        <div className="rte-upload-status is-success" role="status">
+          {uploadMessage}
+        </div>
+      )}
+
+      {uploadError && (
+        <div className="rte-upload-status is-error" role="alert">
+          {uploadError}
+        </div>
+      )}
+
+      <div className="rte-editable-area" style={{ minHeight }}>
         <EditorContent editor={editor} />
       </div>
 
