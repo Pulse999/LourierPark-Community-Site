@@ -59,14 +59,31 @@ const isMissingAlertStatus = (value: unknown): value is MissingAlertStatus =>
 const isMissingType = (type: ContentType): boolean =>
   type === "MISSING_PERSON" || type === "MISSING_PET";
 
-const slugify = (value: string): string =>
-  value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+const slugify = (value: string): string => {
+  const normalized = value.normalize("NFKD").toLowerCase();
+  let slug = "";
+  let previousWasSeparator = true;
+
+  for (const character of normalized) {
+    const code = character.charCodeAt(0);
+
+    // Ignore combining diacritical marks.
+    if (code >= 0x0300 && code <= 0x036f) continue;
+
+    const isLetter = code >= 97 && code <= 122;
+    const isNumber = code >= 48 && code <= 57;
+
+    if (isLetter || isNumber) {
+      slug += character;
+      previousWasSeparator = false;
+    } else if (!previousWasSeparator) {
+      slug += "-";
+      previousWasSeparator = true;
+    }
+  }
+
+  return slug.endsWith("-") ? slug.slice(0, -1) : slug;
+};
 
 const getAdmin = (req: Request) => (req as AuthenticatedRequest).admin;
 
@@ -145,6 +162,40 @@ const optionalStringFields = [
   "contactEmail",
 ] as const;
 
+const isValidEmailAddress = (value: string): boolean => {
+  const email = value.trim();
+
+  if (!email || email.length > 254 || email.includes(" ")) return false;
+
+  const atIndex = email.indexOf("@");
+  if (
+    atIndex <= 0 ||
+    atIndex !== email.lastIndexOf("@") ||
+    atIndex === email.length - 1
+  ) {
+    return false;
+  }
+
+  const localPart = email.slice(0, atIndex);
+  const domain = email.slice(atIndex + 1);
+
+  if (
+    localPart.startsWith(".") ||
+    localPart.endsWith(".") ||
+    localPart.includes("..") ||
+    !domain.includes(".")
+  ) {
+    return false;
+  }
+
+  return domain.split(".").every(
+    (part) =>
+      part.length > 0 &&
+      !part.startsWith("-") &&
+      !part.endsWith("-")
+  );
+};
+
 const validateAlertFields = (body: Record<string, unknown>): string | null => {
   for (const field of optionalStringFields) {
     const value = body[field];
@@ -183,7 +234,7 @@ const validateAlertFields = (body: Record<string, unknown>): string | null => {
   if (
     typeof body.contactEmail === "string" &&
     body.contactEmail.trim() &&
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.contactEmail.trim())
+    !isValidEmailAddress(body.contactEmail)
   ) {
     return "Enter a valid contact email address.";
   }
