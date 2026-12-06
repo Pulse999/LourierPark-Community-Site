@@ -23,6 +23,8 @@ import AdminLayout from "./components/admin/AdminLayout";
 import CommunityFacilitiesPage from "../pages/CommunityFacilitiesPage";
 import ParksAndRecreationPage from "../pages/ParksAndRecreationPage";
 import NewsManagementPage from "../pages/admin/NewsManagementPage";
+import CommunityNewsPage from "../pages/CommunityNewsPage";
+import CommunityNewsArticlePage from "../pages/CommunityNewsArticlePage";
 
 export default function App() {
   return (
@@ -73,13 +75,42 @@ export default function App() {
             }
           />
 
+          {/* Community */}
+          <Route path="/community/news" element={<CommunityNewsPage />} />
+
           <Route
-            path="/community"
+            path="/community/news/:slug"
+            element={<CommunityNewsArticlePage />}
+          />
+
+          <Route
+            path="/community/events"
             element={
               <SimplePage
                 eyebrow="Community"
-                title="The people make the place."
-                body="News, announcements, events and community organisations will have a home here. Public contributions will be reviewed before anything is published."
+                title="Events that bring us together."
+                body="Discover gatherings, activities and upcoming events in LourierPark."
+              />
+            }
+          />
+          <Route
+            path="/community/organisations"
+            element={
+              <SimplePage
+                eyebrow="Community"
+                title="The groups that bring us together."
+                body="Discover the organisations, initiatives and groups contributing to LourierPark."
+              />
+            }
+          />
+
+          <Route
+            path="/community/safety"
+            element={
+              <SimplePage
+                eyebrow="Community"
+                title="A safer neighbourhood, together."
+                body="Community safety information, important alerts and neighbourhood updates."
               />
             }
           />

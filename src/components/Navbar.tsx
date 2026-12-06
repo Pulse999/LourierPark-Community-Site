@@ -42,26 +42,26 @@ const menus = {
       href: "/parks-recreation",
     },
   ],
-  Community: [
+    Community: [
     {
       title: "News & announcements",
       desc: "What’s happening in the neighbourhood",
-      href: "/community",
+      href: "/community/news",
     },
     {
       title: "Events",
       desc: "Gatherings, activities and more",
-      href: "/community",
+      href: "/community/events",
     },
     {
       title: "Community organisations",
       desc: "The groups that bring us together",
-      href: "/community",
+      href: "/community/organisations",
     },
     {
       title: "Safety & security",
       desc: "Community safety information",
-      href: "/community",
+      href: "/community/safety",
     },
   ],
 };

@@ -738,6 +738,9 @@ export default function NewsManagementPage() {
             <option value="ALL">All content types</option>
             <option value="NEWS">News</option>
             <option value="ANNOUNCEMENT">Announcements</option>
+            <option value="MISSING_PERSON">Missing persons</option>
+            <option value="MISSING_PET">Missing pets</option>
+            <option value="SAFETY_ALERT">Safety alerts</option>
           </select>
 
           <select
@@ -793,8 +796,10 @@ export default function NewsManagementPage() {
                     <div className="news-post-image-placeholder">
                       {post.type === "NEWS" ? (
                         <Newspaper size={25} />
-                      ) : (
+                      ) : post.type === "ANNOUNCEMENT" ? (
                         <Megaphone size={25} />
+                      ) : (
+                        <AlertCircle size={25} />
                       )}
                     </div>
                   )}
@@ -967,8 +972,258 @@ export default function NewsManagementPage() {
                 >
                   <option value="NEWS">Community news</option>
                   <option value="ANNOUNCEMENT">Announcement</option>
+                  <option value="MISSING_PERSON">Missing person</option>
+                  <option value="MISSING_PET">Missing pet</option>
+                  <option value="SAFETY_ALERT">Safety alert</option>
                 </select>
               </div>
+
+              {/* MISSING PERSON / PET ALERT DETAILS */}
+              {isMissingAlert(form.type) && (
+                <section className="news-alert-form-section">
+                  <div className="news-alert-form-heading">
+                    <span className="admin-section-kicker">
+                      ALERT INFORMATION
+                    </span>
+                    <h3>
+                      {form.type === "MISSING_PERSON"
+                        ? "Missing person details"
+                        : "Missing pet details"}
+                    </h3>
+                    <p>
+                      Provide accurate information to help LourierPark residents
+                      identify and report sightings.
+                    </p>
+                  </div>
+
+                  <div className="news-form-field">
+                    <label htmlFor="alert-status">Alert status</label>
+                    <select
+                      id="alert-status"
+                      value={form.alertStatus}
+                      onChange={(event) =>
+                        updateField(
+                          "alertStatus",
+                          event.target.value as MissingAlertStatus,
+                        )
+                      }
+                    >
+                      <option value="ACTIVE">Active</option>
+                      <option value="SIGHTED">Sighted</option>
+                      <option value="FOUND">Found</option>
+                      <option value="REUNITED">Reunited</option>
+                      <option value="CLOSED">Closed</option>
+                    </select>
+                  </div>
+
+                  <div className="news-form-field">
+                    <label htmlFor="last-seen-date">Date last seen</label>
+                    <input
+                      id="last-seen-date"
+                      type="date"
+                      value={form.lastSeenAt}
+                      onChange={(event) =>
+                        updateField("lastSeenAt", event.target.value)
+                      }
+                    />
+                  </div>
+
+                  <div className="news-form-field">
+                    <label htmlFor="last-seen-location">
+                      Last-seen location *
+                    </label>
+                    <input
+                      id="last-seen-location"
+                      type="text"
+                      maxLength={300}
+                      value={form.lastSeenLocation}
+                      onChange={(event) =>
+                        updateField("lastSeenLocation", event.target.value)
+                      }
+                      placeholder="Street, landmark or area in LourierPark"
+                    />
+                  </div>
+
+                  {form.type === "MISSING_PERSON" && (
+                    <>
+                      <div className="news-form-field">
+                        <label htmlFor="person-age">Age</label>
+                        <input
+                          id="person-age"
+                          type="number"
+                          min="0"
+                          max="120"
+                          value={form.personAge}
+                          onChange={(event) =>
+                            updateField("personAge", event.target.value)
+                          }
+                          placeholder="Age"
+                        />
+                      </div>
+
+                      <div className="news-form-field">
+                        <label htmlFor="person-description">
+                          Physical description *
+                        </label>
+                        <textarea
+                          id="person-description"
+                          rows={3}
+                          maxLength={2000}
+                          value={form.personDescription}
+                          onChange={(event) =>
+                            updateField("personDescription", event.target.value)
+                          }
+                          placeholder="Describe the person's appearance..."
+                        />
+                      </div>
+
+                      <div className="news-form-field">
+                        <label htmlFor="clothing-description">
+                          Clothing description
+                        </label>
+                        <textarea
+                          id="clothing-description"
+                          rows={3}
+                          maxLength={1500}
+                          value={form.clothingDescription}
+                          onChange={(event) =>
+                            updateField(
+                              "clothingDescription",
+                              event.target.value,
+                            )
+                          }
+                          placeholder="What were they last seen wearing?"
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {form.type === "MISSING_PET" && (
+                    <>
+                      <div className="news-form-field">
+                        <label htmlFor="pet-name">Pet name *</label>
+                        <input
+                          id="pet-name"
+                          type="text"
+                          maxLength={120}
+                          value={form.petName}
+                          onChange={(event) =>
+                            updateField("petName", event.target.value)
+                          }
+                          placeholder="Pet's name"
+                        />
+                      </div>
+
+                      <div className="news-form-field">
+                        <label htmlFor="pet-species">Animal type</label>
+                        <input
+                          id="pet-species"
+                          type="text"
+                          maxLength={80}
+                          value={form.petSpecies}
+                          onChange={(event) =>
+                            updateField("petSpecies", event.target.value)
+                          }
+                          placeholder="Dog, cat, bird..."
+                        />
+                      </div>
+
+                      <div className="news-form-field">
+                        <label htmlFor="pet-breed">Breed</label>
+                        <input
+                          id="pet-breed"
+                          type="text"
+                          maxLength={120}
+                          value={form.petBreed}
+                          onChange={(event) =>
+                            updateField("petBreed", event.target.value)
+                          }
+                          placeholder="Breed, if known"
+                        />
+                      </div>
+
+                      <div className="news-form-field">
+                        <label htmlFor="pet-color">Colour / markings</label>
+                        <input
+                          id="pet-color"
+                          type="text"
+                          maxLength={120}
+                          value={form.petColor}
+                          onChange={(event) =>
+                            updateField("petColor", event.target.value)
+                          }
+                          placeholder="Colour and distinguishing markings"
+                        />
+                      </div>
+
+                      <div className="news-form-field">
+                        <label htmlFor="pet-description">
+                          Additional details
+                        </label>
+                        <textarea
+                          id="pet-description"
+                          rows={3}
+                          maxLength={2000}
+                          value={form.petDescription}
+                          onChange={(event) =>
+                            updateField("petDescription", event.target.value)
+                          }
+                          placeholder="Describe the pet and any identifying details..."
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  <div className="news-alert-contact-heading">
+                    <h4>Public contact information</h4>
+                    <p>
+                      How residents can contact the person handling this alert.
+                    </p>
+                  </div>
+
+                  <div className="news-form-field">
+                    <label htmlFor="contact-name">Contact name</label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      maxLength={150}
+                      value={form.contactName}
+                      onChange={(event) =>
+                        updateField("contactName", event.target.value)
+                      }
+                      placeholder="Contact person's name"
+                    />
+                  </div>
+
+                  <div className="news-form-field">
+                    <label htmlFor="contact-phone">Contact phone</label>
+                    <input
+                      id="contact-phone"
+                      type="tel"
+                      maxLength={40}
+                      value={form.contactPhone}
+                      onChange={(event) =>
+                        updateField("contactPhone", event.target.value)
+                      }
+                      placeholder="Contact telephone number"
+                    />
+                  </div>
+
+                  <div className="news-form-field">
+                    <label htmlFor="contact-email">Contact email</label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      maxLength={254}
+                      value={form.contactEmail}
+                      onChange={(event) =>
+                        updateField("contactEmail", event.target.value)
+                      }
+                      placeholder="Contact email address"
+                    />
+                  </div>
+                </section>
+              )}
 
               <div className="news-form-field">
                 <label htmlFor="news-title">Article title *</label>
