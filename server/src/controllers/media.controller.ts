@@ -76,9 +76,17 @@ export const uploadArticleImage = async (
       return;
     }
 
-    const originalName = decodeURIComponent(
-      String(req.headers["x-file-name"] || "article-image")
-    );
+    const encodedName = String(
+  req.headers["x-file-name"] || "article-image"
+);
+
+let originalName = "article-image";
+
+try {
+  originalName = decodeURIComponent(encodedName);
+} catch {
+  originalName = "article-image";
+}
 
     const safeName = originalName
       .replace(/\.[^.]+$/, "")
