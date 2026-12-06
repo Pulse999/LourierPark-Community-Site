@@ -14,6 +14,7 @@ import authRoutes from "./routes/auth.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import analyticsRoutes from "./routes/analytics.routes.js";
 import administratorRoutes from "./routes/administrator.routes.js";
+import mediaRoutes from "./routes/media.routes.js";
 
 import {
   doubleCsrfProtection,
@@ -101,6 +102,7 @@ app.use("/api/news", publicNewsRouter);
 
 app.use("/api/admin/dashboard", dashboardRoutes);
 app.use("/api/admin/news", communityPostRoutes);
+app.use("/api/admin/media", mediaRoutes);
 app.use("/api/admin/administrators", administratorRoutes);
 app.use("/api/analytics", analyticsRoutes);
 
