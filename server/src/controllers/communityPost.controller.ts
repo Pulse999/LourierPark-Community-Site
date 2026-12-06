@@ -1,4 +1,3 @@
-
 import type { Request, Response, NextFunction } from "express";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import { prisma } from "../lib/prisma.js";
@@ -47,16 +46,13 @@ type AlertFields = {
 };
 
 const isContentType = (value: unknown): value is ContentType =>
-  typeof value === "string" &&
-  CONTENT_TYPES.includes(value as ContentType);
+  typeof value === "string" && CONTENT_TYPES.includes(value as ContentType);
 
 const isContentStatus = (value: unknown): value is ContentStatus =>
   typeof value === "string" &&
   CONTENT_STATUSES.includes(value as ContentStatus);
 
-const isMissingAlertStatus = (
-  value: unknown
-): value is MissingAlertStatus =>
+const isMissingAlertStatus = (value: unknown): value is MissingAlertStatus =>
   typeof value === "string" &&
   MISSING_ALERT_STATUSES.includes(value as MissingAlertStatus);
 
@@ -72,16 +68,14 @@ const slugify = (value: string): string =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-const getAdmin = (req: Request) =>
-  (req as AuthenticatedRequest).admin;
+const getAdmin = (req: Request) => (req as AuthenticatedRequest).admin;
 
 const canPublish = (req: Request): boolean => {
   const admin = getAdmin(req);
 
   return Boolean(
     admin &&
-      (admin.isSuperAdmin ||
-        admin.permissions.includes("content.publish"))
+    (admin.isSuperAdmin || admin.permissions.includes("content.publish")),
   );
 };
 
@@ -89,7 +83,7 @@ const writeAuditLog = async (
   req: Request,
   action: string,
   resourceId: string,
-  details?: Record<string, unknown>
+  details?: Record<string, unknown>,
 ) => {
   const admin = getAdmin(req);
 
@@ -101,9 +95,7 @@ const writeAuditLog = async (
       action,
       resourceType: "COMMUNITY_POST",
       resourceId,
-      details: details
-        ? JSON.parse(JSON.stringify(details))
-        : undefined,
+      details: details ? JSON.parse(JSON.stringify(details)) : undefined,
       ipAddress: req.ip,
       userAgent: req.get("user-agent"),
     },
@@ -112,7 +104,7 @@ const writeAuditLog = async (
 
 const generateUniqueSlug = async (
   title: string,
-  excludeId?: string
+  excludeId?: string,
 ): Promise<string> => {
   const base = slugify(title);
 
@@ -153,17 +145,11 @@ const optionalStringFields = [
   "contactEmail",
 ] as const;
 
-const validateAlertFields = (
-  body: Record<string, unknown>
-): string | null => {
+const validateAlertFields = (body: Record<string, unknown>): string | null => {
   for (const field of optionalStringFields) {
     const value = body[field];
 
-    if (
-      value !== undefined &&
-      value !== null &&
-      typeof value !== "string"
-    ) {
+    if (value !== undefined && value !== null && typeof value !== "string") {
       return `${field} must be a string.`;
     }
   }
@@ -227,16 +213,12 @@ const validateAlertFields = (
   return null;
 };
 
-const extractAlertFields = (
-  body: Record<string, unknown>
-): AlertFields => {
+const extractAlertFields = (body: Record<string, unknown>): AlertFields => {
   const fields: AlertFields = {};
 
   if (body.lastSeenAt !== undefined) {
     fields.lastSeenAt =
-      body.lastSeenAt === null
-        ? null
-        : new Date(body.lastSeenAt as string);
+      body.lastSeenAt === null ? null : new Date(body.lastSeenAt as string);
   }
 
   if (body.lastSeenLocation !== undefined) {
@@ -248,9 +230,7 @@ const extractAlertFields = (
 
   if (body.personAge !== undefined) {
     fields.personAge =
-      typeof body.personAge === "number"
-        ? body.personAge
-        : null;
+      typeof body.personAge === "number" ? body.personAge : null;
   }
 
   for (const field of optionalStringFields) {
@@ -292,17 +272,13 @@ const emptyAlertFields = {
 export const getAdminPosts = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const search =
-      typeof req.query.search === "string"
-        ? req.query.search.trim()
-        : "";
+      typeof req.query.search === "string" ? req.query.search.trim() : "";
 
-    const type = isContentType(req.query.type)
-      ? req.query.type
-      : undefined;
+    const type = isContentType(req.query.type) ? req.query.type : undefined;
 
     const status = isContentStatus(req.query.status)
       ? req.query.status
@@ -377,7 +353,7 @@ export const getAdminPosts = async (
 export const getAdminPostById = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const { id } = req.params;
@@ -427,7 +403,7 @@ export const getAdminPostById = async (
 export const createPost = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const admin = getAdmin(req);
@@ -443,12 +419,12 @@ export const createPost = async (
     const body = (req.body ?? {}) as Record<string, unknown>;
 
     const type = body.type;
-const title = body.title;
-const excerpt = body.excerpt;
-const articleBody = body.body;
-const coverImage = body.coverImage;
-const isFeatured = body.isFeatured;
-const status = body.status;
+    const title = body.title;
+    const excerpt = body.excerpt;
+    const articleBody = body.body;
+    const coverImage = body.coverImage;
+    const isFeatured = body.isFeatured;
+    const status = body.status;
 
     if (!isContentType(type)) {
       res.status(400).json({
@@ -502,10 +478,7 @@ const status = body.status;
       return;
     }
 
-    if (
-      isFeatured !== undefined &&
-      typeof isFeatured !== "boolean"
-    ) {
+    if (isFeatured !== undefined && typeof isFeatured !== "boolean") {
       res.status(400).json({
         status: "error",
         message: "Invalid featured setting.",
@@ -533,10 +506,7 @@ const status = body.status;
       return;
     }
 
-    if (
-      requestedStatus !== "DRAFT" &&
-      requestedStatus !== "PUBLISHED"
-    ) {
+    if (requestedStatus !== "DRAFT" && requestedStatus !== "PUBLISHED") {
       res.status(400).json({
         status: "error",
         message: "New posts can only be saved as drafts or published.",
@@ -563,19 +533,14 @@ const status = body.status;
         type,
         title: title.trim(),
         slug,
-        excerpt:
-          typeof excerpt === "string" ? excerpt.trim() || null : null,
+        excerpt: typeof excerpt === "string" ? excerpt.trim() || null : null,
         body: articleBody,
-        coverImage:
-          typeof coverImage === "string" ? coverImage || null : null,
+        coverImage: typeof coverImage === "string" ? coverImage || null : null,
         isFeatured: typeof isFeatured === "boolean" ? isFeatured : false,
         status: requestedStatus,
-        publishedAt:
-          requestedStatus === "PUBLISHED" ? new Date() : null,
+        publishedAt: requestedStatus === "PUBLISHED" ? new Date() : null,
         ...alertFields,
-        ...(isMissingType(type)
-          ? { alertStatus: "ACTIVE" }
-          : {}),
+        ...(isMissingType(type) ? { alertStatus: "ACTIVE" } : {}),
         authorId: admin.id,
       },
     });
@@ -591,7 +556,7 @@ const status = body.status;
         type: post.type,
         status: post.status,
         alertStatus: post.alertStatus,
-      }
+      },
     );
 
     res.status(201).json({
@@ -615,7 +580,7 @@ const status = body.status;
 export const updatePost = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const { id } = req.params;
@@ -641,13 +606,7 @@ export const updatePost = async (
       return;
     }
 
-    const {
-      type,
-      title,
-      excerpt,
-      coverImage,
-      isFeatured,
-    } = body;
+    const { type, title, excerpt, coverImage, isFeatured } = body;
 
     const articleBody = body.body;
 
@@ -661,9 +620,7 @@ export const updatePost = async (
 
     if (
       title !== undefined &&
-      (typeof title !== "string" ||
-        !title.trim() ||
-        title.trim().length > 180)
+      (typeof title !== "string" || !title.trim() || title.trim().length > 180)
     ) {
       res.status(400).json({
         status: "error",
@@ -707,10 +664,7 @@ export const updatePost = async (
       return;
     }
 
-    if (
-      isFeatured !== undefined &&
-      typeof isFeatured !== "boolean"
-    ) {
+    if (isFeatured !== undefined && typeof isFeatured !== "boolean") {
       res.status(400).json({
         status: "error",
         message: "Invalid featured setting.",
@@ -739,68 +693,58 @@ export const updatePost = async (
         : existing.slug;
 
     const changingAwayFromMissing =
-  isMissingType(existing.type as ContentType) &&
-  !isMissingType(nextType);
+      isMissingType(existing.type as ContentType) && !isMissingType(nextType);
 
-const changingToMissing =
-  !isMissingType(existing.type as ContentType) &&
-  isMissingType(nextType);
+    const changingToMissing =
+      !isMissingType(existing.type as ContentType) && isMissingType(nextType);
 
-const alertFields = isMissingType(nextType)
-  ? extractAlertFields(body)
-  : emptyAlertFields;
+    const alertFields = isMissingType(nextType)
+      ? extractAlertFields(body)
+      : emptyAlertFields;
 
     const post = await prisma.communityPost.update({
-  where: { id },
-  data: {
-    ...(type !== undefined ? { type: nextType } : {}),
-    ...(title !== undefined ? { title: nextTitle, slug } : {}),
-    ...(excerpt !== undefined
-      ? {
-          excerpt:
-            typeof excerpt === "string"
-              ? excerpt.trim() || null
-              : null,
-        }
-      : {}),
-    ...(articleBody !== undefined
-      ? { body: articleBody as string }
-      : {}),
-    ...(coverImage !== undefined
-      ? {
-          coverImage:
-            typeof coverImage === "string"
-              ? coverImage || null
-              : null,
-        }
-      : {}),
-    ...(isFeatured !== undefined
-      ? { isFeatured: isFeatured as boolean }
-      : {}),
-    ...alertFields,
-    ...(changingToMissing
-      ? { alertStatus: "ACTIVE" as const }
-      : {}),
-    ...(changingAwayFromMissing
-      ? {
-          alertStatus: null,
-          lastSeenAt: null,
-          lastSeenLocation: null,
-          personAge: null,
-          personDescription: null,
-          clothingDescription: null,
-          petName: null,
-          petSpecies: null,
-          petBreed: null,
-          petColor: null,
-          petDescription: null,
-          contactName: null,
-          contactPhone: null,
-          contactEmail: null,
-        }
-      : {}),
-  },
-});
+      where: { id },
+      data: {
+        ...(type !== undefined ? { type: nextType } : {}),
+        ...(title !== undefined ? { title: nextTitle, slug } : {}),
+        ...(excerpt !== undefined
+          ? {
+              excerpt:
+                typeof excerpt === "string" ? excerpt.trim() || null : null,
+            }
+          : {}),
+        ...(articleBody !== undefined ? { body: articleBody as string } : {}),
+        ...(coverImage !== undefined
+          ? {
+              coverImage:
+                typeof coverImage === "string" ? coverImage || null : null,
+            }
+          : {}),
+        ...(isFeatured !== undefined
+          ? { isFeatured: isFeatured as boolean }
+          : {}),
+        ...alertFields,
+        ...(changingToMissing ? { alertStatus: "ACTIVE" as const } : {}),
+        ...(changingAwayFromMissing
+          ? {
+              alertStatus: null,
+              lastSeenAt: null,
+              lastSeenLocation: null,
+              personAge: null,
+              personDescription: null,
+              clothingDescription: null,
+              petName: null,
+              petSpecies: null,
+              petBreed: null,
+              petColor: null,
+              petDescription: null,
+              contactName: null,
+              contactPhone: null,
+              contactEmail: null,
+            }
+          : {}),
+      },
+    });
 
     await writeAuditLog(req, "COMMUNITY_POST_UPDATED", post.id, {
       title: post.title,
@@ -826,16 +770,13 @@ const alertFields = isMissingType(nextType)
 export const updatePostStatus = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const { id } = req.params;
     const { status } = req.body ?? {};
 
-    if (
-      typeof id !== "string" ||
-      !isContentStatus(status)
-    ) {
+    if (typeof id !== "string" || !isContentStatus(status)) {
       res.status(400).json({
         status: "error",
         message: "Invalid post ID or status.",
@@ -869,7 +810,7 @@ export const updatePostStatus = async (
         status,
         publishedAt:
           status === "PUBLISHED"
-            ? existing.publishedAt ?? new Date()
+            ? (existing.publishedAt ?? new Date())
             : existing.publishedAt,
       },
     });
@@ -897,16 +838,13 @@ export const updatePostStatus = async (
 export const updateMissingAlertStatus = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const { id } = req.params;
     const { alertStatus } = req.body ?? {};
 
-    if (
-      typeof id !== "string" ||
-      !isMissingAlertStatus(alertStatus)
-    ) {
+    if (typeof id !== "string" || !isMissingAlertStatus(alertStatus)) {
       res.status(400).json({
         status: "error",
         message: "Invalid post ID or alert status.",
@@ -929,7 +867,8 @@ export const updateMissingAlertStatus = async (
     if (!isMissingType(existing.type as ContentType)) {
       res.status(400).json({
         status: "error",
-        message: "Alert status can only be changed for missing-person or missing-pet posts.",
+        message:
+          "Alert status can only be changed for missing-person or missing-pet posts.",
       });
       return;
     }
@@ -939,17 +878,12 @@ export const updateMissingAlertStatus = async (
       data: { alertStatus },
     });
 
-    await writeAuditLog(
-      req,
-      "MISSING_ALERT_STATUS_UPDATED",
-      post.id,
-      {
-        previousAlertStatus: existing.alertStatus,
-        newAlertStatus: alertStatus,
-        title: post.title,
-        type: post.type,
-      }
-    );
+    await writeAuditLog(req, "MISSING_ALERT_STATUS_UPDATED", post.id, {
+      previousAlertStatus: existing.alertStatus,
+      newAlertStatus: alertStatus,
+      title: post.title,
+      type: post.type,
+    });
 
     res.status(200).json({
       status: "ok",
@@ -969,7 +903,7 @@ export const updateMissingAlertStatus = async (
 export const deletePost = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const { id } = req.params;
@@ -1035,22 +969,17 @@ export const deletePost = async (
 export const getPublishedPosts = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
-    const type = isContentType(req.query.type)
-      ? req.query.type
-      : undefined;
+    const type = isContentType(req.query.type) ? req.query.type : undefined;
 
     const posts = await prisma.communityPost.findMany({
       where: {
         status: "PUBLISHED",
         ...(type ? { type } : {}),
       },
-      orderBy: [
-        { isFeatured: "desc" },
-        { publishedAt: "desc" },
-      ],
+      orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
       select: {
         id: true,
         type: true,
@@ -1095,7 +1024,7 @@ export const getPublishedPosts = async (
 export const getPublishedPostBySlug = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const { slug } = req.params;
