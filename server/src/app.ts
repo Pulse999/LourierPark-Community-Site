@@ -60,10 +60,11 @@ app.use(
       "OPTIONS",
     ],
     allowedHeaders: [
-      "Content-Type",
-      "X-Requested-With",
-      "X-CSRF-Token",
-    ],
+  "Content-Type",
+  "X-Requested-With",
+  "X-CSRF-Token",
+  "X-File-Name",
+],
   })
 );
 
