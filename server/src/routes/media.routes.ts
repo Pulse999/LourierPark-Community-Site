@@ -1,4 +1,3 @@
-
 import { Router, raw } from "express";
 
 import { uploadArticleImage } from "../controllers/media.controller.js";
@@ -10,6 +9,10 @@ import {
 
 import { csrfProtection } from "../middleware/csrf.middleware.js";
 
+import {
+  mediaUploadRateLimit,
+} from "../middleware/rateLimit.middleware.js";
+
 const router = Router();
 
 router.post(
@@ -17,6 +20,7 @@ router.post(
   authenticateAdmin,
   csrfProtection,
   requirePermission("media.upload"),
+  mediaUploadRateLimit,
   raw({
     type: ["image/jpeg", "image/png", "image/webp"],
     limit: "4mb",
