@@ -405,7 +405,7 @@ export default function CommunityNewsArticlePage() {
               <div
                 className="community-article-rich-text"
                 dangerouslySetInnerHTML={{
-                  __html: DOMPurify.sanitize(post.body),
+                  __html: DOMPurify.sanitize(post.body || ""),
                 }}
               />
 
