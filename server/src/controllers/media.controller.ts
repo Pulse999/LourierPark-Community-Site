@@ -27,7 +27,6 @@ const getSafeFilename = (encodedName: string): string => {
     // Keep the fallback filename for malformed input.
   }
 
-  // Remove the file extension without using a regular expression.
   const extensionIndex = originalName.lastIndexOf(".");
 
   if (extensionIndex > 0) {
@@ -42,7 +41,6 @@ const getSafeFilename = (encodedName: string): string => {
   for (const character of normalized) {
     const code = character.charCodeAt(0);
 
-    // Ignore combining diacritical marks.
     if (code >= 0x0300 && code <= 0x036f) {
       continue;
     }
@@ -69,12 +67,7 @@ const getSafeFilename = (encodedName: string): string => {
     }
   }
 
-  // Remove a trailing separator.
-  if (safeName.endsWith("-")) {
-    safeName = safeName.slice(0, -1);
-  }
-
-  if (safeName.endsWith("_")) {
+  if (safeName.endsWith("-") || safeName.endsWith("_")) {
     safeName = safeName.slice(0, -1);
   }
 
@@ -97,8 +90,6 @@ export const uploadArticleImage = async (
       return;
     }
 
-    // Express returns a string or undefined, avoiding the
-    // string | string[] header type ambiguity.
     const contentType = (req.get("content-type") ?? "")
       .split(";")[0]
       .trim()
@@ -130,7 +121,6 @@ export const uploadArticleImage = async (
       return;
     }
 
-    // Validate the actual file signature.
     const signature = IMAGE_SIGNATURES[contentType];
 
     if (
@@ -150,7 +140,9 @@ export const uploadArticleImage = async (
       return;
     }
 
-    const encodedName = req.get("x-file-name") || "article-image";
+    const encodedName =
+      req.get("x-file-name") || "article-image";
+
     const safeName = getSafeFilename(encodedName);
 
     const blob = await put(
