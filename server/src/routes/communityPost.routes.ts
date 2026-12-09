@@ -1,3 +1,4 @@
+
 import { Router } from "express";
 
 import {
@@ -21,32 +22,43 @@ import { csrfProtection } from "../middleware/csrf.middleware.js";
 
 import {
   publicNewsRateLimit,
+  adminNewsRateLimit,
 } from "../middleware/rateLimit.middleware.js";
 
 // Public news endpoints
 export const publicNewsRouter = Router();
 
-publicNewsRouter.get("/", publicNewsRateLimit, getPublishedPosts);
+publicNewsRouter.use(publicNewsRateLimit);
 
-publicNewsRouter.get(
-  "/:slug",
-  publicNewsRateLimit,
-  getPublishedPostBySlug
-);
+publicNewsRouter.get("/", getPublishedPosts);
+publicNewsRouter.get("/:slug", getPublishedPostBySlug);
 
 // Administrator news endpoints
 const router = Router();
 
 router.use(authenticateAdmin);
 router.use(csrfProtection);
+router.use(adminNewsRateLimit);
 
 router.get("/", requirePermission("content.view"), getAdminPosts);
 
-router.get("/:id", requirePermission("content.view"), getAdminPostById);
+router.get(
+  "/:id",
+  requirePermission("content.view"),
+  getAdminPostById
+);
 
-router.post("/", requirePermission("content.create"), createPost);
+router.post(
+  "/",
+  requirePermission("content.create"),
+  createPost
+);
 
-router.patch("/:id", requirePermission("content.update"), updatePost);
+router.patch(
+  "/:id",
+  requirePermission("content.update"),
+  updatePost
+);
 
 router.patch(
   "/:id/status",
@@ -60,6 +72,10 @@ router.patch(
   updateMissingAlertStatus
 );
 
-router.delete("/:id", requirePermission("content.delete"), deletePost);
+router.delete(
+  "/:id",
+  requirePermission("content.delete"),
+  deletePost
+);
 
 export default router;
