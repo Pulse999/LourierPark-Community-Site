@@ -105,7 +105,21 @@ export const uploadArticleImage = async (
       return;
     }
 
-    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+    // Treat the incoming body as untrusted until its runtime type is verified.
+    const requestBody: unknown = req.body;
+
+    if (!Buffer.isBuffer(requestBody)) {
+      res.status(400).json({
+        status: "error",
+        message: "No valid image data was received.",
+      });
+      return;
+    }
+
+    // Work only with a validated Buffer from this point onwards.
+    const imageBuffer: Buffer = Buffer.from(requestBody);
+
+    if (imageBuffer.length === 0) {
       res.status(400).json({
         status: "error",
         message: "No image was received.",
@@ -113,7 +127,7 @@ export const uploadArticleImage = async (
       return;
     }
 
-    if (req.body.length > MAX_IMAGE_SIZE) {
+    if (imageBuffer.length > MAX_IMAGE_SIZE) {
       res.status(413).json({
         status: "error",
         message: "Images must be 4 MB or smaller.",
@@ -126,11 +140,11 @@ export const uploadArticleImage = async (
     if (
       !signature ||
       !signature.every(
-        (byte, index) => req.body[index] === byte
+        (byte, index) => imageBuffer[index] === byte
       ) ||
       (
         contentType === "image/webp" &&
-        req.body.toString("ascii", 8, 12) !== "WEBP"
+        imageBuffer.toString("ascii", 8, 12) !== "WEBP"
       )
     ) {
       res.status(400).json({
@@ -147,7 +161,7 @@ export const uploadArticleImage = async (
 
     const blob = await put(
       `articles/${safeName}.${extension}`,
-      req.body,
+      imageBuffer,
       {
         access: "public",
         addRandomSuffix: true,
