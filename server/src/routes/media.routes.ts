@@ -16,11 +16,12 @@ import {
 
 const router = Router();
 
+// Apply rate limiting before authentication and upload processing.
 router.post(
   "/upload",
+  mediaUploadRateLimit,
   authenticateAdmin,
   csrfProtection,
-  mediaUploadRateLimit,
   requirePermission("media.upload"),
   raw({
     type: ["image/jpeg", "image/png", "image/webp"],
