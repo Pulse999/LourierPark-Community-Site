@@ -14,12 +14,16 @@ import authRoutes from "./routes/auth.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import analyticsRoutes from "./routes/analytics.routes.js";
 import administratorRoutes from "./routes/administrator.routes.js";
+import mediaRoutes from "./routes/media.routes.js";
 
 import {
   doubleCsrfProtection,
   generateCsrfToken,
   isInvalidCsrfTokenError,
 } from "./utils/csrf.js";
+import communityPostRoutes, {
+  publicNewsRouter,
+} from "./routes/communityPost.routes.js";
 
 const app = express();
 
@@ -56,10 +60,11 @@ app.use(
       "OPTIONS",
     ],
     allowedHeaders: [
-      "Content-Type",
-      "X-Requested-With",
-      "X-CSRF-Token",
-    ],
+  "Content-Type",
+  "X-Requested-With",
+  "X-CSRF-Token",
+  "X-File-Name",
+],
   })
 );
 
@@ -94,9 +99,13 @@ app.use(doubleCsrfProtection);
 app.use("/api/auth", authRoutes);
 app.use("/api/businesses", businessRoutes);
 app.use("/api/business-categories", businessCategoryRoutes);
+app.use("/api/news", publicNewsRouter);
+
 app.use("/api/admin/dashboard", dashboardRoutes);
-app.use("/api/analytics", analyticsRoutes);
+app.use("/api/admin/news", communityPostRoutes);
+app.use("/api/admin/media", mediaRoutes);
 app.use("/api/admin/administrators", administratorRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 // API health check.
 app.get("/api/health", (_req, res) => {

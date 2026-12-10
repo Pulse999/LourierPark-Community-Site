@@ -33,35 +33,35 @@ const menus = {
     },
     {
       title: "Community facilities",
-      desc: "Useful places and local institutions",
-      href: "/explore",
+      desc: "Libraries, healthcare and shared community spaces",
+      href: "/community-facilities",
     },
     {
       title: "Parks & recreation",
       desc: "Outdoor spaces and destinations",
-      href: "/explore",
+      href: "/parks-recreation",
     },
   ],
-  Community: [
+    Community: [
     {
       title: "News & announcements",
       desc: "What’s happening in the neighbourhood",
-      href: "/community",
+      href: "/community/news",
     },
     {
       title: "Events",
       desc: "Gatherings, activities and more",
-      href: "/community",
+      href: "/community/events",
     },
     {
       title: "Community organisations",
       desc: "The groups that bring us together",
-      href: "/community",
+      href: "/community/organisations",
     },
     {
       title: "Safety & security",
       desc: "Community safety information",
-      href: "/community",
+      href: "/community/safety",
     },
   ],
 };
@@ -240,11 +240,11 @@ export function Navbar() {
 
             <div className="mega-note">
               <span className="brand-mark">
-                LOURIER<span></span><span>PARK</span>
+                LOURIER<span></span>
+                <span>PARK</span>
               </span>
 
               <span className="brand-copy">
-                
                 <small>OUR NEIGHBOURHOOD, OUR HOME.</small>
               </span>
             </div>

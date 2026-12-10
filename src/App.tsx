@@ -1,4 +1,3 @@
-
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { SiteLayout } from "./components/SiteLayout";
@@ -21,6 +20,11 @@ import AdministratorsPage from "../pages/admin/AdministratorsPage";
 
 import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import AdminLayout from "./components/admin/AdminLayout";
+import CommunityFacilitiesPage from "../pages/CommunityFacilitiesPage";
+import ParksAndRecreationPage from "../pages/ParksAndRecreationPage";
+import NewsManagementPage from "../pages/admin/NewsManagementPage";
+import CommunityNewsPage from "../pages/CommunityNewsPage";
+import CommunityNewsArticlePage from "../pages/CommunityNewsArticlePage";
 
 export default function App() {
   return (
@@ -37,10 +41,7 @@ export default function App() {
           <Route path="/gallery" element={<GalleryPage />} />
 
           {/* Explore */}
-          <Route
-            path="/local-businesses"
-            element={<LocalBusinessesPage />}
-          />
+          <Route path="/local-businesses" element={<LocalBusinessesPage />} />
 
           <Route
             path="/local-businesses/:categoryId"
@@ -50,6 +51,16 @@ export default function App() {
           <Route
             path="/local-businesses/:categoryId/:businessSlug"
             element={<BusinessProfilePage />}
+          />
+
+          <Route
+            path="/community-facilities"
+            element={<CommunityFacilitiesPage />}
+          />
+
+          <Route
+            path="/parks-recreation"
+            element={<ParksAndRecreationPage />}
           />
 
           {/* Existing pages */}
@@ -64,13 +75,42 @@ export default function App() {
             }
           />
 
+          {/* Community */}
+          <Route path="/community/news" element={<CommunityNewsPage />} />
+
           <Route
-            path="/community"
+            path="/community/news/:slug"
+            element={<CommunityNewsArticlePage />}
+          />
+
+          <Route
+            path="/community/events"
             element={
               <SimplePage
                 eyebrow="Community"
-                title="The people make the place."
-                body="News, announcements, events and community organisations will have a home here. Public contributions will be reviewed before anything is published."
+                title="Events that bring us together."
+                body="Discover gatherings, activities and upcoming events in LourierPark."
+              />
+            }
+          />
+          <Route
+            path="/community/organisations"
+            element={
+              <SimplePage
+                eyebrow="Community"
+                title="The groups that bring us together."
+                body="Discover the organisations, initiatives and groups contributing to LourierPark."
+              />
+            }
+          />
+
+          <Route
+            path="/community/safety"
+            element={
+              <SimplePage
+                eyebrow="Community"
+                title="A safer neighbourhood, together."
+                body="Community safety information, important alerts and neighbourhood updates."
               />
             }
           />
@@ -89,10 +129,7 @@ export default function App() {
       </Route>
 
       {/* Administration */}
-      <Route
-        path="/admin/login"
-        element={<AdminLoginPage />}
-      />
+      <Route path="/admin/login" element={<AdminLoginPage />} />
 
       {/* Protected administration area */}
       <Route element={<ProtectedAdminRoute />}>
@@ -102,15 +139,13 @@ export default function App() {
             element={<Navigate to="/admin/dashboard" replace />}
           />
 
-          <Route
-            path="/admin/dashboard"
-            element={<AdminDashboardPage />}
-          />
+          <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
 
           <Route
             path="/admin/administrators"
-            element={<AdministratorsPage/>}
+            element={<AdministratorsPage />}
           />
+          <Route path="/admin/news" element={<NewsManagementPage />} />
         </Route>
       </Route>
     </Routes>

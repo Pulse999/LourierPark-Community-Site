@@ -20,8 +20,18 @@ export type CommunityPostModel = runtime.Types.Result.DefaultSelection<Prisma.$C
 
 export type AggregateCommunityPost = {
   _count: CommunityPostCountAggregateOutputType | null
+  _avg: CommunityPostAvgAggregateOutputType | null
+  _sum: CommunityPostSumAggregateOutputType | null
   _min: CommunityPostMinAggregateOutputType | null
   _max: CommunityPostMaxAggregateOutputType | null
+}
+
+export type CommunityPostAvgAggregateOutputType = {
+  personAge: number | null
+}
+
+export type CommunityPostSumAggregateOutputType = {
+  personAge: number | null
 }
 
 export type CommunityPostMinAggregateOutputType = {
@@ -35,6 +45,20 @@ export type CommunityPostMinAggregateOutputType = {
   status: $Enums.ContentStatus | null
   isFeatured: boolean | null
   publishedAt: Date | null
+  alertStatus: $Enums.MissingAlertStatus | null
+  lastSeenAt: Date | null
+  lastSeenLocation: string | null
+  personAge: number | null
+  personDescription: string | null
+  clothingDescription: string | null
+  petName: string | null
+  petSpecies: string | null
+  petBreed: string | null
+  petColor: string | null
+  petDescription: string | null
+  contactName: string | null
+  contactPhone: string | null
+  contactEmail: string | null
   authorId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -51,6 +75,20 @@ export type CommunityPostMaxAggregateOutputType = {
   status: $Enums.ContentStatus | null
   isFeatured: boolean | null
   publishedAt: Date | null
+  alertStatus: $Enums.MissingAlertStatus | null
+  lastSeenAt: Date | null
+  lastSeenLocation: string | null
+  personAge: number | null
+  personDescription: string | null
+  clothingDescription: string | null
+  petName: string | null
+  petSpecies: string | null
+  petBreed: string | null
+  petColor: string | null
+  petDescription: string | null
+  contactName: string | null
+  contactPhone: string | null
+  contactEmail: string | null
   authorId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -67,12 +105,34 @@ export type CommunityPostCountAggregateOutputType = {
   status: number
   isFeatured: number
   publishedAt: number
+  alertStatus: number
+  lastSeenAt: number
+  lastSeenLocation: number
+  personAge: number
+  personDescription: number
+  clothingDescription: number
+  petName: number
+  petSpecies: number
+  petBreed: number
+  petColor: number
+  petDescription: number
+  contactName: number
+  contactPhone: number
+  contactEmail: number
   authorId: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type CommunityPostAvgAggregateInputType = {
+  personAge?: true
+}
+
+export type CommunityPostSumAggregateInputType = {
+  personAge?: true
+}
 
 export type CommunityPostMinAggregateInputType = {
   id?: true
@@ -85,6 +145,20 @@ export type CommunityPostMinAggregateInputType = {
   status?: true
   isFeatured?: true
   publishedAt?: true
+  alertStatus?: true
+  lastSeenAt?: true
+  lastSeenLocation?: true
+  personAge?: true
+  personDescription?: true
+  clothingDescription?: true
+  petName?: true
+  petSpecies?: true
+  petBreed?: true
+  petColor?: true
+  petDescription?: true
+  contactName?: true
+  contactPhone?: true
+  contactEmail?: true
   authorId?: true
   createdAt?: true
   updatedAt?: true
@@ -101,6 +175,20 @@ export type CommunityPostMaxAggregateInputType = {
   status?: true
   isFeatured?: true
   publishedAt?: true
+  alertStatus?: true
+  lastSeenAt?: true
+  lastSeenLocation?: true
+  personAge?: true
+  personDescription?: true
+  clothingDescription?: true
+  petName?: true
+  petSpecies?: true
+  petBreed?: true
+  petColor?: true
+  petDescription?: true
+  contactName?: true
+  contactPhone?: true
+  contactEmail?: true
   authorId?: true
   createdAt?: true
   updatedAt?: true
@@ -117,6 +205,20 @@ export type CommunityPostCountAggregateInputType = {
   status?: true
   isFeatured?: true
   publishedAt?: true
+  alertStatus?: true
+  lastSeenAt?: true
+  lastSeenLocation?: true
+  personAge?: true
+  personDescription?: true
+  clothingDescription?: true
+  petName?: true
+  petSpecies?: true
+  petBreed?: true
+  petColor?: true
+  petDescription?: true
+  contactName?: true
+  contactPhone?: true
+  contactEmail?: true
   authorId?: true
   createdAt?: true
   updatedAt?: true
@@ -161,6 +263,18 @@ export type CommunityPostAggregateArgs<ExtArgs extends runtime.Types.Extensions.
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: CommunityPostAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: CommunityPostSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: CommunityPostMinAggregateInputType
@@ -191,6 +305,8 @@ export type CommunityPostGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   _count?: CommunityPostCountAggregateInputType | true
+  _avg?: CommunityPostAvgAggregateInputType
+  _sum?: CommunityPostSumAggregateInputType
   _min?: CommunityPostMinAggregateInputType
   _max?: CommunityPostMaxAggregateInputType
 }
@@ -206,10 +322,26 @@ export type CommunityPostGroupByOutputType = {
   status: $Enums.ContentStatus
   isFeatured: boolean
   publishedAt: Date | null
+  alertStatus: $Enums.MissingAlertStatus | null
+  lastSeenAt: Date | null
+  lastSeenLocation: string | null
+  personAge: number | null
+  personDescription: string | null
+  clothingDescription: string | null
+  petName: string | null
+  petSpecies: string | null
+  petBreed: string | null
+  petColor: string | null
+  petDescription: string | null
+  contactName: string | null
+  contactPhone: string | null
+  contactEmail: string | null
   authorId: string
   createdAt: Date
   updatedAt: Date
   _count: CommunityPostCountAggregateOutputType | null
+  _avg: CommunityPostAvgAggregateOutputType | null
+  _sum: CommunityPostSumAggregateOutputType | null
   _min: CommunityPostMinAggregateOutputType | null
   _max: CommunityPostMaxAggregateOutputType | null
 }
@@ -243,6 +375,20 @@ export type CommunityPostWhereInput = {
   status?: Prisma.EnumContentStatusFilter<"CommunityPost"> | $Enums.ContentStatus
   isFeatured?: Prisma.BoolFilter<"CommunityPost"> | boolean
   publishedAt?: Prisma.DateTimeNullableFilter<"CommunityPost"> | Date | string | null
+  alertStatus?: Prisma.EnumMissingAlertStatusNullableFilter<"CommunityPost"> | $Enums.MissingAlertStatus | null
+  lastSeenAt?: Prisma.DateTimeNullableFilter<"CommunityPost"> | Date | string | null
+  lastSeenLocation?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  personAge?: Prisma.IntNullableFilter<"CommunityPost"> | number | null
+  personDescription?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  clothingDescription?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petName?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petSpecies?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petBreed?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petColor?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petDescription?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  contactName?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  contactPhone?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
   authorId?: Prisma.StringFilter<"CommunityPost"> | string
   createdAt?: Prisma.DateTimeFilter<"CommunityPost"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CommunityPost"> | Date | string
@@ -260,6 +406,20 @@ export type CommunityPostOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  alertStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSeenLocation?: Prisma.SortOrderInput | Prisma.SortOrder
+  personAge?: Prisma.SortOrderInput | Prisma.SortOrder
+  personDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  clothingDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  petName?: Prisma.SortOrderInput | Prisma.SortOrder
+  petSpecies?: Prisma.SortOrderInput | Prisma.SortOrder
+  petBreed?: Prisma.SortOrderInput | Prisma.SortOrder
+  petColor?: Prisma.SortOrderInput | Prisma.SortOrder
+  petDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactName?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -280,6 +440,20 @@ export type CommunityPostWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumContentStatusFilter<"CommunityPost"> | $Enums.ContentStatus
   isFeatured?: Prisma.BoolFilter<"CommunityPost"> | boolean
   publishedAt?: Prisma.DateTimeNullableFilter<"CommunityPost"> | Date | string | null
+  alertStatus?: Prisma.EnumMissingAlertStatusNullableFilter<"CommunityPost"> | $Enums.MissingAlertStatus | null
+  lastSeenAt?: Prisma.DateTimeNullableFilter<"CommunityPost"> | Date | string | null
+  lastSeenLocation?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  personAge?: Prisma.IntNullableFilter<"CommunityPost"> | number | null
+  personDescription?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  clothingDescription?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petName?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petSpecies?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petBreed?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petColor?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petDescription?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  contactName?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  contactPhone?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
   authorId?: Prisma.StringFilter<"CommunityPost"> | string
   createdAt?: Prisma.DateTimeFilter<"CommunityPost"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CommunityPost"> | Date | string
@@ -297,12 +471,28 @@ export type CommunityPostOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  alertStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSeenLocation?: Prisma.SortOrderInput | Prisma.SortOrder
+  personAge?: Prisma.SortOrderInput | Prisma.SortOrder
+  personDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  clothingDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  petName?: Prisma.SortOrderInput | Prisma.SortOrder
+  petSpecies?: Prisma.SortOrderInput | Prisma.SortOrder
+  petBreed?: Prisma.SortOrderInput | Prisma.SortOrder
+  petColor?: Prisma.SortOrderInput | Prisma.SortOrder
+  petDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactName?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CommunityPostCountOrderByAggregateInput
+  _avg?: Prisma.CommunityPostAvgOrderByAggregateInput
   _max?: Prisma.CommunityPostMaxOrderByAggregateInput
   _min?: Prisma.CommunityPostMinOrderByAggregateInput
+  _sum?: Prisma.CommunityPostSumOrderByAggregateInput
 }
 
 export type CommunityPostScalarWhereWithAggregatesInput = {
@@ -319,6 +509,20 @@ export type CommunityPostScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumContentStatusWithAggregatesFilter<"CommunityPost"> | $Enums.ContentStatus
   isFeatured?: Prisma.BoolWithAggregatesFilter<"CommunityPost"> | boolean
   publishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CommunityPost"> | Date | string | null
+  alertStatus?: Prisma.EnumMissingAlertStatusNullableWithAggregatesFilter<"CommunityPost"> | $Enums.MissingAlertStatus | null
+  lastSeenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CommunityPost"> | Date | string | null
+  lastSeenLocation?: Prisma.StringNullableWithAggregatesFilter<"CommunityPost"> | string | null
+  personAge?: Prisma.IntNullableWithAggregatesFilter<"CommunityPost"> | number | null
+  personDescription?: Prisma.StringNullableWithAggregatesFilter<"CommunityPost"> | string | null
+  clothingDescription?: Prisma.StringNullableWithAggregatesFilter<"CommunityPost"> | string | null
+  petName?: Prisma.StringNullableWithAggregatesFilter<"CommunityPost"> | string | null
+  petSpecies?: Prisma.StringNullableWithAggregatesFilter<"CommunityPost"> | string | null
+  petBreed?: Prisma.StringNullableWithAggregatesFilter<"CommunityPost"> | string | null
+  petColor?: Prisma.StringNullableWithAggregatesFilter<"CommunityPost"> | string | null
+  petDescription?: Prisma.StringNullableWithAggregatesFilter<"CommunityPost"> | string | null
+  contactName?: Prisma.StringNullableWithAggregatesFilter<"CommunityPost"> | string | null
+  contactPhone?: Prisma.StringNullableWithAggregatesFilter<"CommunityPost"> | string | null
+  contactEmail?: Prisma.StringNullableWithAggregatesFilter<"CommunityPost"> | string | null
   authorId?: Prisma.StringWithAggregatesFilter<"CommunityPost"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CommunityPost"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CommunityPost"> | Date | string
@@ -335,6 +539,20 @@ export type CommunityPostCreateInput = {
   status?: $Enums.ContentStatus
   isFeatured?: boolean
   publishedAt?: Date | string | null
+  alertStatus?: $Enums.MissingAlertStatus | null
+  lastSeenAt?: Date | string | null
+  lastSeenLocation?: string | null
+  personAge?: number | null
+  personDescription?: string | null
+  clothingDescription?: string | null
+  petName?: string | null
+  petSpecies?: string | null
+  petBreed?: string | null
+  petColor?: string | null
+  petDescription?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   author: Prisma.AdminUserCreateNestedOneWithoutContentInput
@@ -351,6 +569,20 @@ export type CommunityPostUncheckedCreateInput = {
   status?: $Enums.ContentStatus
   isFeatured?: boolean
   publishedAt?: Date | string | null
+  alertStatus?: $Enums.MissingAlertStatus | null
+  lastSeenAt?: Date | string | null
+  lastSeenLocation?: string | null
+  personAge?: number | null
+  personDescription?: string | null
+  clothingDescription?: string | null
+  petName?: string | null
+  petSpecies?: string | null
+  petBreed?: string | null
+  petColor?: string | null
+  petDescription?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
   authorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -367,6 +599,20 @@ export type CommunityPostUpdateInput = {
   status?: Prisma.EnumContentStatusFieldUpdateOperationsInput | $Enums.ContentStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertStatus?: Prisma.NullableEnumMissingAlertStatusFieldUpdateOperationsInput | $Enums.MissingAlertStatus | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSeenLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clothingDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petSpecies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petBreed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.AdminUserUpdateOneRequiredWithoutContentNestedInput
@@ -383,6 +629,20 @@ export type CommunityPostUncheckedUpdateInput = {
   status?: Prisma.EnumContentStatusFieldUpdateOperationsInput | $Enums.ContentStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertStatus?: Prisma.NullableEnumMissingAlertStatusFieldUpdateOperationsInput | $Enums.MissingAlertStatus | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSeenLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clothingDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petSpecies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petBreed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -399,6 +659,20 @@ export type CommunityPostCreateManyInput = {
   status?: $Enums.ContentStatus
   isFeatured?: boolean
   publishedAt?: Date | string | null
+  alertStatus?: $Enums.MissingAlertStatus | null
+  lastSeenAt?: Date | string | null
+  lastSeenLocation?: string | null
+  personAge?: number | null
+  personDescription?: string | null
+  clothingDescription?: string | null
+  petName?: string | null
+  petSpecies?: string | null
+  petBreed?: string | null
+  petColor?: string | null
+  petDescription?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
   authorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -415,6 +689,20 @@ export type CommunityPostUpdateManyMutationInput = {
   status?: Prisma.EnumContentStatusFieldUpdateOperationsInput | $Enums.ContentStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertStatus?: Prisma.NullableEnumMissingAlertStatusFieldUpdateOperationsInput | $Enums.MissingAlertStatus | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSeenLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clothingDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petSpecies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petBreed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -430,6 +718,20 @@ export type CommunityPostUncheckedUpdateManyInput = {
   status?: Prisma.EnumContentStatusFieldUpdateOperationsInput | $Enums.ContentStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertStatus?: Prisma.NullableEnumMissingAlertStatusFieldUpdateOperationsInput | $Enums.MissingAlertStatus | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSeenLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clothingDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petSpecies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petBreed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -456,9 +758,27 @@ export type CommunityPostCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
+  alertStatus?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
+  lastSeenLocation?: Prisma.SortOrder
+  personAge?: Prisma.SortOrder
+  personDescription?: Prisma.SortOrder
+  clothingDescription?: Prisma.SortOrder
+  petName?: Prisma.SortOrder
+  petSpecies?: Prisma.SortOrder
+  petBreed?: Prisma.SortOrder
+  petColor?: Prisma.SortOrder
+  petDescription?: Prisma.SortOrder
+  contactName?: Prisma.SortOrder
+  contactPhone?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type CommunityPostAvgOrderByAggregateInput = {
+  personAge?: Prisma.SortOrder
 }
 
 export type CommunityPostMaxOrderByAggregateInput = {
@@ -472,6 +792,20 @@ export type CommunityPostMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
+  alertStatus?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
+  lastSeenLocation?: Prisma.SortOrder
+  personAge?: Prisma.SortOrder
+  personDescription?: Prisma.SortOrder
+  clothingDescription?: Prisma.SortOrder
+  petName?: Prisma.SortOrder
+  petSpecies?: Prisma.SortOrder
+  petBreed?: Prisma.SortOrder
+  petColor?: Prisma.SortOrder
+  petDescription?: Prisma.SortOrder
+  contactName?: Prisma.SortOrder
+  contactPhone?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -488,9 +822,27 @@ export type CommunityPostMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
+  alertStatus?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
+  lastSeenLocation?: Prisma.SortOrder
+  personAge?: Prisma.SortOrder
+  personDescription?: Prisma.SortOrder
+  clothingDescription?: Prisma.SortOrder
+  petName?: Prisma.SortOrder
+  petSpecies?: Prisma.SortOrder
+  petBreed?: Prisma.SortOrder
+  petColor?: Prisma.SortOrder
+  petDescription?: Prisma.SortOrder
+  contactName?: Prisma.SortOrder
+  contactPhone?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type CommunityPostSumOrderByAggregateInput = {
+  personAge?: Prisma.SortOrder
 }
 
 export type CommunityPostCreateNestedManyWithoutAuthorInput = {
@@ -543,6 +895,18 @@ export type EnumContentStatusFieldUpdateOperationsInput = {
   set?: $Enums.ContentStatus
 }
 
+export type NullableEnumMissingAlertStatusFieldUpdateOperationsInput = {
+  set?: $Enums.MissingAlertStatus | null
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type CommunityPostCreateWithoutAuthorInput = {
   id?: string
   type: $Enums.ContentType
@@ -554,6 +918,20 @@ export type CommunityPostCreateWithoutAuthorInput = {
   status?: $Enums.ContentStatus
   isFeatured?: boolean
   publishedAt?: Date | string | null
+  alertStatus?: $Enums.MissingAlertStatus | null
+  lastSeenAt?: Date | string | null
+  lastSeenLocation?: string | null
+  personAge?: number | null
+  personDescription?: string | null
+  clothingDescription?: string | null
+  petName?: string | null
+  petSpecies?: string | null
+  petBreed?: string | null
+  petColor?: string | null
+  petDescription?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -569,6 +947,20 @@ export type CommunityPostUncheckedCreateWithoutAuthorInput = {
   status?: $Enums.ContentStatus
   isFeatured?: boolean
   publishedAt?: Date | string | null
+  alertStatus?: $Enums.MissingAlertStatus | null
+  lastSeenAt?: Date | string | null
+  lastSeenLocation?: string | null
+  personAge?: number | null
+  personDescription?: string | null
+  clothingDescription?: string | null
+  petName?: string | null
+  petSpecies?: string | null
+  petBreed?: string | null
+  petColor?: string | null
+  petDescription?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -613,6 +1005,20 @@ export type CommunityPostScalarWhereInput = {
   status?: Prisma.EnumContentStatusFilter<"CommunityPost"> | $Enums.ContentStatus
   isFeatured?: Prisma.BoolFilter<"CommunityPost"> | boolean
   publishedAt?: Prisma.DateTimeNullableFilter<"CommunityPost"> | Date | string | null
+  alertStatus?: Prisma.EnumMissingAlertStatusNullableFilter<"CommunityPost"> | $Enums.MissingAlertStatus | null
+  lastSeenAt?: Prisma.DateTimeNullableFilter<"CommunityPost"> | Date | string | null
+  lastSeenLocation?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  personAge?: Prisma.IntNullableFilter<"CommunityPost"> | number | null
+  personDescription?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  clothingDescription?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petName?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petSpecies?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petBreed?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petColor?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  petDescription?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  contactName?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  contactPhone?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"CommunityPost"> | string | null
   authorId?: Prisma.StringFilter<"CommunityPost"> | string
   createdAt?: Prisma.DateTimeFilter<"CommunityPost"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CommunityPost"> | Date | string
@@ -629,6 +1035,20 @@ export type CommunityPostCreateManyAuthorInput = {
   status?: $Enums.ContentStatus
   isFeatured?: boolean
   publishedAt?: Date | string | null
+  alertStatus?: $Enums.MissingAlertStatus | null
+  lastSeenAt?: Date | string | null
+  lastSeenLocation?: string | null
+  personAge?: number | null
+  personDescription?: string | null
+  clothingDescription?: string | null
+  petName?: string | null
+  petSpecies?: string | null
+  petBreed?: string | null
+  petColor?: string | null
+  petDescription?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -644,6 +1064,20 @@ export type CommunityPostUpdateWithoutAuthorInput = {
   status?: Prisma.EnumContentStatusFieldUpdateOperationsInput | $Enums.ContentStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertStatus?: Prisma.NullableEnumMissingAlertStatusFieldUpdateOperationsInput | $Enums.MissingAlertStatus | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSeenLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clothingDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petSpecies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petBreed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -659,6 +1093,20 @@ export type CommunityPostUncheckedUpdateWithoutAuthorInput = {
   status?: Prisma.EnumContentStatusFieldUpdateOperationsInput | $Enums.ContentStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertStatus?: Prisma.NullableEnumMissingAlertStatusFieldUpdateOperationsInput | $Enums.MissingAlertStatus | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSeenLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clothingDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petSpecies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petBreed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -674,6 +1122,20 @@ export type CommunityPostUncheckedUpdateManyWithoutAuthorInput = {
   status?: Prisma.EnumContentStatusFieldUpdateOperationsInput | $Enums.ContentStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertStatus?: Prisma.NullableEnumMissingAlertStatusFieldUpdateOperationsInput | $Enums.MissingAlertStatus | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSeenLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clothingDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petSpecies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petBreed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  petDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -691,6 +1153,20 @@ export type CommunityPostSelect<ExtArgs extends runtime.Types.Extensions.Interna
   status?: boolean
   isFeatured?: boolean
   publishedAt?: boolean
+  alertStatus?: boolean
+  lastSeenAt?: boolean
+  lastSeenLocation?: boolean
+  personAge?: boolean
+  personDescription?: boolean
+  clothingDescription?: boolean
+  petName?: boolean
+  petSpecies?: boolean
+  petBreed?: boolean
+  petColor?: boolean
+  petDescription?: boolean
+  contactName?: boolean
+  contactPhone?: boolean
+  contactEmail?: boolean
   authorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -708,6 +1184,20 @@ export type CommunityPostSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   status?: boolean
   isFeatured?: boolean
   publishedAt?: boolean
+  alertStatus?: boolean
+  lastSeenAt?: boolean
+  lastSeenLocation?: boolean
+  personAge?: boolean
+  personDescription?: boolean
+  clothingDescription?: boolean
+  petName?: boolean
+  petSpecies?: boolean
+  petBreed?: boolean
+  petColor?: boolean
+  petDescription?: boolean
+  contactName?: boolean
+  contactPhone?: boolean
+  contactEmail?: boolean
   authorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -725,6 +1215,20 @@ export type CommunityPostSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   status?: boolean
   isFeatured?: boolean
   publishedAt?: boolean
+  alertStatus?: boolean
+  lastSeenAt?: boolean
+  lastSeenLocation?: boolean
+  personAge?: boolean
+  personDescription?: boolean
+  clothingDescription?: boolean
+  petName?: boolean
+  petSpecies?: boolean
+  petBreed?: boolean
+  petColor?: boolean
+  petDescription?: boolean
+  contactName?: boolean
+  contactPhone?: boolean
+  contactEmail?: boolean
   authorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -742,12 +1246,26 @@ export type CommunityPostSelectScalar = {
   status?: boolean
   isFeatured?: boolean
   publishedAt?: boolean
+  alertStatus?: boolean
+  lastSeenAt?: boolean
+  lastSeenLocation?: boolean
+  personAge?: boolean
+  personDescription?: boolean
+  clothingDescription?: boolean
+  petName?: boolean
+  petSpecies?: boolean
+  petBreed?: boolean
+  petColor?: boolean
+  petDescription?: boolean
+  contactName?: boolean
+  contactPhone?: boolean
+  contactEmail?: boolean
   authorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CommunityPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "title" | "slug" | "excerpt" | "body" | "coverImage" | "status" | "isFeatured" | "publishedAt" | "authorId" | "createdAt" | "updatedAt", ExtArgs["result"]["communityPost"]>
+export type CommunityPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "title" | "slug" | "excerpt" | "body" | "coverImage" | "status" | "isFeatured" | "publishedAt" | "alertStatus" | "lastSeenAt" | "lastSeenLocation" | "personAge" | "personDescription" | "clothingDescription" | "petName" | "petSpecies" | "petBreed" | "petColor" | "petDescription" | "contactName" | "contactPhone" | "contactEmail" | "authorId" | "createdAt" | "updatedAt", ExtArgs["result"]["communityPost"]>
 export type CommunityPostInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   author?: boolean | Prisma.AdminUserDefaultArgs<ExtArgs>
 }
@@ -774,6 +1292,20 @@ export type $CommunityPostPayload<ExtArgs extends runtime.Types.Extensions.Inter
     status: $Enums.ContentStatus
     isFeatured: boolean
     publishedAt: Date | null
+    alertStatus: $Enums.MissingAlertStatus | null
+    lastSeenAt: Date | null
+    lastSeenLocation: string | null
+    personAge: number | null
+    personDescription: string | null
+    clothingDescription: string | null
+    petName: string | null
+    petSpecies: string | null
+    petBreed: string | null
+    petColor: string | null
+    petDescription: string | null
+    contactName: string | null
+    contactPhone: string | null
+    contactEmail: string | null
     authorId: string
     createdAt: Date
     updatedAt: Date
@@ -1211,6 +1743,20 @@ export interface CommunityPostFieldRefs {
   readonly status: Prisma.FieldRef<"CommunityPost", 'ContentStatus'>
   readonly isFeatured: Prisma.FieldRef<"CommunityPost", 'Boolean'>
   readonly publishedAt: Prisma.FieldRef<"CommunityPost", 'DateTime'>
+  readonly alertStatus: Prisma.FieldRef<"CommunityPost", 'MissingAlertStatus'>
+  readonly lastSeenAt: Prisma.FieldRef<"CommunityPost", 'DateTime'>
+  readonly lastSeenLocation: Prisma.FieldRef<"CommunityPost", 'String'>
+  readonly personAge: Prisma.FieldRef<"CommunityPost", 'Int'>
+  readonly personDescription: Prisma.FieldRef<"CommunityPost", 'String'>
+  readonly clothingDescription: Prisma.FieldRef<"CommunityPost", 'String'>
+  readonly petName: Prisma.FieldRef<"CommunityPost", 'String'>
+  readonly petSpecies: Prisma.FieldRef<"CommunityPost", 'String'>
+  readonly petBreed: Prisma.FieldRef<"CommunityPost", 'String'>
+  readonly petColor: Prisma.FieldRef<"CommunityPost", 'String'>
+  readonly petDescription: Prisma.FieldRef<"CommunityPost", 'String'>
+  readonly contactName: Prisma.FieldRef<"CommunityPost", 'String'>
+  readonly contactPhone: Prisma.FieldRef<"CommunityPost", 'String'>
+  readonly contactEmail: Prisma.FieldRef<"CommunityPost", 'String'>
   readonly authorId: Prisma.FieldRef<"CommunityPost", 'String'>
   readonly createdAt: Prisma.FieldRef<"CommunityPost", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CommunityPost", 'DateTime'>
