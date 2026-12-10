@@ -36,11 +36,17 @@ publicNewsRouter.get("/:slug", getPublishedPostBySlug);
 // Administrator news endpoints
 const router = Router();
 
-router.use(authenticateAdmin);
-router.use(csrfProtection);
+// Apply rate limiting before authentication and other request processing.
 router.use(adminNewsRateLimit);
 
-router.get("/", requirePermission("content.view"), getAdminPosts);
+router.use(authenticateAdmin);
+router.use(csrfProtection);
+
+router.get(
+  "/",
+  requirePermission("content.view"),
+  getAdminPosts
+);
 
 router.get(
   "/:id",
