@@ -1,3 +1,4 @@
+
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { SiteLayout } from "./components/SiteLayout";
@@ -17,12 +18,14 @@ import BusinessProfilePage from "../pages/BusinessProfilePage";
 import AdminLoginPage from "../pages/admin/AdminLoginPage";
 import AdminDashboardPage from "../pages/admin/AdminDashboardPage";
 import AdministratorsPage from "../pages/admin/AdministratorsPage";
+import NewsManagementPage from "../pages/admin/NewsManagementPage";
+import MediaLibraryPage from "../pages/admin/MediaLibraryPage";
 
 import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import AdminLayout from "./components/admin/AdminLayout";
+
 import CommunityFacilitiesPage from "../pages/CommunityFacilitiesPage";
 import ParksAndRecreationPage from "../pages/ParksAndRecreationPage";
-import NewsManagementPage from "../pages/admin/NewsManagementPage";
 import CommunityNewsPage from "../pages/CommunityNewsPage";
 import CommunityNewsArticlePage from "../pages/CommunityNewsArticlePage";
 
@@ -63,7 +66,6 @@ export default function App() {
             element={<ParksAndRecreationPage />}
           />
 
-          {/* Existing pages */}
           <Route
             path="/explore"
             element={
@@ -93,6 +95,7 @@ export default function App() {
               />
             }
           />
+
           <Route
             path="/community/organisations"
             element={
@@ -145,7 +148,13 @@ export default function App() {
             path="/admin/administrators"
             element={<AdministratorsPage />}
           />
+
           <Route path="/admin/news" element={<NewsManagementPage />} />
+
+          <Route
+            path="/admin/gallery"
+            element={<MediaLibraryPage />}
+          />
         </Route>
       </Route>
     </Routes>
