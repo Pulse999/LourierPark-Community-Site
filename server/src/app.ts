@@ -15,12 +15,15 @@ import dashboardRoutes from "./routes/dashboard.routes.js";
 import analyticsRoutes from "./routes/analytics.routes.js";
 import administratorRoutes from "./routes/administrator.routes.js";
 import mediaRoutes from "./routes/media.routes.js";
+import homepageRoutes from "./routes/homepage.routes.js";
+import adminHomepageRoutes from "./routes/adminHomepage.routes.js";
 
 import {
   doubleCsrfProtection,
   generateCsrfToken,
   isInvalidCsrfTokenError,
 } from "./utils/csrf.js";
+
 import communityPostRoutes, {
   publicNewsRouter,
 } from "./routes/communityPost.routes.js";
@@ -37,7 +40,6 @@ if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0) {
 app.set("trust proxy", trustProxyHops);
 
 // Normalize the frontend URL to its origin.
-// This prevents trailing slashes or paths from causing CORS mismatches.
 const clientOrigin = new URL(
   process.env.CLIENT_URL || "http://localhost:5173"
 ).origin;
@@ -60,11 +62,11 @@ app.use(
       "OPTIONS",
     ],
     allowedHeaders: [
-  "Content-Type",
-  "X-Requested-With",
-  "X-CSRF-Token",
-  "X-File-Name",
-],
+      "Content-Type",
+      "X-Requested-With",
+      "X-CSRF-Token",
+      "X-File-Name",
+    ],
   })
 );
 
@@ -100,10 +102,12 @@ app.use("/api/auth", authRoutes);
 app.use("/api/businesses", businessRoutes);
 app.use("/api/business-categories", businessCategoryRoutes);
 app.use("/api/news", publicNewsRouter);
+app.use("/api/homepage", homepageRoutes);
 
 app.use("/api/admin/dashboard", dashboardRoutes);
 app.use("/api/admin/news", communityPostRoutes);
 app.use("/api/admin/media", mediaRoutes);
+app.use("/api/admin/homepage", adminHomepageRoutes);
 app.use("/api/admin/administrators", administratorRoutes);
 app.use("/api/analytics", analyticsRoutes);
 
