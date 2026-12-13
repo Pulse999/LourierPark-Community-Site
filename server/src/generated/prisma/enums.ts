@@ -108,3 +108,11 @@ export const MediaType = {
 } as const
 
 export type MediaType = (typeof MediaType)[keyof typeof MediaType]
+
+
+export const HomepageSlidePlacement = {
+  HERO: 'HERO',
+  COMMUNITY_BELT: 'COMMUNITY_BELT'
+} as const
+
+export type HomepageSlidePlacement = (typeof HomepageSlidePlacement)[keyof typeof HomepageSlidePlacement]

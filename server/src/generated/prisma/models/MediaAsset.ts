@@ -249,6 +249,7 @@ export type MediaAssetWhereInput = {
   uploadedById?: Prisma.StringNullableFilter<"MediaAsset"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MediaAsset"> | Date | string
   uploadedBy?: Prisma.XOR<Prisma.AdminUserNullableScalarRelationFilter, Prisma.AdminUserWhereInput> | null
+  homepageSlides?: Prisma.HomepageSlideListRelationFilter
 }
 
 export type MediaAssetOrderByWithRelationInput = {
@@ -262,6 +263,7 @@ export type MediaAssetOrderByWithRelationInput = {
   uploadedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   uploadedBy?: Prisma.AdminUserOrderByWithRelationInput
+  homepageSlides?: Prisma.HomepageSlideOrderByRelationAggregateInput
 }
 
 export type MediaAssetWhereUniqueInput = Prisma.AtLeast<{
@@ -278,6 +280,7 @@ export type MediaAssetWhereUniqueInput = Prisma.AtLeast<{
   uploadedById?: Prisma.StringNullableFilter<"MediaAsset"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MediaAsset"> | Date | string
   uploadedBy?: Prisma.XOR<Prisma.AdminUserNullableScalarRelationFilter, Prisma.AdminUserWhereInput> | null
+  homepageSlides?: Prisma.HomepageSlideListRelationFilter
 }, "id">
 
 export type MediaAssetOrderByWithAggregationInput = {
@@ -322,6 +325,7 @@ export type MediaAssetCreateInput = {
   altText?: string | null
   createdAt?: Date | string
   uploadedBy?: Prisma.AdminUserCreateNestedOneWithoutUploadedMediaInput
+  homepageSlides?: Prisma.HomepageSlideCreateNestedManyWithoutMediaAssetInput
 }
 
 export type MediaAssetUncheckedCreateInput = {
@@ -334,6 +338,7 @@ export type MediaAssetUncheckedCreateInput = {
   altText?: string | null
   uploadedById?: string | null
   createdAt?: Date | string
+  homepageSlides?: Prisma.HomepageSlideUncheckedCreateNestedManyWithoutMediaAssetInput
 }
 
 export type MediaAssetUpdateInput = {
@@ -346,6 +351,7 @@ export type MediaAssetUpdateInput = {
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploadedBy?: Prisma.AdminUserUpdateOneWithoutUploadedMediaNestedInput
+  homepageSlides?: Prisma.HomepageSlideUpdateManyWithoutMediaAssetNestedInput
 }
 
 export type MediaAssetUncheckedUpdateInput = {
@@ -358,6 +364,7 @@ export type MediaAssetUncheckedUpdateInput = {
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  homepageSlides?: Prisma.HomepageSlideUncheckedUpdateManyWithoutMediaAssetNestedInput
 }
 
 export type MediaAssetCreateManyInput = {
@@ -449,6 +456,11 @@ export type MediaAssetSumOrderByAggregateInput = {
   size?: Prisma.SortOrder
 }
 
+export type MediaAssetScalarRelationFilter = {
+  is?: Prisma.MediaAssetWhereInput
+  isNot?: Prisma.MediaAssetWhereInput
+}
+
 export type MediaAssetCreateNestedManyWithoutUploadedByInput = {
   create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutUploadedByInput, Prisma.MediaAssetUncheckedCreateWithoutUploadedByInput> | Prisma.MediaAssetCreateWithoutUploadedByInput[] | Prisma.MediaAssetUncheckedCreateWithoutUploadedByInput[]
   connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutUploadedByInput | Prisma.MediaAssetCreateOrConnectWithoutUploadedByInput[]
@@ -495,6 +507,20 @@ export type EnumMediaTypeFieldUpdateOperationsInput = {
   set?: $Enums.MediaType
 }
 
+export type MediaAssetCreateNestedOneWithoutHomepageSlidesInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutHomepageSlidesInput, Prisma.MediaAssetUncheckedCreateWithoutHomepageSlidesInput>
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutHomepageSlidesInput
+  connect?: Prisma.MediaAssetWhereUniqueInput
+}
+
+export type MediaAssetUpdateOneRequiredWithoutHomepageSlidesNestedInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutHomepageSlidesInput, Prisma.MediaAssetUncheckedCreateWithoutHomepageSlidesInput>
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutHomepageSlidesInput
+  upsert?: Prisma.MediaAssetUpsertWithoutHomepageSlidesInput
+  connect?: Prisma.MediaAssetWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MediaAssetUpdateToOneWithWhereWithoutHomepageSlidesInput, Prisma.MediaAssetUpdateWithoutHomepageSlidesInput>, Prisma.MediaAssetUncheckedUpdateWithoutHomepageSlidesInput>
+}
+
 export type MediaAssetCreateWithoutUploadedByInput = {
   id?: string
   filename: string
@@ -504,6 +530,7 @@ export type MediaAssetCreateWithoutUploadedByInput = {
   size?: number | null
   altText?: string | null
   createdAt?: Date | string
+  homepageSlides?: Prisma.HomepageSlideCreateNestedManyWithoutMediaAssetInput
 }
 
 export type MediaAssetUncheckedCreateWithoutUploadedByInput = {
@@ -515,6 +542,7 @@ export type MediaAssetUncheckedCreateWithoutUploadedByInput = {
   size?: number | null
   altText?: string | null
   createdAt?: Date | string
+  homepageSlides?: Prisma.HomepageSlideUncheckedCreateNestedManyWithoutMediaAssetInput
 }
 
 export type MediaAssetCreateOrConnectWithoutUploadedByInput = {
@@ -558,6 +586,70 @@ export type MediaAssetScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"MediaAsset"> | Date | string
 }
 
+export type MediaAssetCreateWithoutHomepageSlidesInput = {
+  id?: string
+  filename: string
+  url: string
+  mimeType: string
+  type?: $Enums.MediaType
+  size?: number | null
+  altText?: string | null
+  createdAt?: Date | string
+  uploadedBy?: Prisma.AdminUserCreateNestedOneWithoutUploadedMediaInput
+}
+
+export type MediaAssetUncheckedCreateWithoutHomepageSlidesInput = {
+  id?: string
+  filename: string
+  url: string
+  mimeType: string
+  type?: $Enums.MediaType
+  size?: number | null
+  altText?: string | null
+  uploadedById?: string | null
+  createdAt?: Date | string
+}
+
+export type MediaAssetCreateOrConnectWithoutHomepageSlidesInput = {
+  where: Prisma.MediaAssetWhereUniqueInput
+  create: Prisma.XOR<Prisma.MediaAssetCreateWithoutHomepageSlidesInput, Prisma.MediaAssetUncheckedCreateWithoutHomepageSlidesInput>
+}
+
+export type MediaAssetUpsertWithoutHomepageSlidesInput = {
+  update: Prisma.XOR<Prisma.MediaAssetUpdateWithoutHomepageSlidesInput, Prisma.MediaAssetUncheckedUpdateWithoutHomepageSlidesInput>
+  create: Prisma.XOR<Prisma.MediaAssetCreateWithoutHomepageSlidesInput, Prisma.MediaAssetUncheckedCreateWithoutHomepageSlidesInput>
+  where?: Prisma.MediaAssetWhereInput
+}
+
+export type MediaAssetUpdateToOneWithWhereWithoutHomepageSlidesInput = {
+  where?: Prisma.MediaAssetWhereInput
+  data: Prisma.XOR<Prisma.MediaAssetUpdateWithoutHomepageSlidesInput, Prisma.MediaAssetUncheckedUpdateWithoutHomepageSlidesInput>
+}
+
+export type MediaAssetUpdateWithoutHomepageSlidesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
+  size?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  uploadedBy?: Prisma.AdminUserUpdateOneWithoutUploadedMediaNestedInput
+}
+
+export type MediaAssetUncheckedUpdateWithoutHomepageSlidesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
+  size?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type MediaAssetCreateManyUploadedByInput = {
   id?: string
   filename: string
@@ -578,6 +670,7 @@ export type MediaAssetUpdateWithoutUploadedByInput = {
   size?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  homepageSlides?: Prisma.HomepageSlideUpdateManyWithoutMediaAssetNestedInput
 }
 
 export type MediaAssetUncheckedUpdateWithoutUploadedByInput = {
@@ -589,6 +682,7 @@ export type MediaAssetUncheckedUpdateWithoutUploadedByInput = {
   size?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  homepageSlides?: Prisma.HomepageSlideUncheckedUpdateManyWithoutMediaAssetNestedInput
 }
 
 export type MediaAssetUncheckedUpdateManyWithoutUploadedByInput = {
@@ -603,6 +697,35 @@ export type MediaAssetUncheckedUpdateManyWithoutUploadedByInput = {
 }
 
 
+/**
+ * Count Type MediaAssetCountOutputType
+ */
+
+export type MediaAssetCountOutputType = {
+  homepageSlides: number
+}
+
+export type MediaAssetCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  homepageSlides?: boolean | MediaAssetCountOutputTypeCountHomepageSlidesArgs
+}
+
+/**
+ * MediaAssetCountOutputType without action
+ */
+export type MediaAssetCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MediaAssetCountOutputType
+   */
+  select?: Prisma.MediaAssetCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * MediaAssetCountOutputType without action
+ */
+export type MediaAssetCountOutputTypeCountHomepageSlidesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HomepageSlideWhereInput
+}
+
 
 export type MediaAssetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -615,6 +738,8 @@ export type MediaAssetSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   uploadedById?: boolean
   createdAt?: boolean
   uploadedBy?: boolean | Prisma.MediaAsset$uploadedByArgs<ExtArgs>
+  homepageSlides?: boolean | Prisma.MediaAsset$homepageSlidesArgs<ExtArgs>
+  _count?: boolean | Prisma.MediaAssetCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["mediaAsset"]>
 
 export type MediaAssetSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -658,6 +783,8 @@ export type MediaAssetSelectScalar = {
 export type MediaAssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "filename" | "url" | "mimeType" | "type" | "size" | "altText" | "uploadedById" | "createdAt", ExtArgs["result"]["mediaAsset"]>
 export type MediaAssetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   uploadedBy?: boolean | Prisma.MediaAsset$uploadedByArgs<ExtArgs>
+  homepageSlides?: boolean | Prisma.MediaAsset$homepageSlidesArgs<ExtArgs>
+  _count?: boolean | Prisma.MediaAssetCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MediaAssetIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   uploadedBy?: boolean | Prisma.MediaAsset$uploadedByArgs<ExtArgs>
@@ -670,6 +797,7 @@ export type $MediaAssetPayload<ExtArgs extends runtime.Types.Extensions.Internal
   name: "MediaAsset"
   objects: {
     uploadedBy: Prisma.$AdminUserPayload<ExtArgs> | null
+    homepageSlides: Prisma.$HomepageSlidePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1076,6 +1204,7 @@ readonly fields: MediaAssetFieldRefs;
 export interface Prisma__MediaAssetClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   uploadedBy<T extends Prisma.MediaAsset$uploadedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$uploadedByArgs<ExtArgs>>): Prisma.Prisma__AdminUserClient<runtime.Types.Result.GetResult<Prisma.$AdminUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  homepageSlides<T extends Prisma.MediaAsset$homepageSlidesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$homepageSlidesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HomepageSlidePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1531,6 +1660,30 @@ export type MediaAsset$uploadedByArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   include?: Prisma.AdminUserInclude<ExtArgs> | null
   where?: Prisma.AdminUserWhereInput
+}
+
+/**
+ * MediaAsset.homepageSlides
+ */
+export type MediaAsset$homepageSlidesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HomepageSlide
+   */
+  select?: Prisma.HomepageSlideSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HomepageSlide
+   */
+  omit?: Prisma.HomepageSlideOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HomepageSlideInclude<ExtArgs> | null
+  where?: Prisma.HomepageSlideWhereInput
+  orderBy?: Prisma.HomepageSlideOrderByWithRelationInput | Prisma.HomepageSlideOrderByWithRelationInput[]
+  cursor?: Prisma.HomepageSlideWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HomepageSlideScalarFieldEnum | Prisma.HomepageSlideScalarFieldEnum[]
 }
 
 /**

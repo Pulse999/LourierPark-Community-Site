@@ -98,6 +98,11 @@ export type BusinessHour = Prisma.BusinessHourModel
  */
 export type MediaAsset = Prisma.MediaAssetModel
 /**
+ * Model HomepageSlide
+ * 
+ */
+export type HomepageSlide = Prisma.HomepageSlideModel
+/**
  * Model AuditLog
  * 
  */

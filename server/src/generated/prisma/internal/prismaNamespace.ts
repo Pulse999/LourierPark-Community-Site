@@ -413,6 +413,7 @@ export const ModelName = {
   BusinessImage: 'BusinessImage',
   BusinessHour: 'BusinessHour',
   MediaAsset: 'MediaAsset',
+  HomepageSlide: 'HomepageSlide',
   AuditLog: 'AuditLog',
   WebsiteVisitor: 'WebsiteVisitor',
   WebsitePageView: 'WebsitePageView'
@@ -431,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "adminUser" | "adminInvitation" | "role" | "permission" | "adminRole" | "rolePermission" | "communityPost" | "communityOrganisation" | "eventCategory" | "communityEvent" | "eventSubmission" | "businessCategory" | "business" | "businessImage" | "businessHour" | "mediaAsset" | "auditLog" | "websiteVisitor" | "websitePageView"
+    modelProps: "adminUser" | "adminInvitation" | "role" | "permission" | "adminRole" | "rolePermission" | "communityPost" | "communityOrganisation" | "eventCategory" | "communityEvent" | "eventSubmission" | "businessCategory" | "business" | "businessImage" | "businessHour" | "mediaAsset" | "homepageSlide" | "auditLog" | "websiteVisitor" | "websitePageView"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1619,6 +1620,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    HomepageSlide: {
+      payload: Prisma.$HomepageSlidePayload<ExtArgs>
+      fields: Prisma.HomepageSlideFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HomepageSlideFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomepageSlidePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HomepageSlideFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomepageSlidePayload>
+        }
+        findFirst: {
+          args: Prisma.HomepageSlideFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomepageSlidePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HomepageSlideFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomepageSlidePayload>
+        }
+        findMany: {
+          args: Prisma.HomepageSlideFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomepageSlidePayload>[]
+        }
+        create: {
+          args: Prisma.HomepageSlideCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomepageSlidePayload>
+        }
+        createMany: {
+          args: Prisma.HomepageSlideCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HomepageSlideCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomepageSlidePayload>[]
+        }
+        delete: {
+          args: Prisma.HomepageSlideDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomepageSlidePayload>
+        }
+        update: {
+          args: Prisma.HomepageSlideUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomepageSlidePayload>
+        }
+        deleteMany: {
+          args: Prisma.HomepageSlideDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HomepageSlideUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HomepageSlideUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomepageSlidePayload>[]
+        }
+        upsert: {
+          args: Prisma.HomepageSlideUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomepageSlidePayload>
+        }
+        aggregate: {
+          args: Prisma.HomepageSlideAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHomepageSlide>
+        }
+        groupBy: {
+          args: Prisma.HomepageSlideGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HomepageSlideGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HomepageSlideCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HomepageSlideCountAggregateOutputType> | number
+        }
+      }
+    }
     AuditLog: {
       payload: Prisma.$AuditLogPayload<ExtArgs>
       fields: Prisma.AuditLogFieldRefs
@@ -2150,6 +2225,19 @@ export const MediaAssetScalarFieldEnum = {
 export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
 
 
+export const HomepageSlideScalarFieldEnum = {
+  id: 'id',
+  placement: 'placement',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  mediaAssetId: 'mediaAssetId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HomepageSlideScalarFieldEnum = (typeof HomepageSlideScalarFieldEnum)[keyof typeof HomepageSlideScalarFieldEnum]
+
+
 export const AuditLogScalarFieldEnum = {
   id: 'id',
   adminUserId: 'adminUserId',
@@ -2437,6 +2525,20 @@ export type ListEnumMediaTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'HomepageSlidePlacement'
+ */
+export type EnumHomepageSlidePlacementFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HomepageSlidePlacement'>
+    
+
+
+/**
+ * Reference to a field of type 'HomepageSlidePlacement[]'
+ */
+export type ListEnumHomepageSlidePlacementFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HomepageSlidePlacement[]'>
+    
+
+
+/**
  * Reference to a field of type 'Json'
  */
 export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -2616,6 +2718,7 @@ export type GlobalOmitConfig = {
   businessImage?: Prisma.BusinessImageOmit
   businessHour?: Prisma.BusinessHourOmit
   mediaAsset?: Prisma.MediaAssetOmit
+  homepageSlide?: Prisma.HomepageSlideOmit
   auditLog?: Prisma.AuditLogOmit
   websiteVisitor?: Prisma.WebsiteVisitorOmit
   websitePageView?: Prisma.WebsitePageViewOmit
