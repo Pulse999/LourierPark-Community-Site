@@ -153,6 +153,13 @@ export const getMediaAssets = async (
               email: true,
             },
           },
+          homepageSlides: {
+            select: {
+              id: true,
+              placement: true,
+              isActive: true,
+            },
+          },
         },
       }),
       prisma.mediaAsset.count({ where }),
@@ -298,7 +305,6 @@ export const uploadArticleImage = async (
       },
     });
   } catch (error) {
-    // Avoid leaving an untracked Blob if database persistence fails.
     if (uploadedBlobUrl) {
       try {
         await del(uploadedBlobUrl);
@@ -427,6 +433,13 @@ export const deleteMediaAsset = async (
 
     const asset = await prisma.mediaAsset.findUnique({
       where: { id },
+      include: {
+        homepageSlides: {
+          select: {
+            placement: true,
+          },
+        },
+      },
     });
 
     if (!asset) {
@@ -437,7 +450,19 @@ export const deleteMediaAsset = async (
       return;
     }
 
-    // Remove the Blob first. If this fails, retain the database record.
+    if (asset.homepageSlides.length > 0) {
+      res.status(409).json({
+        status: "error",
+        message: "This image is being used on the homepage. Remove it from all homepage sections before deleting it.",
+        data: {
+          references: asset.homepageSlides.map(
+            (slide) => slide.placement
+          ),
+        },
+      });
+      return;
+    }
+
     await del(asset.url);
 
     await prisma.mediaAsset.delete({
@@ -456,6 +481,14 @@ export const deleteMediaAsset = async (
       res.status(404).json({
         status: "error",
         message: "Media asset not found.",
+      });
+      return;
+    }
+
+    if (getErrorCode(error) === "P2003") {
+      res.status(409).json({
+        status: "error",
+        message: "This image is still referenced by website content and cannot be deleted.",
       });
       return;
     }
