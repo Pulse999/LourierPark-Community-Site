@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   Newspaper,
+  PanelsTopLeft,
   Shield,
   ShieldCheck,
   Store,
@@ -17,6 +18,7 @@ import {
   X,
   Inbox,
 } from "lucide-react";
+
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
@@ -67,6 +69,11 @@ const navigationGroups = [
         path: "/admin/gallery",
         icon: Images,
       },
+      {
+        label: "Homepage media",
+        path: "/admin/homepage-media",
+        icon: PanelsTopLeft,
+      },
     ],
   },
   {
@@ -106,17 +113,24 @@ export default function AdminLayout() {
 
     try {
       await logout();
-      navigate("/admin/login", { replace: true });
+
+      navigate("/admin/login", {
+        replace: true,
+      });
     } finally {
       setIsLoggingOut(false);
     }
   };
 
-  const closeMobileSidebar = () => setSidebarOpen(false);
+  const closeMobileSidebar = () => {
+    setSidebarOpen(false);
+  };
 
   return (
     <div
-      className={`admin-shell ${collapsed ? "admin-shell-collapsed" : ""}`}
+      className={`admin-shell ${
+        collapsed ? "admin-shell-collapsed" : ""
+      }`}
     >
       {sidebarOpen && (
         <button
@@ -155,9 +169,15 @@ export default function AdminLayout() {
 
         <div className="admin-sidebar-divider" />
 
-        <nav className="admin-navigation" aria-label="Administration">
+        <nav
+          className="admin-navigation"
+          aria-label="Administration"
+        >
           {navigationGroups.map((group) => (
-            <section className="admin-nav-group" key={group.label}>
+            <section
+              className="admin-nav-group"
+              key={group.label}
+            >
               <p className="admin-nav-group-label">
                 {group.label}
               </p>
@@ -173,11 +193,17 @@ export default function AdminLayout() {
                     onClick={closeMobileSidebar}
                     className={({ isActive }) =>
                       `admin-nav-link ${
-                        isActive ? "admin-nav-link-active" : ""
+                        isActive
+                          ? "admin-nav-link-active"
+                          : ""
                       }`
                     }
                   >
-                    <Icon size={18} strokeWidth={1.8} />
+                    <Icon
+                      size={18}
+                      strokeWidth={1.8}
+                    />
+
                     <span>{item.label}</span>
                   </NavLink>
                 );
@@ -195,7 +221,10 @@ export default function AdminLayout() {
             </div>
 
             <div className="admin-user-details">
-              <strong>{administrator?.name ?? "Administrator"}</strong>
+              <strong>
+                {administrator?.name ?? "Administrator"}
+              </strong>
+
               <span>
                 {administrator?.isSuperAdmin
                   ? "Super Administrator"
@@ -211,7 +240,10 @@ export default function AdminLayout() {
             disabled={isLoggingOut}
           >
             <LogOut size={18} />
-            <span>{isLoggingOut ? "Signing out..." : "Sign out"}</span>
+
+            <span>
+              {isLoggingOut ? "Signing out..." : "Sign out"}
+            </span>
           </button>
         </div>
       </aside>
@@ -235,9 +267,19 @@ export default function AdminLayout() {
           <button
             type="button"
             className="admin-collapse-button"
-            onClick={() => setCollapsed((value) => !value)}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() =>
+              setCollapsed((value) => !value)
+            }
+            aria-label={
+              collapsed
+                ? "Expand sidebar"
+                : "Collapse sidebar"
+            }
+            title={
+              collapsed
+                ? "Expand sidebar"
+                : "Collapse sidebar"
+            }
           >
             {collapsed ? (
               <ChevronRight size={18} />
@@ -252,7 +294,10 @@ export default function AdminLayout() {
         </main>
 
         <footer className="admin-footer">
-          <span>© {new Date().getFullYear()} LourierPark Community</span>
+          <span>
+            © {new Date().getFullYear()} LourierPark Community
+          </span>
+
           <span>Our Neighbourhood, Our Home</span>
         </footer>
       </div>
