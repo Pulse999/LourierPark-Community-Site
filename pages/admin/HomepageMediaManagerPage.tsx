@@ -99,9 +99,11 @@ const SECTIONS: {
 function formatFileSize(size: number | null): string {
   if (size === null) return "Unknown size";
   if (size < 1024) return `${size} B`;
+
   if (size < 1024 * 1024) {
     return `${(size / 1024).toFixed(1)} KB`;
   }
+
   return `${(size / (1024 * 1024)).toFixed(2)} MB`;
 }
 
@@ -216,6 +218,8 @@ export default function HomepageMediaManagerPage() {
   }
 
   async function addSlide(asset: MediaAsset) {
+    if (assignedAssetIds.has(asset.id)) return;
+
     setIsAdding(asset.id);
     setError("");
     setNotice("");
@@ -552,9 +556,16 @@ export default function HomepageMediaManagerPage() {
                   <div>
                     <h3>Select an image</h3>
                     <p>
-                      Choose an image already stored in your Media
-                      Library.
+                      Images already assigned to this section are
+                      clearly marked below.
                     </p>
+                  </div>
+
+                  <div className="homepage-media-picker-summary">
+                    <span>
+                      <Check size={14} />
+                      {assignedAssetIds.size} already assigned
+                    </span>
                   </div>
                 </div>
 
@@ -594,44 +605,79 @@ export default function HomepageMediaManagerPage() {
                       const alreadyAdded =
                         assignedAssetIds.has(asset.id);
 
+                      const isCurrentlyAdding =
+                        isAdding === asset.id;
+
                       return (
                         <article
-                          className="homepage-media-asset"
+                          className={[
+                            "homepage-media-asset",
+                            alreadyAdded ? "already-added" : "",
+                            isCurrentlyAdding ? "adding" : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
                           key={asset.id}
                         >
-                          <img
-                            src={asset.url}
-                            alt={asset.altText || asset.filename}
-                            loading="lazy"
-                          />
+                          <div className="homepage-media-asset-preview">
+                            <img
+                              src={asset.url}
+                              alt={asset.altText || asset.filename}
+                              loading="lazy"
+                            />
+
+                            {alreadyAdded && (
+                              <span className="homepage-media-assigned-badge">
+                                <Check size={14} />
+                                Already in this section
+                              </span>
+                            )}
+
+                            {!alreadyAdded && (
+                              <span className="homepage-media-available-badge">
+                                Available
+                              </span>
+                            )}
+                          </div>
 
                           <div className="homepage-media-asset-copy">
                             <strong title={asset.filename}>
                               {asset.filename}
                             </strong>
+
                             <span>{formatFileSize(asset.size)}</span>
 
                             <button
                               type="button"
+                              className={
+                                alreadyAdded
+                                  ? "homepage-media-add-button added"
+                                  : "homepage-media-add-button"
+                              }
                               disabled={
-                                alreadyAdded ||
-                                isAdding === asset.id
+                                alreadyAdded || isCurrentlyAdding
                               }
                               onClick={() => void addSlide(asset)}
                             >
-                              {isAdding === asset.id ? (
-                                <LoaderCircle
-                                  className="homepage-media-spin"
-                                  size={15}
-                                />
+                              {isCurrentlyAdding ? (
+                                <>
+                                  <LoaderCircle
+                                    className="homepage-media-spin"
+                                    size={15}
+                                  />
+                                  Adding image...
+                                </>
                               ) : alreadyAdded ? (
-                                <Check size={15} />
+                                <>
+                                  <Check size={15} />
+                                  Already added
+                                </>
                               ) : (
-                                <ImagePlus size={15} />
+                                <>
+                                  <ImagePlus size={15} />
+                                  Add image
+                                </>
                               )}
-                              {alreadyAdded
-                                ? "Already added"
-                                : "Add image"}
                             </button>
                           </div>
                         </article>
