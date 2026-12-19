@@ -19,6 +19,7 @@ import {
 
 import { Link } from "react-router-dom";
 import { SectionHeading } from "../src/components/SectionHeading";
+import { apiRequest } from "../src/api/client";
 
 type HeroSlideState = {
   current: string;
@@ -26,32 +27,152 @@ type HeroSlideState = {
   transition: number;
 };
 
+type PublicHomepageImage = {
+  id: string;
+  sortOrder: number;
+  media: {
+    id: string;
+    filename: string;
+    url: string;
+    altText: string | null;
+  };
+};
+
+type PublicHomepageResponse = {
+  status: string;
+  data: {
+    hero: PublicHomepageImage[];
+    communityBelt: PublicHomepageImage[];
+  };
+};
+
 export default function HomePage() {
-  // Select a random hero image when the homepage loads.
+  const [configuredHeroImages, setConfiguredHeroImages] =
+    useState<string[]>([]);
+
+  const [configuredCommunityImages, setConfiguredCommunityImages] =
+    useState<string[]>([]);
+
   const [heroSlide, setHeroSlide] = useState<HeroSlideState>(() => {
-    const randomIndex = Math.floor(Math.random() * heroImages.length);
+    const initialImages = heroImages.length > 0 ? heroImages : [];
+    const randomIndex = initialImages.length > 0
+      ? Math.floor(Math.random() * initialImages.length)
+      : 0;
 
     return {
-      current: heroImages[randomIndex],
+      current: initialImages[randomIndex] ?? "",
       previous: null,
       transition: 0,
     };
   });
 
+  // Load the administrator-configured homepage images.
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadHomepageImages = async () => {
+      try {
+        const response =
+          await apiRequest<PublicHomepageResponse>("/homepage");
+
+        if (!isMounted || !response?.data) {
+          return;
+        }
+
+        const heroUrls = [...(response.data.hero ?? [])]
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .map((slide) => slide.media.url)
+          .filter((url) => typeof url === "string" && url.length > 0);
+
+        const communityUrls = [...(response.data.communityBelt ?? [])]
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .map((slide) => slide.media.url)
+          .filter((url) => typeof url === "string" && url.length > 0);
+
+        setConfiguredHeroImages(heroUrls);
+        setConfiguredCommunityImages(communityUrls);
+
+        // Start with a random configured hero image when available.
+        if (heroUrls.length > 0) {
+          const randomIndex = Math.floor(
+            Math.random() * heroUrls.length
+          );
+
+          setHeroSlide({
+            current: heroUrls[randomIndex],
+            previous: null,
+            transition: 0,
+          });
+        }
+      } catch (error) {
+        console.error(
+          "Unable to load homepage media configuration:",
+          error
+        );
+      }
+    };
+
+    void loadHomepageImages();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Use configured images when available; otherwise use local fallbacks.
+  const activeHeroImages =
+    configuredHeroImages.length > 0
+      ? configuredHeroImages
+      : heroImages;
+
+  const activeCommunityImages =
+    configuredCommunityImages.length > 0
+      ? configuredCommunityImages
+      : communityImages;
+
+  // Keep the hero image valid when the configured image list changes.
+  useEffect(() => {
+    if (activeHeroImages.length === 0) {
+      return;
+    }
+
+    setHeroSlide((current) => {
+      if (activeHeroImages.includes(current.current)) {
+        return current;
+      }
+
+      const randomIndex = Math.floor(
+        Math.random() * activeHeroImages.length
+      );
+
+      return {
+        current: activeHeroImages[randomIndex],
+        previous: null,
+        transition: current.transition + 1,
+      };
+    });
+  }, [configuredHeroImages]);
+
   // Preload hero images and rotate them automatically.
   useEffect(() => {
-    heroImages.forEach((src) => {
+    activeHeroImages.forEach((src) => {
       const image = new window.Image();
       image.src = src;
     });
 
+    if (activeHeroImages.length <= 1) {
+      return;
+    }
+
     const interval = window.setInterval(() => {
       setHeroSlide((current) => {
-        const availableImages = heroImages.filter(
+        const availableImages = activeHeroImages.filter(
           (src) => src !== current.current
         );
 
-        if (availableImages.length === 0) return current;
+        if (availableImages.length === 0) {
+          return current;
+        }
 
         const nextImage =
           availableImages[
@@ -67,11 +188,13 @@ export default function HomePage() {
     }, 7500);
 
     return () => window.clearInterval(interval);
-  }, []);
+  }, [activeHeroImages]);
 
   // Remove the outgoing image after its animation finishes.
   useEffect(() => {
-    if (!heroSlide.previous) return;
+    if (!heroSlide.previous) {
+      return;
+    }
 
     const timeout = window.setTimeout(() => {
       setHeroSlide((current) => ({
@@ -90,7 +213,6 @@ export default function HomePage() {
 
     document.documentElement.classList.add("has-scroll-reveal");
 
-    // Fallback for browsers without IntersectionObserver.
     if (!("IntersectionObserver" in window)) {
       elements.forEach((element) => {
         element.classList.add("is-visible");
@@ -108,8 +230,6 @@ export default function HomePage() {
             const element = entry.target as HTMLElement;
 
             element.classList.add("is-visible");
-
-            // Each element animates only once.
             currentObserver.unobserve(element);
           }
         });
@@ -149,7 +269,9 @@ export default function HomePage() {
           key={heroSlide.transition}
           className="hero-image hero-image--enter"
           style={{
-            backgroundImage: `url(${heroSlide.current})`,
+            backgroundImage: heroSlide.current
+              ? `url(${heroSlide.current})`
+              : "none",
           }}
           aria-hidden="true"
         />
@@ -211,22 +333,26 @@ export default function HomePage() {
           <span>THE FEEL OF COMMUNITY</span>
 
           <span>
-            01 — {communityImages.length.toString().padStart(2, "0")}
+            01 — {activeCommunityImages.length
+              .toString()
+              .padStart(2, "0")}
           </span>
         </div>
 
         <div className="image-belt">
-          {[...communityImages, ...communityImages].map((src, i) => (
-            <div className="belt-image" key={`${src}-${i}`}>
-              <img
-                src={src}
-                alt="LourierPark community and neighbourhood scene"
-                loading="lazy"
-              />
+          {[...activeCommunityImages, ...activeCommunityImages].map(
+            (src, i) => (
+              <div className="belt-image" key={`${src}-${i}`}>
+                <img
+                  src={src}
+                  alt="LourierPark community and neighbourhood scene"
+                  loading="lazy"
+                />
 
-              <span>LOURierPARK LIFE</span>
-            </div>
-          ))}
+                <span>LOURierPARK LIFE</span>
+              </div>
+            )
+          )}
         </div>
 
         <p className="belt-caption">
