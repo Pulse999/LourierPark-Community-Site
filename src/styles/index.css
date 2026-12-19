@@ -371,13 +371,13 @@ button {
 
 @media (max-width: 820px) {
   .image-belt-section {
-    margin-top: 28px;
+    margin-top: 0;
   }
 }
 
 @media (max-width: 560px) {
   .image-belt-section {
-    margin-top: 18px;
+    margin-top: 0;
   }
 }
 .belt-label {
@@ -1247,9 +1247,9 @@ button {
     display: none;
   }
   .hero {
-    min-height: 650px;
-    height: calc(90svh - 84px);
-  }
+  min-height: 685px;
+  height: calc(90svh - 49px);
+}
   .hero h1 {
     font-size: clamp(60px, 11vw, 84px);
   }
@@ -1347,9 +1347,9 @@ button {
     max-height: calc(100vh - 72px);
   }
   .hero {
-    height: calc(88svh - 72px);
-    min-height: 570px;
-  }
+  height: calc(88svh - 37px);
+  min-height: 605px;
+}
   .hero-content {
     padding-bottom: 15px;
   }
