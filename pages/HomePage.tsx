@@ -53,20 +53,14 @@ export default function HomePage() {
   const [configuredCommunityImages, setConfiguredCommunityImages] =
     useState<string[]>([]);
 
-  const [heroSlide, setHeroSlide] = useState<HeroSlideState>(() => {
-    const initialImages = heroImages.length > 0 ? heroImages : [];
-    const randomIndex = initialImages.length > 0
-      ? Math.floor(Math.random() * initialImages.length)
-      : 0;
+  // Start with the first local fallback image.
+  const [heroSlide, setHeroSlide] = useState<HeroSlideState>(() => ({
+    current: heroImages[0] ?? "",
+    previous: null,
+    transition: 0,
+  }));
 
-    return {
-      current: initialImages[randomIndex] ?? "",
-      previous: null,
-      transition: 0,
-    };
-  });
-
-  // Load the administrator-configured homepage images.
+  // Load administrator-configured homepage images.
   useEffect(() => {
     let isMounted = true;
 
@@ -79,6 +73,7 @@ export default function HomePage() {
           return;
         }
 
+        // Preserve the administrator-defined slideshow order.
         const heroUrls = [...(response.data.hero ?? [])]
           .sort((a, b) => a.sortOrder - b.sortOrder)
           .map((slide) => slide.media.url)
@@ -92,14 +87,10 @@ export default function HomePage() {
         setConfiguredHeroImages(heroUrls);
         setConfiguredCommunityImages(communityUrls);
 
-        // Start with a random configured hero image when available.
+        // Start with the first configured hero image.
         if (heroUrls.length > 0) {
-          const randomIndex = Math.floor(
-            Math.random() * heroUrls.length
-          );
-
           setHeroSlide({
-            current: heroUrls[randomIndex],
+            current: heroUrls[0],
             previous: null,
             transition: 0,
           });
@@ -130,7 +121,7 @@ export default function HomePage() {
       ? configuredCommunityImages
       : communityImages;
 
-  // Keep the hero image valid when the configured image list changes.
+  // Keep the current hero image valid when the configured list changes.
   useEffect(() => {
     if (activeHeroImages.length === 0) {
       return;
@@ -141,19 +132,15 @@ export default function HomePage() {
         return current;
       }
 
-      const randomIndex = Math.floor(
-        Math.random() * activeHeroImages.length
-      );
-
       return {
-        current: activeHeroImages[randomIndex],
+        current: activeHeroImages[0],
         previous: null,
         transition: current.transition + 1,
       };
     });
   }, [configuredHeroImages]);
 
-  // Preload hero images and rotate them automatically.
+  // Preload images and rotate in administrator-defined order.
   useEffect(() => {
     activeHeroImages.forEach((src) => {
       const image = new window.Image();
@@ -166,18 +153,16 @@ export default function HomePage() {
 
     const interval = window.setInterval(() => {
       setHeroSlide((current) => {
-        const availableImages = activeHeroImages.filter(
-          (src) => src !== current.current
+        const currentIndex = activeHeroImages.indexOf(
+          current.current
         );
 
-        if (availableImages.length === 0) {
-          return current;
-        }
+        const nextIndex =
+          currentIndex === -1
+            ? 0
+            : (currentIndex + 1) % activeHeroImages.length;
 
-        const nextImage =
-          availableImages[
-            Math.floor(Math.random() * availableImages.length)
-          ];
+        const nextImage = activeHeroImages[nextIndex];
 
         return {
           current: nextImage,
