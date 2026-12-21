@@ -334,8 +334,9 @@ model EventSubmission {
   id String @id @default(cuid())
 
   eventTitle       String
-  description      String    @db.Text
-  suggestedStartAt DateTime
+description      String    @db.Text
+coverImage       String?
+suggestedStartAt DateTime
   suggestedEndAt   DateTime?
   timezone         String    @default("Africa/Johannesburg")
   venueName        String?

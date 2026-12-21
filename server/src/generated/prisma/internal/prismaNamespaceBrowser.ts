@@ -258,6 +258,7 @@ export const EventSubmissionScalarFieldEnum = {
   id: 'id',
   eventTitle: 'eventTitle',
   description: 'description',
+  coverImage: 'coverImage',
   suggestedStartAt: 'suggestedStartAt',
   suggestedEndAt: 'suggestedEndAt',
   timezone: 'timezone',

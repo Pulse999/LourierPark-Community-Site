@@ -28,6 +28,7 @@ export type EventSubmissionMinAggregateOutputType = {
   id: string | null
   eventTitle: string | null
   description: string | null
+  coverImage: string | null
   suggestedStartAt: Date | null
   suggestedEndAt: Date | null
   timezone: string | null
@@ -50,6 +51,7 @@ export type EventSubmissionMaxAggregateOutputType = {
   id: string | null
   eventTitle: string | null
   description: string | null
+  coverImage: string | null
   suggestedStartAt: Date | null
   suggestedEndAt: Date | null
   timezone: string | null
@@ -72,6 +74,7 @@ export type EventSubmissionCountAggregateOutputType = {
   id: number
   eventTitle: number
   description: number
+  coverImage: number
   suggestedStartAt: number
   suggestedEndAt: number
   timezone: number
@@ -96,6 +99,7 @@ export type EventSubmissionMinAggregateInputType = {
   id?: true
   eventTitle?: true
   description?: true
+  coverImage?: true
   suggestedStartAt?: true
   suggestedEndAt?: true
   timezone?: true
@@ -118,6 +122,7 @@ export type EventSubmissionMaxAggregateInputType = {
   id?: true
   eventTitle?: true
   description?: true
+  coverImage?: true
   suggestedStartAt?: true
   suggestedEndAt?: true
   timezone?: true
@@ -140,6 +145,7 @@ export type EventSubmissionCountAggregateInputType = {
   id?: true
   eventTitle?: true
   description?: true
+  coverImage?: true
   suggestedStartAt?: true
   suggestedEndAt?: true
   timezone?: true
@@ -235,6 +241,7 @@ export type EventSubmissionGroupByOutputType = {
   id: string
   eventTitle: string
   description: string
+  coverImage: string | null
   suggestedStartAt: Date
   suggestedEndAt: Date | null
   timezone: string
@@ -278,6 +285,7 @@ export type EventSubmissionWhereInput = {
   id?: Prisma.StringFilter<"EventSubmission"> | string
   eventTitle?: Prisma.StringFilter<"EventSubmission"> | string
   description?: Prisma.StringFilter<"EventSubmission"> | string
+  coverImage?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   suggestedStartAt?: Prisma.DateTimeFilter<"EventSubmission"> | Date | string
   suggestedEndAt?: Prisma.DateTimeNullableFilter<"EventSubmission"> | Date | string | null
   timezone?: Prisma.StringFilter<"EventSubmission"> | string
@@ -302,6 +310,7 @@ export type EventSubmissionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   eventTitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImage?: Prisma.SortOrderInput | Prisma.SortOrder
   suggestedStartAt?: Prisma.SortOrder
   suggestedEndAt?: Prisma.SortOrderInput | Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -329,6 +338,7 @@ export type EventSubmissionWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.EventSubmissionWhereInput | Prisma.EventSubmissionWhereInput[]
   eventTitle?: Prisma.StringFilter<"EventSubmission"> | string
   description?: Prisma.StringFilter<"EventSubmission"> | string
+  coverImage?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   suggestedStartAt?: Prisma.DateTimeFilter<"EventSubmission"> | Date | string
   suggestedEndAt?: Prisma.DateTimeNullableFilter<"EventSubmission"> | Date | string | null
   timezone?: Prisma.StringFilter<"EventSubmission"> | string
@@ -353,6 +363,7 @@ export type EventSubmissionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   eventTitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImage?: Prisma.SortOrderInput | Prisma.SortOrder
   suggestedStartAt?: Prisma.SortOrder
   suggestedEndAt?: Prisma.SortOrderInput | Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -381,6 +392,7 @@ export type EventSubmissionScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"EventSubmission"> | string
   eventTitle?: Prisma.StringWithAggregatesFilter<"EventSubmission"> | string
   description?: Prisma.StringWithAggregatesFilter<"EventSubmission"> | string
+  coverImage?: Prisma.StringNullableWithAggregatesFilter<"EventSubmission"> | string | null
   suggestedStartAt?: Prisma.DateTimeWithAggregatesFilter<"EventSubmission"> | Date | string
   suggestedEndAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EventSubmission"> | Date | string | null
   timezone?: Prisma.StringWithAggregatesFilter<"EventSubmission"> | string
@@ -403,6 +415,7 @@ export type EventSubmissionCreateInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -426,6 +439,7 @@ export type EventSubmissionUncheckedCreateInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -449,6 +463,7 @@ export type EventSubmissionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -472,6 +487,7 @@ export type EventSubmissionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -495,6 +511,7 @@ export type EventSubmissionCreateManyInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -517,6 +534,7 @@ export type EventSubmissionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -538,6 +556,7 @@ export type EventSubmissionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -575,6 +594,7 @@ export type EventSubmissionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventTitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImage?: Prisma.SortOrder
   suggestedStartAt?: Prisma.SortOrder
   suggestedEndAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -597,6 +617,7 @@ export type EventSubmissionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventTitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImage?: Prisma.SortOrder
   suggestedStartAt?: Prisma.SortOrder
   suggestedEndAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -619,6 +640,7 @@ export type EventSubmissionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventTitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImage?: Prisma.SortOrder
   suggestedStartAt?: Prisma.SortOrder
   suggestedEndAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -707,6 +729,7 @@ export type EventSubmissionCreateWithoutReviewerInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -729,6 +752,7 @@ export type EventSubmissionUncheckedCreateWithoutReviewerInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -780,6 +804,7 @@ export type EventSubmissionScalarWhereInput = {
   id?: Prisma.StringFilter<"EventSubmission"> | string
   eventTitle?: Prisma.StringFilter<"EventSubmission"> | string
   description?: Prisma.StringFilter<"EventSubmission"> | string
+  coverImage?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   suggestedStartAt?: Prisma.DateTimeFilter<"EventSubmission"> | Date | string
   suggestedEndAt?: Prisma.DateTimeNullableFilter<"EventSubmission"> | Date | string | null
   timezone?: Prisma.StringFilter<"EventSubmission"> | string
@@ -802,6 +827,7 @@ export type EventSubmissionCreateWithoutPublishedEventInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -824,6 +850,7 @@ export type EventSubmissionUncheckedCreateWithoutPublishedEventInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -862,6 +889,7 @@ export type EventSubmissionUpdateWithoutPublishedEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -884,6 +912,7 @@ export type EventSubmissionUncheckedUpdateWithoutPublishedEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -906,6 +935,7 @@ export type EventSubmissionCreateManyReviewerInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -927,6 +957,7 @@ export type EventSubmissionUpdateWithoutReviewerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -949,6 +980,7 @@ export type EventSubmissionUncheckedUpdateWithoutReviewerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -971,6 +1003,7 @@ export type EventSubmissionUncheckedUpdateManyWithoutReviewerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -994,6 +1027,7 @@ export type EventSubmissionSelect<ExtArgs extends runtime.Types.Extensions.Inter
   id?: boolean
   eventTitle?: boolean
   description?: boolean
+  coverImage?: boolean
   suggestedStartAt?: boolean
   suggestedEndAt?: boolean
   timezone?: boolean
@@ -1018,6 +1052,7 @@ export type EventSubmissionSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   id?: boolean
   eventTitle?: boolean
   description?: boolean
+  coverImage?: boolean
   suggestedStartAt?: boolean
   suggestedEndAt?: boolean
   timezone?: boolean
@@ -1041,6 +1076,7 @@ export type EventSubmissionSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   id?: boolean
   eventTitle?: boolean
   description?: boolean
+  coverImage?: boolean
   suggestedStartAt?: boolean
   suggestedEndAt?: boolean
   timezone?: boolean
@@ -1064,6 +1100,7 @@ export type EventSubmissionSelectScalar = {
   id?: boolean
   eventTitle?: boolean
   description?: boolean
+  coverImage?: boolean
   suggestedStartAt?: boolean
   suggestedEndAt?: boolean
   timezone?: boolean
@@ -1082,7 +1119,7 @@ export type EventSubmissionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EventSubmissionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventTitle" | "description" | "suggestedStartAt" | "suggestedEndAt" | "timezone" | "venueName" | "address" | "submitterType" | "submitterName" | "submitterEmail" | "submitterPhone" | "organisationName" | "status" | "reviewerId" | "reviewNotes" | "reviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["eventSubmission"]>
+export type EventSubmissionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventTitle" | "description" | "coverImage" | "suggestedStartAt" | "suggestedEndAt" | "timezone" | "venueName" | "address" | "submitterType" | "submitterName" | "submitterEmail" | "submitterPhone" | "organisationName" | "status" | "reviewerId" | "reviewNotes" | "reviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["eventSubmission"]>
 export type EventSubmissionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reviewer?: boolean | Prisma.EventSubmission$reviewerArgs<ExtArgs>
   publishedEvent?: boolean | Prisma.EventSubmission$publishedEventArgs<ExtArgs>
@@ -1104,6 +1141,7 @@ export type $EventSubmissionPayload<ExtArgs extends runtime.Types.Extensions.Int
     id: string
     eventTitle: string
     description: string
+    coverImage: string | null
     suggestedStartAt: Date
     suggestedEndAt: Date | null
     timezone: string
@@ -1548,6 +1586,7 @@ export interface EventSubmissionFieldRefs {
   readonly id: Prisma.FieldRef<"EventSubmission", 'String'>
   readonly eventTitle: Prisma.FieldRef<"EventSubmission", 'String'>
   readonly description: Prisma.FieldRef<"EventSubmission", 'String'>
+  readonly coverImage: Prisma.FieldRef<"EventSubmission", 'String'>
   readonly suggestedStartAt: Prisma.FieldRef<"EventSubmission", 'DateTime'>
   readonly suggestedEndAt: Prisma.FieldRef<"EventSubmission", 'DateTime'>
   readonly timezone: Prisma.FieldRef<"EventSubmission", 'String'>

@@ -29,6 +29,7 @@ import CommunityFacilitiesPage from "../pages/CommunityFacilitiesPage";
 import ParksAndRecreationPage from "../pages/ParksAndRecreationPage";
 import CommunityNewsPage from "../pages/CommunityNewsPage";
 import CommunityNewsArticlePage from "../pages/CommunityNewsArticlePage";
+import CommunityEventsPage from "../pages/CommunityEventsPage";
 
 export default function App() {
   return (
@@ -94,13 +95,7 @@ export default function App() {
 
           <Route
             path="/community/events"
-            element={
-              <SimplePage
-                eyebrow="Community"
-                title="Events that bring us together."
-                body="Discover gatherings, activities and upcoming events in LourierPark."
-              />
-            }
+            element={<CommunityEventsPage />}
           />
 
           <Route
