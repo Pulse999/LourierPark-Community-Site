@@ -28,6 +28,11 @@ import communityPostRoutes, {
   publicNewsRouter,
 } from "./routes/communityPost.routes.js";
 
+import {
+  publicEventsRouter,
+  adminEventsRouter,
+} from "./routes/events.routes.js";
+
 const app = express();
 
 // Trust the configured number of reverse-proxy hops.
@@ -99,13 +104,19 @@ app.use(doubleCsrfProtection);
 
 // API routes.
 app.use("/api/auth", authRoutes);
+
 app.use("/api/businesses", businessRoutes);
 app.use("/api/business-categories", businessCategoryRoutes);
+
 app.use("/api/news", publicNewsRouter);
+app.use("/api/events", publicEventsRouter);
+
 app.use("/api/homepage", homepageRoutes);
 
+// Administrator routes.
 app.use("/api/admin/dashboard", dashboardRoutes);
 app.use("/api/admin/news", communityPostRoutes);
+app.use("/api/admin/events", adminEventsRouter);
 app.use("/api/admin/media", mediaRoutes);
 app.use("/api/admin/homepage", adminHomepageRoutes);
 app.use("/api/admin/administrators", administratorRoutes);
