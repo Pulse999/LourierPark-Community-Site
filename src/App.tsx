@@ -1,3 +1,4 @@
+
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { SiteLayout } from "./components/SiteLayout";
@@ -17,12 +18,15 @@ import BusinessProfilePage from "../pages/BusinessProfilePage";
 import AdminLoginPage from "../pages/admin/AdminLoginPage";
 import AdminDashboardPage from "../pages/admin/AdminDashboardPage";
 import AdministratorsPage from "../pages/admin/AdministratorsPage";
+import NewsManagementPage from "../pages/admin/NewsManagementPage";
+import MediaLibraryPage from "../pages/admin/MediaLibraryPage";
+import HomepageMediaManagerPage from "../pages/admin/HomepageMediaManagerPage";
 
 import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import AdminLayout from "./components/admin/AdminLayout";
+
 import CommunityFacilitiesPage from "../pages/CommunityFacilitiesPage";
 import ParksAndRecreationPage from "../pages/ParksAndRecreationPage";
-import NewsManagementPage from "../pages/admin/NewsManagementPage";
 import CommunityNewsPage from "../pages/CommunityNewsPage";
 import CommunityNewsArticlePage from "../pages/CommunityNewsArticlePage";
 
@@ -41,7 +45,10 @@ export default function App() {
           <Route path="/gallery" element={<GalleryPage />} />
 
           {/* Explore */}
-          <Route path="/local-businesses" element={<LocalBusinessesPage />} />
+          <Route
+            path="/local-businesses"
+            element={<LocalBusinessesPage />}
+          />
 
           <Route
             path="/local-businesses/:categoryId"
@@ -63,7 +70,6 @@ export default function App() {
             element={<ParksAndRecreationPage />}
           />
 
-          {/* Existing pages */}
           <Route
             path="/explore"
             element={
@@ -76,7 +82,10 @@ export default function App() {
           />
 
           {/* Community */}
-          <Route path="/community/news" element={<CommunityNewsPage />} />
+          <Route
+            path="/community/news"
+            element={<CommunityNewsPage />}
+          />
 
           <Route
             path="/community/news/:slug"
@@ -93,6 +102,7 @@ export default function App() {
               />
             }
           />
+
           <Route
             path="/community/organisations"
             element={
@@ -129,23 +139,48 @@ export default function App() {
       </Route>
 
       {/* Administration */}
-      <Route path="/admin/login" element={<AdminLoginPage />} />
+      <Route
+        path="/admin/login"
+        element={<AdminLoginPage />}
+      />
 
       {/* Protected administration area */}
       <Route element={<ProtectedAdminRoute />}>
         <Route element={<AdminLayout />}>
           <Route
             path="/admin"
-            element={<Navigate to="/admin/dashboard" replace />}
+            element={
+              <Navigate
+                to="/admin/dashboard"
+                replace
+              />
+            }
           />
 
-          <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+          <Route
+            path="/admin/dashboard"
+            element={<AdminDashboardPage />}
+          />
 
           <Route
             path="/admin/administrators"
             element={<AdministratorsPage />}
           />
-          <Route path="/admin/news" element={<NewsManagementPage />} />
+
+          <Route
+            path="/admin/news"
+            element={<NewsManagementPage />}
+          />
+
+          <Route
+            path="/admin/gallery"
+            element={<MediaLibraryPage />}
+          />
+
+          <Route
+            path="/admin/homepage-media"
+            element={<HomepageMediaManagerPage />}
+          />
         </Route>
       </Route>
     </Routes>

@@ -67,6 +67,7 @@ export const ModelName = {
   BusinessImage: 'BusinessImage',
   BusinessHour: 'BusinessHour',
   MediaAsset: 'MediaAsset',
+  HomepageSlide: 'HomepageSlide',
   AuditLog: 'AuditLog',
   WebsiteVisitor: 'WebsiteVisitor',
   WebsitePageView: 'WebsitePageView'
@@ -356,6 +357,19 @@ export const MediaAssetScalarFieldEnum = {
 } as const
 
 export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
+
+
+export const HomepageSlideScalarFieldEnum = {
+  id: 'id',
+  placement: 'placement',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  mediaAssetId: 'mediaAssetId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HomepageSlideScalarFieldEnum = (typeof HomepageSlideScalarFieldEnum)[keyof typeof HomepageSlideScalarFieldEnum]
 
 
 export const AuditLogScalarFieldEnum = {

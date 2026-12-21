@@ -116,8 +116,6 @@ export async function apiRequest<T>(
     throw new ApiError(message, response.status);
   }
 
-  // The administrator JWT cookie changes after login/logout.
-  // Obtain a fresh CSRF token bound to the new authentication state.
   const normalizedEndpoint = endpoint.split("?")[0];
 
   if (
@@ -129,6 +127,45 @@ export async function apiRequest<T>(
     csrfTokenRequest = null;
 
     await fetchCsrfToken(true);
+  }
+
+  return data as T;
+}
+
+/**
+ * Uploads raw binary data using the existing administrator session
+ * and CSRF protection. The server receives the original file bytes.
+ */
+export async function apiUploadBinary<T>(
+  endpoint: string,
+  file: File
+): Promise<T> {
+  const token = await fetchCsrfToken();
+
+  const headers = new Headers();
+
+  headers.set("X-Requested-With", "XMLHttpRequest");
+  headers.set("X-CSRF-Token", token);
+  headers.set("Content-Type", file.type);
+  headers.set("X-File-Name", encodeURIComponent(file.name));
+
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    method: "POST",
+    credentials: "include",
+    headers,
+    body: file,
+  });
+
+  const data = (await response.json().catch(() => ({}))) as
+    | T
+    | ApiErrorResponse;
+
+  if (!response.ok) {
+    throw new ApiError(
+      (data as ApiErrorResponse).message ||
+        "The image could not be uploaded.",
+      response.status
+    );
   }
 
   return data as T;

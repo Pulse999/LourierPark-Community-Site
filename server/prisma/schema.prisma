@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -80,6 +81,11 @@ enum MediaType {
   IMAGE
   DOCUMENT
   OTHER
+}
+
+enum HomepageSlidePlacement {
+  HERO
+  COMMUNITY_BELT
 }
 
 // -----------------------------------------------------
@@ -209,9 +215,9 @@ model CommunityPost {
   lastSeenLocation String?
 
   // Missing-person information
-  personAge            Int?
-  personDescription    String? @db.Text
-  clothingDescription  String? @db.Text
+  personAge           Int?
+  personDescription   String? @db.Text
+  clothingDescription String? @db.Text
 
   // Missing-pet information
   petName        String?
@@ -455,9 +461,31 @@ model MediaAsset {
   uploadedById String?
   uploadedBy   AdminUser? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
 
+  homepageSlides HomepageSlide[]
+
   createdAt DateTime @default(now())
 
   @@index([type, createdAt])
+}
+
+// -----------------------------------------------------
+// HOMEPAGE MEDIA MANAGEMENT
+// -----------------------------------------------------
+
+model HomepageSlide {
+  id        String                @id @default(cuid())
+  placement HomepageSlidePlacement
+  sortOrder Int                   @default(0)
+  isActive  Boolean               @default(true)
+
+  mediaAssetId String
+  mediaAsset   MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([placement, mediaAssetId])
+  @@index([placement, isActive, sortOrder])
 }
 
 // -----------------------------------------------------

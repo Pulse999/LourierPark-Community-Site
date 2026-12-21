@@ -399,6 +399,23 @@ export type EnumMediaTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumMediaTypeFilter<$PrismaModel>
 }
 
+export type EnumHomepageSlidePlacementFilter<$PrismaModel = never> = {
+  equals?: $Enums.HomepageSlidePlacement | Prisma.EnumHomepageSlidePlacementFieldRefInput<$PrismaModel>
+  in?: $Enums.HomepageSlidePlacement[] | Prisma.ListEnumHomepageSlidePlacementFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HomepageSlidePlacement[] | Prisma.ListEnumHomepageSlidePlacementFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHomepageSlidePlacementFilter<$PrismaModel> | $Enums.HomepageSlidePlacement
+}
+
+export type EnumHomepageSlidePlacementWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HomepageSlidePlacement | Prisma.EnumHomepageSlidePlacementFieldRefInput<$PrismaModel>
+  in?: $Enums.HomepageSlidePlacement[] | Prisma.ListEnumHomepageSlidePlacementFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HomepageSlidePlacement[] | Prisma.ListEnumHomepageSlidePlacementFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHomepageSlidePlacementWithAggregatesFilter<$PrismaModel> | $Enums.HomepageSlidePlacement
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHomepageSlidePlacementFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHomepageSlidePlacementFilter<$PrismaModel>
+}
+
 export type JsonNullableFilter<$PrismaModel = never> =
 | Prisma.PatchUndefined<
     Prisma.Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
@@ -835,6 +852,23 @@ export type NestedEnumMediaTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumMediaTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumMediaTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumHomepageSlidePlacementFilter<$PrismaModel = never> = {
+  equals?: $Enums.HomepageSlidePlacement | Prisma.EnumHomepageSlidePlacementFieldRefInput<$PrismaModel>
+  in?: $Enums.HomepageSlidePlacement[] | Prisma.ListEnumHomepageSlidePlacementFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HomepageSlidePlacement[] | Prisma.ListEnumHomepageSlidePlacementFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHomepageSlidePlacementFilter<$PrismaModel> | $Enums.HomepageSlidePlacement
+}
+
+export type NestedEnumHomepageSlidePlacementWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HomepageSlidePlacement | Prisma.EnumHomepageSlidePlacementFieldRefInput<$PrismaModel>
+  in?: $Enums.HomepageSlidePlacement[] | Prisma.ListEnumHomepageSlidePlacementFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HomepageSlidePlacement[] | Prisma.ListEnumHomepageSlidePlacementFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHomepageSlidePlacementWithAggregatesFilter<$PrismaModel> | $Enums.HomepageSlidePlacement
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHomepageSlidePlacementFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHomepageSlidePlacementFilter<$PrismaModel>
 }
 
 export type NestedJsonNullableFilter<$PrismaModel = never> =

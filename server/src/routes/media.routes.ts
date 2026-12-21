@@ -1,7 +1,12 @@
 
 import { Router, raw } from "express";
 
-import { uploadArticleImage } from "../controllers/media.controller.js";
+import {
+  deleteMediaAsset,
+  getMediaAssets,
+  updateMediaAsset,
+  uploadArticleImage,
+} from "../controllers/media.controller.js";
 
 import {
   authenticateAdmin,
@@ -11,16 +16,29 @@ import {
 import { csrfProtection } from "../middleware/csrf.middleware.js";
 
 import {
+  adminApiRateLimit,
   mediaUploadRateLimit,
 } from "../middleware/rateLimit.middleware.js";
 
 const router = Router();
 
-// Apply rate limiting before authentication and upload processing.
+// Apply general rate limiting before administrator authentication.
+router.use(adminApiRateLimit);
+
+// All media endpoints require an authenticated administrator.
+router.use(authenticateAdmin);
+
+// View media library.
+router.get(
+  "/",
+  requirePermission("media.view"),
+  getMediaAssets
+);
+
+// Upload media to Vercel Blob.
 router.post(
   "/upload",
   mediaUploadRateLimit,
-  authenticateAdmin,
   csrfProtection,
   requirePermission("media.upload"),
   raw({
@@ -28,6 +46,22 @@ router.post(
     limit: "4mb",
   }),
   uploadArticleImage
+);
+
+// Update media metadata.
+router.patch(
+  "/:id",
+  csrfProtection,
+  requirePermission("media.update"),
+  updateMediaAsset
+);
+
+// Delete media from Blob and the database.
+router.delete(
+  "/:id",
+  csrfProtection,
+  requirePermission("media.delete"),
+  deleteMediaAsset
 );
 
 export default router;
