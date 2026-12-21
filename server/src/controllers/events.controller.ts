@@ -1,5 +1,6 @@
 
 import type { Request, Response, NextFunction } from "express";
+import { put } from "@vercel/blob";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import { prisma } from "../lib/prisma.js";
 
@@ -135,6 +136,130 @@ const writeAuditLog = async (
       userAgent: req.get("user-agent"),
     },
   });
+};
+
+const EVENT_POSTER_MAX_SIZE = 4 * 1024 * 1024;
+
+const getSafePosterFilename = (value: string): string => {
+  const cleaned = value
+    .split(/[\\/]/)
+    .pop()!
+    .normalize("NFKD")
+    .replace(/[^a-zA-Z0-9._-]/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 100);
+
+  return cleaned || "event-poster";
+};
+
+const isAllowedEventPosterUrl = (value: string): boolean => {
+  try {
+    const parsed = new URL(value);
+
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname.endsWith(".public.blob.vercel-storage.com") &&
+      parsed.pathname.startsWith("/community-event-posters/") &&
+      !parsed.username &&
+      !parsed.password
+    );
+  } catch {
+    return false;
+  }
+};
+
+// -----------------------------------------------------
+// PUBLIC: UPLOAD AN EVENT SUGGESTION POSTER
+// POST /api/events/poster-upload
+// -----------------------------------------------------
+
+export const uploadEventPoster = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const contentType = req.get("content-type")?.split(";")[0].trim().toLowerCase();
+    const imageBuffer = req.body;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!contentType || !allowedTypes.includes(contentType)) {
+      res.status(415).json({
+        status: "error",
+        message: "Only JPEG, PNG and WebP poster images are accepted.",
+      });
+      return;
+    }
+
+    if (!Buffer.isBuffer(imageBuffer) || imageBuffer.length === 0) {
+      res.status(400).json({
+        status: "error",
+        message: "Please select a valid poster image.",
+      });
+      return;
+    }
+
+    if (imageBuffer.length > EVENT_POSTER_MAX_SIZE) {
+      res.status(413).json({
+        status: "error",
+        message: "The poster image must be 4 MB or smaller.",
+      });
+      return;
+    }
+
+    const isJpeg =
+      contentType === "image/jpeg" &&
+      imageBuffer.length >= 3 &&
+      imageBuffer[0] === 0xff &&
+      imageBuffer[1] === 0xd8 &&
+      imageBuffer[2] === 0xff;
+
+    const isPng =
+      contentType === "image/png" &&
+      imageBuffer.length >= 8 &&
+      imageBuffer.subarray(0, 8).equals(
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      );
+
+    const isWebp =
+      contentType === "image/webp" &&
+      imageBuffer.length >= 12 &&
+      imageBuffer.toString("ascii", 0, 4) === "RIFF" &&
+      imageBuffer.toString("ascii", 8, 12) === "WEBP";
+
+    if (!isJpeg && !isPng && !isWebp) {
+      res.status(400).json({
+        status: "error",
+        message: "The uploaded file does not match its image type.",
+      });
+      return;
+    }
+
+    const suppliedFilename = req.get("x-file-name") || "event-poster";
+    const filename = getSafePosterFilename(suppliedFilename);
+
+    const blob = await put(
+      `community-event-posters/${filename}`,
+      imageBuffer,
+      {
+        access: "public",
+        addRandomSuffix: true,
+        contentType,
+      },
+    );
+
+    res.status(201).json({
+      status: "ok",
+      message: "Event poster uploaded successfully.",
+      data: {
+        url: blob.url,
+        pathname: blob.pathname,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 // -----------------------------------------------------
@@ -343,6 +468,7 @@ export const submitEventSuggestion = async (
     const {
       eventTitle,
       description,
+      coverImage,
       suggestedStartAt,
       suggestedEndAt,
       venueName,
@@ -502,10 +628,25 @@ export const submitEventSuggestion = async (
       return;
     }
 
+    if (
+      coverImage !== undefined &&
+      coverImage !== null &&
+      (typeof coverImage !== "string" ||
+        coverImage.length > 2048 ||
+        !isAllowedEventPosterUrl(coverImage))
+    ) {
+      res.status(400).json({
+        status: "error",
+        message: "The event poster URL is invalid. Please upload the poster again.",
+      });
+      return;
+    }
+
     const submission = await prisma.eventSubmission.create({
       data: {
         eventTitle: eventTitle.trim(),
         description: description.trim(),
+        coverImage: typeof coverImage === "string" ? coverImage : null,
         suggestedStartAt: startAt!,
         suggestedEndAt: endAt,
         timezone: "Africa/Johannesburg",
@@ -1567,6 +1708,7 @@ export const reviewEventSubmission = async (
           title: existing.eventTitle,
           slug,
           description: existing.description,
+          coverImage: existing.coverImage,
           startAt: existing.suggestedStartAt,
           endAt: existing.suggestedEndAt,
           timezone: existing.timezone,

@@ -1,10 +1,10 @@
-
-import { Router } from "express";
+import { Router, raw } from "express";
 
 import {
   getPublishedEvents,
   getPublishedEventBySlug,
   submitEventSuggestion,
+  uploadEventPoster,
   getAdminEvents,
   getAdminEventById,
   createEvent,
@@ -25,6 +25,7 @@ import { csrfProtection } from "../middleware/csrf.middleware.js";
 import {
   adminApiRateLimit,
   publicNewsRateLimit,
+  mediaUploadRateLimit,
 } from "../middleware/rateLimit.middleware.js";
 
 // -----------------------------------------------------
@@ -34,6 +35,19 @@ import {
 const publicRouter = Router();
 
 publicRouter.use(publicNewsRateLimit);
+
+// POST /api/events/poster-upload
+// Must be registered before /:slug so it is not treated as an event slug.
+publicRouter.post(
+  "/poster-upload",
+  csrfProtection,
+  mediaUploadRateLimit,
+  raw({
+    type: ["image/jpeg", "image/png", "image/webp"],
+    limit: "4mb",
+  }),
+  uploadEventPoster,
+);
 
 // GET /api/events
 publicRouter.get("/", getPublishedEvents);
