@@ -16,10 +16,14 @@ import {
 import { csrfProtection } from "../middleware/csrf.middleware.js";
 
 import {
+  adminApiRateLimit,
   mediaUploadRateLimit,
 } from "../middleware/rateLimit.middleware.js";
 
 const router = Router();
+
+// Apply general rate limiting before administrator authentication.
+router.use(adminApiRateLimit);
 
 // All media endpoints require an authenticated administrator.
 router.use(authenticateAdmin);
