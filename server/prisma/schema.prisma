@@ -101,14 +101,15 @@ model AdminUser {
   isSuperAdmin Boolean     @default(false)
   lastLoginAt  DateTime?
 
-  roles               AdminRole[]
-  content             CommunityPost[]
-  createdEvents       CommunityEvent[]
-  reviewedSubmissions EventSubmission[] @relation("SubmissionReviewer")
-  auditLogs           AuditLog[]
-  uploadedMedia       MediaAsset[]
-  invitationsReceived AdminInvitation[] @relation("InvitedAdmin")
-  invitationsSent     AdminInvitation[] @relation("AdminInviter")
+  roles                   AdminRole[]
+  content                 CommunityPost[]
+  createdEvents           CommunityEvent[]
+  reviewedSubmissions     EventSubmission[] @relation("SubmissionReviewer")
+  eventSubmissionHistory  EventSubmissionStatusHistory[] @relation("EventSubmissionHistoryActor")
+  auditLogs               AuditLog[]
+  uploadedMedia           MediaAsset[]
+  invitationsReceived     AdminInvitation[] @relation("InvitedAdmin")
+  invitationsSent         AdminInvitation[] @relation("AdminInviter")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -334,9 +335,9 @@ model EventSubmission {
   id String @id @default(cuid())
 
   eventTitle       String
-description      String    @db.Text
-coverImage       String?
-suggestedStartAt DateTime
+  description      String    @db.Text
+  coverImage       String?
+  suggestedStartAt DateTime
   suggestedEndAt   DateTime?
   timezone         String    @default("Africa/Johannesburg")
   venueName        String?
@@ -350,11 +351,19 @@ suggestedStartAt DateTime
 
   status EventSubmissionStatus @default(PENDING)
 
+  // Only the SHA-256 hash of the resident's tracking reference is stored.
+  // Nullable to accommodate existing submissions during migration.
+  trackingReferenceHash String? @unique
+
   reviewerId String?
   reviewer   AdminUser? @relation("SubmissionReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
 
+  // Private notes for administrators only.
   reviewNotes String?
   reviewedAt  DateTime?
+
+  // Submission status history.
+  statusHistory EventSubmissionStatusHistory[]
 
   publishedEvent CommunityEvent? @relation("SubmissionPublishedEvent")
 
@@ -363,6 +372,28 @@ suggestedStartAt DateTime
 
   @@index([status, createdAt])
   @@index([submitterEmail])
+}
+
+model EventSubmissionStatusHistory {
+  id String @id @default(cuid())
+
+  submissionId String
+  submission   EventSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  previousStatus EventSubmissionStatus?
+  newStatus      EventSubmissionStatus
+
+  // This message is safe to display on the public tracking page.
+  publicMessage String? @db.Text
+
+  // The administrator responsible for the change, if applicable.
+  changedById String?
+  changedBy   AdminUser? @relation("EventSubmissionHistoryActor", fields: [changedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([submissionId, createdAt])
+  @@index([changedById])
 }
 
 // -----------------------------------------------------

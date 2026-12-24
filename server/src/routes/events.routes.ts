@@ -4,6 +4,7 @@ import {
   getPublishedEvents,
   getPublishedEventBySlug,
   submitEventSuggestion,
+  trackEventSubmission,
   uploadEventPoster,
   getAdminEvents,
   getAdminEventById,
@@ -47,6 +48,14 @@ publicRouter.post(
     limit: "4mb",
   }),
   uploadEventPoster,
+);
+
+// POST /api/events/track
+// Uses POST so the private tracking reference is not placed in the URL.
+publicRouter.post(
+  "/track",
+  csrfProtection,
+  trackEventSubmission,
 );
 
 // GET /api/events

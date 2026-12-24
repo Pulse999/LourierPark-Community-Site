@@ -21,6 +21,7 @@ import AdministratorsPage from "../pages/admin/AdministratorsPage";
 import NewsManagementPage from "../pages/admin/NewsManagementPage";
 import MediaLibraryPage from "../pages/admin/MediaLibraryPage";
 import HomepageMediaManagerPage from "../pages/admin/HomepageMediaManagerPage";
+import EventsManagementPage from "../pages/admin/EventsManagementPage";
 
 import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import AdminLayout from "./components/admin/AdminLayout";
@@ -165,6 +166,11 @@ export default function App() {
           <Route
             path="/admin/news"
             element={<NewsManagementPage />}
+          />
+
+          <Route
+            path="/admin/events"
+            element={<EventsManagementPage />}
           />
 
           <Route

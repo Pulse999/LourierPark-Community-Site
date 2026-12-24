@@ -338,6 +338,23 @@ export type EnumEventSubmissionStatusWithAggregatesFilter<$PrismaModel = never> 
   _max?: Prisma.NestedEnumEventSubmissionStatusFilter<$PrismaModel>
 }
 
+export type EnumEventSubmissionStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventSubmissionStatus | Prisma.EnumEventSubmissionStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.EventSubmissionStatus[] | Prisma.ListEnumEventSubmissionStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.EventSubmissionStatus[] | Prisma.ListEnumEventSubmissionStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumEventSubmissionStatusNullableFilter<$PrismaModel> | $Enums.EventSubmissionStatus | null
+}
+
+export type EnumEventSubmissionStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventSubmissionStatus | Prisma.EnumEventSubmissionStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.EventSubmissionStatus[] | Prisma.ListEnumEventSubmissionStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.EventSubmissionStatus[] | Prisma.ListEnumEventSubmissionStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumEventSubmissionStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.EventSubmissionStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEventSubmissionStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEventSubmissionStatusNullableFilter<$PrismaModel>
+}
+
 export type IntFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
@@ -791,6 +808,23 @@ export type NestedEnumEventSubmissionStatusWithAggregatesFilter<$PrismaModel = n
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEventSubmissionStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEventSubmissionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumEventSubmissionStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventSubmissionStatus | Prisma.EnumEventSubmissionStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.EventSubmissionStatus[] | Prisma.ListEnumEventSubmissionStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.EventSubmissionStatus[] | Prisma.ListEnumEventSubmissionStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumEventSubmissionStatusNullableFilter<$PrismaModel> | $Enums.EventSubmissionStatus | null
+}
+
+export type NestedEnumEventSubmissionStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventSubmissionStatus | Prisma.EnumEventSubmissionStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.EventSubmissionStatus[] | Prisma.ListEnumEventSubmissionStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.EventSubmissionStatus[] | Prisma.ListEnumEventSubmissionStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumEventSubmissionStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.EventSubmissionStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEventSubmissionStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEventSubmissionStatusNullableFilter<$PrismaModel>
 }
 
 export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {

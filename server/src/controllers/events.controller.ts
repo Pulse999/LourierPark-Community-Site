@@ -1,5 +1,6 @@
 
 import type { Request, Response, NextFunction } from "express";
+import { createHash, randomBytes } from "node:crypto";
 import { put } from "@vercel/blob";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import { prisma } from "../lib/prisma.js";
@@ -25,6 +26,34 @@ const SUBMITTER_TYPES = ["RESIDENT", "ORGANISATION"] as const;
 type EventStatus = (typeof EVENT_STATUSES)[number];
 type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
 type SubmitterType = (typeof SUBMITTER_TYPES)[number];
+
+
+const generateTrackingReference = (): string => {
+  const value = randomBytes(20).toString("hex").toUpperCase();
+  const groups = value.match(/.{1,8}/g) ?? [];
+  return `LP-EVT-${groups.join("-")}`;
+};
+
+const normalizeTrackingReference = (value: string): string =>
+  value.trim().toUpperCase().replace(/[\s-]/g, "");
+
+const hashTrackingReference = (value: string): string =>
+  createHash("sha256").update(normalizeTrackingReference(value)).digest("hex");
+
+const getDefaultPublicStatusMessage = (status: SubmissionStatus): string => {
+  switch (status) {
+    case "PENDING":
+      return "Your event suggestion has been received and is awaiting review.";
+    case "UNDER_REVIEW":
+      return "Your event suggestion is currently being reviewed by our team.";
+    case "APPROVED":
+      return "Your event suggestion has been approved and the event has been published.";
+    case "REJECTED":
+      return "Your event suggestion could not be approved. Please contact the community administrators if you need further information.";
+    case "WITHDRAWN":
+      return "This event suggestion has been withdrawn.";
+  }
+};
 
 const isEventStatus = (value: unknown): value is EventStatus =>
   typeof value === "string" &&
@@ -642,44 +671,117 @@ export const submitEventSuggestion = async (
       return;
     }
 
+    // The raw reference is returned to the resident once. Only its hash is stored.
+    const trackingReference = generateTrackingReference();
+    const trackingReferenceHash = hashTrackingReference(trackingReference);
+
     const submission = await prisma.eventSubmission.create({
-      data: {
-        eventTitle: eventTitle.trim(),
-        description: description.trim(),
-        coverImage: typeof coverImage === "string" ? coverImage : null,
-        suggestedStartAt: startAt!,
-        suggestedEndAt: endAt,
-        timezone: "Africa/Johannesburg",
-        venueName:
-          typeof venueName === "string" ? venueName.trim() || null : null,
-        address:
-          typeof address === "string" ? address.trim() || null : null,
-        submitterType,
-        submitterName: submitterName.trim(),
-        submitterEmail: submitterEmail.trim().toLowerCase(),
-        submitterPhone:
-          typeof submitterPhone === "string"
-            ? submitterPhone.trim() || null
-            : null,
-        organisationName:
-          typeof organisationName === "string"
-            ? organisationName.trim() || null
-            : null,
+  data: {
+    eventTitle: eventTitle.trim(),
+    description: description.trim(),
+    coverImage: typeof coverImage === "string" ? coverImage : null,
+    suggestedStartAt: startAt!,
+    suggestedEndAt: endAt,
+    timezone: "Africa/Johannesburg",
+    venueName:
+      typeof venueName === "string" ? venueName.trim() || null : null,
+    address:
+      typeof address === "string" ? address.trim() || null : null,
+    submitterType,
+    submitterName: submitterName.trim(),
+    submitterEmail: submitterEmail.trim().toLowerCase(),
+    submitterPhone:
+      typeof submitterPhone === "string"
+        ? submitterPhone.trim() || null
+        : null,
+    organisationName:
+      typeof organisationName === "string"
+        ? organisationName.trim() || null
+        : null,
+    trackingReferenceHash,
+
+    statusHistory: {
+      create: {
+        previousStatus: null,
+        newStatus: "PENDING",
+        publicMessage: getDefaultPublicStatusMessage("PENDING"),
       },
+    },
+  },
+  select: {
+    id: true,
+    eventTitle: true,
+    status: true,
+    createdAt: true,
+  },
+});
+    res.status(201).json({
+      status: "ok",
+      message: "Your event suggestion has been submitted. Save your tracking reference to check its progress later.",
+      data: { ...submission, trackingReference },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// -----------------------------------------------------
+// PUBLIC: TRACK AN EVENT SUGGESTION
+// POST /api/events/track
+// -----------------------------------------------------
+
+export const trackEventSubmission = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const reference = body.trackingReference;
+
+    if (
+      typeof reference !== "string" ||
+      reference.length > 100 ||
+      !/^LP-EVT(?:-[A-F0-9]{8}){5}$/i.test(reference.trim())
+    ) {
+      res.status(400).json({
+        status: "error",
+        message: "Enter a valid event submission tracking reference.",
+      });
+      return;
+    }
+
+    const submission = await prisma.eventSubmission.findUnique({
+      where: { trackingReferenceHash: hashTrackingReference(reference) },
       select: {
-        id: true,
         eventTitle: true,
+        suggestedStartAt: true,
+        suggestedEndAt: true,
+        timezone: true,
         status: true,
         createdAt: true,
+        statusHistory: {
+          where: { publicMessage: { not: null } },
+          orderBy: { createdAt: "asc" },
+          select: {
+            previousStatus: true,
+            newStatus: true,
+            publicMessage: true,
+            createdAt: true,
+          },
+        },
       },
     });
 
-    res.status(201).json({
-      status: "ok",
-      message:
-        "Your event suggestion has been submitted for administrator review.",
-      data: submission,
-    });
+    if (!submission) {
+      res.status(404).json({
+        status: "error",
+        message: "We could not find a submission with that tracking reference.",
+      });
+      return;
+    }
+
+    res.status(200).json({ status: "ok", data: submission });
   } catch (error) {
     next(error);
   }
@@ -1571,137 +1673,102 @@ export const reviewEventSubmission = async (
 ) => {
   try {
     const admin = getAdmin(req);
-
     if (!admin) {
-      res.status(401).json({
-        status: "error",
-        message: "Authentication required.",
-      });
+      res.status(401).json({ status: "error", message: "Authentication required." });
       return;
     }
 
     const { id } = req.params;
     const body = (req.body ?? {}) as Record<string, unknown>;
-
-    const { status, reviewNotes } = body;
+    const { status, reviewNotes, publicMessage } = body;
 
     if (
       typeof id !== "string" ||
-      (status !== "UNDER_REVIEW" &&
-        status !== "APPROVED" &&
-        status !== "REJECTED")
+      (status !== "UNDER_REVIEW" && status !== "APPROVED" && status !== "REJECTED")
     ) {
-      res.status(400).json({
-        status: "error",
-        message: "Select a valid submission review status.",
-      });
+      res.status(400).json({ status: "error", message: "Select a valid submission review status." });
       return;
     }
 
-    if (
-      reviewNotes !== undefined &&
-      reviewNotes !== null &&
-      (typeof reviewNotes !== "string" || reviewNotes.length > 2000)
-    ) {
-      res.status(400).json({
-        status: "error",
-        message: "Review notes must be 2,000 characters or fewer.",
-      });
+    if (reviewNotes !== undefined && reviewNotes !== null &&
+      (typeof reviewNotes !== "string" || reviewNotes.length > 2000)) {
+      res.status(400).json({ status: "error", message: "Review notes must be 2,000 characters or fewer." });
       return;
     }
 
-    const existing = await prisma.eventSubmission.findUnique({
-      where: { id },
-    });
+    if (publicMessage !== undefined && publicMessage !== null &&
+      (typeof publicMessage !== "string" || publicMessage.trim().length > 2000)) {
+      res.status(400).json({ status: "error", message: "Public update messages must be 2,000 characters or fewer." });
+      return;
+    }
 
+    const existing = await prisma.eventSubmission.findUnique({ where: { id } });
     if (!existing) {
-      res.status(404).json({
-        status: "error",
-        message: "Event submission not found.",
-      });
+      res.status(404).json({ status: "error", message: "Event submission not found." });
       return;
     }
 
-    if (
-      existing.status === "APPROVED" ||
-      existing.status === "REJECTED" ||
-      existing.status === "WITHDRAWN"
-    ) {
-      res.status(400).json({
-        status: "error",
-        message: "This submission has already been resolved.",
-      });
+    if (existing.status === "APPROVED" || existing.status === "REJECTED" || existing.status === "WITHDRAWN") {
+      res.status(400).json({ status: "error", message: "This submission has already been resolved." });
       return;
     }
 
     if (status === "APPROVED" && !canPublishEvents(req)) {
-      res.status(403).json({
-        status: "error",
-        message: "You do not have permission to approve and publish events.",
-      });
+      res.status(403).json({ status: "error", message: "You do not have permission to approve and publish events." });
       return;
     }
 
-    if (status === "UNDER_REVIEW") {
-      const submission = await prisma.eventSubmission.update({
-        where: { id },
-        data: {
-          status: "UNDER_REVIEW",
-          reviewerId: admin.id,
-          reviewNotes:
-            typeof reviewNotes === "string"
-              ? reviewNotes.trim() || null
-              : null,
-          reviewedAt: new Date(),
-        },
-      });
+    const nextPublicMessage =
+      typeof publicMessage === "string" && publicMessage.trim()
+        ? publicMessage.trim()
+        : getDefaultPublicStatusMessage(status);
 
-      await writeAuditLog(
-        req,
-        "EVENT_SUBMISSION_UNDER_REVIEW",
-        submission.id,
-        { eventTitle: submission.eventTitle },
-      );
+    if (status === "UNDER_REVIEW" || status === "REJECTED") {
+      const submission = await prisma.$transaction(async (tx) => {
+        const updated = await tx.eventSubmission.update({
+          where: { id },
+          data: {
+            status,
+            reviewerId: admin.id,
+            reviewNotes: typeof reviewNotes === "string" ? reviewNotes.trim() || null : existing.reviewNotes,
+            reviewedAt: new Date(),
+          },
+        });
+
+        await tx.eventSubmissionStatusHistory.create({
+          data: {
+            submissionId: id,
+            previousStatus: existing.status,
+            newStatus: status,
+            publicMessage: nextPublicMessage,
+            changedById: admin.id,
+          },
+        });
+
+        await tx.auditLog.create({
+          data: {
+            adminUserId: admin.id,
+            action: status === "UNDER_REVIEW" ? "EVENT_SUBMISSION_UNDER_REVIEW" : "EVENT_SUBMISSION_REJECTED",
+            resourceType: "EVENT_SUBMISSION",
+            resourceId: id,
+            details: { eventTitle: updated.eventTitle, previousStatus: existing.status, newStatus: status },
+            ipAddress: req.ip,
+            userAgent: req.get("user-agent"),
+          },
+        });
+
+        return updated;
+      });
 
       res.status(200).json({
         status: "ok",
-        message: "Submission marked as under review.",
-        data: submission,
-      });
-      return;
-    }
-
-    if (status === "REJECTED") {
-      const submission = await prisma.eventSubmission.update({
-        where: { id },
-        data: {
-          status: "REJECTED",
-          reviewerId: admin.id,
-          reviewNotes:
-            typeof reviewNotes === "string"
-              ? reviewNotes.trim() || null
-              : null,
-          reviewedAt: new Date(),
-        },
-      });
-
-      await writeAuditLog(
-        req,
-        "EVENT_SUBMISSION_REJECTED",
-        submission.id,
-        { eventTitle: submission.eventTitle },
-      );
-
-      res.status(200).json({
-        status: "ok",
-        message: "Event suggestion rejected.",
+        message: status === "UNDER_REVIEW" ? "Submission marked as under review." : "Event suggestion rejected.",
         data: submission,
       });
       return;
     }
 
     const slug = await generateUniqueSlug(existing.eventTitle);
-
     const result = await prisma.$transaction(async (tx) => {
       const event = await tx.communityEvent.create({
         data: {
@@ -1727,11 +1794,18 @@ export const reviewEventSubmission = async (
         data: {
           status: "APPROVED",
           reviewerId: admin.id,
-          reviewNotes:
-            typeof reviewNotes === "string"
-              ? reviewNotes.trim() || null
-              : null,
+          reviewNotes: typeof reviewNotes === "string" ? reviewNotes.trim() || null : existing.reviewNotes,
           reviewedAt: new Date(),
+        },
+      });
+
+      await tx.eventSubmissionStatusHistory.create({
+        data: {
+          submissionId: id,
+          previousStatus: existing.status,
+          newStatus: "APPROVED",
+          publicMessage: nextPublicMessage,
+          changedById: admin.id,
         },
       });
 
@@ -1744,6 +1818,8 @@ export const reviewEventSubmission = async (
           details: {
             eventTitle: submission.eventTitle,
             publishedEventId: event.id,
+            previousStatus: existing.status,
+            newStatus: "APPROVED",
           },
           ipAddress: req.ip,
           userAgent: req.get("user-agent"),

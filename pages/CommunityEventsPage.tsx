@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -15,7 +14,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { apiRequest } from "../src/api/client";
+import { apiRequest, apiUploadBinary } from "../src/api/client";
 import "./CommunityEventsPage.css";
 
 type EventCategory = {
@@ -56,6 +55,48 @@ type SuggestionResponse = {
     eventTitle: string;
     status: string;
     createdAt: string;
+    trackingReference: string;
+  };
+};
+
+type TrackedSubmission = {
+  eventTitle: string;
+  suggestedStartAt: string;
+  suggestedEndAt: string | null;
+  timezone: string;
+  status: string;
+  createdAt: string;
+  statusHistory: Array<{
+    previousStatus: string | null;
+    newStatus: string;
+    publicMessage: string | null;
+    createdAt: string;
+  }>;
+};
+
+type TrackingResponse = { status: string; data: TrackedSubmission };
+
+const TRACKING_STORAGE_KEY = "lourierpark.eventSubmissionReferences";
+
+function readSavedReferences(): string[] {
+  try {
+    const value = JSON.parse(
+      localStorage.getItem(TRACKING_STORAGE_KEY) || "[]",
+    );
+    return Array.isArray(value)
+      ? value.filter((item): item is string => typeof item === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+type PosterUploadResponse = {
+  status: string;
+  message: string;
+  data: {
+    url: string;
+    pathname: string;
   };
 };
 
@@ -159,9 +200,88 @@ function formatEventTime(event: CommunityEvent): string {
   return `${timeFormatter.format(start)} – ${timeFormatter.format(end)}`;
 }
 
-
 function isUpcoming(event: CommunityEvent): boolean {
   return new Date(event.startAt).getTime() >= Date.now();
+}
+
+const MAX_POSTER_SIZE = 4 * 1024 * 1024;
+const MAX_POSTER_DIMENSION = 1800;
+
+async function compressEventPoster(file: File): Promise<File> {
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error("Please choose a JPEG, PNG or WebP image.");
+  }
+
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error(
+      "The selected image is too large to process. Choose an image under 15 MB.",
+    );
+  }
+
+  const bitmap = await createImageBitmap(file);
+
+  try {
+    const scale = Math.min(
+      1,
+      MAX_POSTER_DIMENSION / Math.max(bitmap.width, bitmap.height),
+    );
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const context = canvas.getContext("2d");
+
+    if (!context) {
+      throw new Error(
+        "Your browser couldn't prepare this image. Please try another image.",
+      );
+    }
+
+    context.drawImage(bitmap, 0, 0, width, height);
+
+    const createBlob = (quality: number) =>
+      new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+          (blob) => {
+            if (blob) resolve(blob);
+            else
+              reject(
+                new Error(
+                  "The image couldn't be compressed. Please try another image.",
+                ),
+              );
+          },
+          "image/webp",
+          quality,
+        );
+      });
+
+    let compressedBlob = await createBlob(0.84);
+
+    if (compressedBlob.size > MAX_POSTER_SIZE) {
+      compressedBlob = await createBlob(0.68);
+    }
+
+    if (compressedBlob.size > MAX_POSTER_SIZE) {
+      throw new Error(
+        "The compressed poster is still larger than 4 MB. Please choose a smaller image.",
+      );
+    }
+
+    const baseName = file.name.replace(/\\.[^.]+$/, "") || "event-poster";
+
+    return new File([compressedBlob], `${baseName}.webp`, {
+      type: "image/webp",
+      lastModified: Date.now(),
+    });
+  } finally {
+    bitmap.close();
+  }
 }
 
 export default function CommunityEventsPage() {
@@ -185,6 +305,33 @@ export default function CommunityEventsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [submitSuccess, setSubmitSuccess] = useState("");
+  const [submittedReference, setSubmittedReference] = useState("");
+  const [trackingReference, setTrackingReference] = useState(
+    () => readSavedReferences()[0] ?? "",
+  );
+  const [savedReferences, setSavedReferences] = useState<string[]>(() =>
+    readSavedReferences(),
+  );
+  const [trackingResult, setTrackingResult] =
+    useState<TrackedSubmission | null>(null);
+  const [trackingError, setTrackingError] = useState("");
+  const [trackingLoading, setTrackingLoading] = useState(false);
+  const [copiedReference, setCopiedReference] = useState(false);
+  const [selectedPoster, setSelectedPoster] = useState<File | null>(null);
+  const [posterPreviewUrl, setPosterPreviewUrl] = useState("");
+  const [uploadingPoster, setUploadingPoster] = useState(false);
+
+  useEffect(() => {
+    if (!selectedPoster) {
+      setPosterPreviewUrl("");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(selectedPoster);
+    setPosterPreviewUrl(objectUrl);
+
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [selectedPoster]);
 
   useEffect(() => {
     let active = true;
@@ -246,8 +393,7 @@ export default function CommunityEventsPage() {
         (event.venueName ?? "").toLowerCase().includes(normalizedSearch);
 
       const matchesCategory =
-        selectedCategory === "all" ||
-        event.category?.id === selectedCategory;
+        selectedCategory === "all" || event.category?.id === selectedCategory;
 
       return matchesSearch && matchesCategory;
     });
@@ -271,8 +417,7 @@ export default function CommunityEventsPage() {
 
     map.forEach((items) => {
       items.sort(
-        (a, b) =>
-          new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
+        (a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
       );
     });
 
@@ -285,8 +430,7 @@ export default function CommunityEventsPage() {
     return filteredEvents
       .filter(isUpcoming)
       .sort(
-        (a, b) =>
-          new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
+        (a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
       )
       .slice(0, 4);
   }, [filteredEvents]);
@@ -305,11 +449,7 @@ export default function CommunityEventsPage() {
   function changeMonth(direction: number) {
     setCurrentMonth(
       (previous) =>
-        new Date(
-          previous.getFullYear(),
-          previous.getMonth() + direction,
-          1,
-        ),
+        new Date(previous.getFullYear(), previous.getMonth() + direction, 1),
     );
   }
 
@@ -334,6 +474,30 @@ export default function CommunityEventsPage() {
       ...previous,
       [field]: value,
     }));
+  }
+
+  async function handlePosterSelection(
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    setSubmitError("");
+
+    try {
+      const compressedFile = await compressEventPoster(file);
+      setSelectedPoster(compressedFile);
+    } catch (error) {
+      setSelectedPoster(null);
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't prepare that poster. Please try another image.",
+      );
+    }
+
+    event.target.value = "";
   }
 
   async function handleSuggestionSubmit(
@@ -363,6 +527,7 @@ export default function CommunityEventsPage() {
     const payload = {
       eventTitle: form.eventTitle.trim(),
       description: form.description.trim(),
+      coverImage: null as string | null,
       suggestedStartAt: new Date(form.suggestedStartAt).toISOString(),
       suggestedEndAt: form.suggestedEndAt
         ? new Date(form.suggestedEndAt).toISOString()
@@ -382,6 +547,23 @@ export default function CommunityEventsPage() {
     try {
       setSubmitting(true);
 
+      if (selectedPoster) {
+        setUploadingPoster(true);
+
+        const uploadResponse = await apiUploadBinary<PosterUploadResponse>(
+          "/events/poster-upload",
+          selectedPoster,
+        );
+
+        if (!uploadResponse.data?.url) {
+          throw new Error(
+            "The poster upload did not return an image URL. Please try again.",
+          );
+        }
+
+        payload.coverImage = uploadResponse.data.url;
+      }
+
       const response = await apiRequest<SuggestionResponse>(
         "/events/suggestions",
         {
@@ -390,12 +572,35 @@ export default function CommunityEventsPage() {
         },
       );
 
+      const reference = response.data?.trackingReference;
+      if (!reference) {
+        throw new Error(
+          "Your suggestion was submitted, but the tracking reference was missing. Please contact the community administrators before closing this message.",
+        );
+      }
+
+      const nextReferences = [
+        reference,
+        ...readSavedReferences().filter((item) => item !== reference),
+      ].slice(0, 10);
+      try {
+        localStorage.setItem(
+          TRACKING_STORAGE_KEY,
+          JSON.stringify(nextReferences),
+        );
+      } catch {
+        /* The reference remains visible for manual saving. */
+      }
+      setSavedReferences(nextReferences);
+      setSubmittedReference(reference);
+      setTrackingReference(reference);
       setSubmitSuccess(
         response.message ||
           "Your event suggestion has been submitted for review.",
       );
 
       setForm(initialForm);
+      setSelectedPoster(null);
     } catch (error) {
       setSubmitError(
         error instanceof Error
@@ -404,6 +609,43 @@ export default function CommunityEventsPage() {
       );
     } finally {
       setSubmitting(false);
+      setUploadingPoster(false);
+    }
+  }
+
+  async function handleTrackSubmission(
+    event: React.FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+    setTrackingLoading(true);
+    setTrackingError("");
+    setTrackingResult(null);
+    try {
+      const response = await apiRequest<TrackingResponse>("/events/track", {
+        method: "POST",
+        body: JSON.stringify({
+          trackingReference: trackingReference.trim().toUpperCase(),
+        }),
+      });
+      setTrackingResult(response.data);
+    } catch (error) {
+      setTrackingError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't find that submission. Check the reference and try again.",
+      );
+    } finally {
+      setTrackingLoading(false);
+    }
+  }
+
+  async function copyTrackingReference(reference: string) {
+    try {
+      await navigator.clipboard.writeText(reference);
+      setCopiedReference(true);
+      window.setTimeout(() => setCopiedReference(false), 1800);
+    } catch {
+      setCopiedReference(false);
     }
   }
 
@@ -467,16 +709,122 @@ export default function CommunityEventsPage() {
 
           <p>
             From neighbourhood meetings and family activities to local
-            initiatives, this is where you can find out what's coming up.
-            Have something planned? Send it to us for consideration.
+            initiatives, this is where you can find out what's coming up. Have
+            something planned? Send it to us for consideration.
           </p>
         </div>
       </section>
 
       <section
-        className="community-events-main"
-        id="community-calendar"
+        className="community-events-tracking-section"
+        aria-labelledby="community-events-tracking-title"
       >
+        <div className="community-events-container community-events-tracking-layout">
+          <div className="community-events-tracking-copy">
+            <span className="community-events-section-label">
+              Submission support
+            </span>
+            <h2 id="community-events-tracking-title">
+              Track your event suggestion.
+            </h2>
+            <p>
+              Enter the reference you received after submitting an event. You
+              can use it from any device to check the latest public status
+              updates.
+            </p>
+          </div>
+          <div className="community-events-tracking-card">
+            <form
+              onSubmit={handleTrackSubmission}
+              className="community-events-tracking-form"
+            >
+              <label htmlFor="community-event-tracking-reference">
+                Tracking reference
+              </label>
+              <input
+                id="community-event-tracking-reference"
+                value={trackingReference}
+                onChange={(event) =>
+                  setTrackingReference(event.target.value.toUpperCase())
+                }
+                placeholder="LP-EVT-XXXXXXXX-..."
+                autoComplete="off"
+                required
+              />
+              <button
+                type="submit"
+                className="community-events-primary-button"
+                disabled={trackingLoading || !trackingReference.trim()}
+              >
+                {trackingLoading ? "Checking..." : "Track submission"}
+              </button>
+            </form>
+            {savedReferences.length > 0 && (
+              <div className="community-events-saved-references">
+                <span>Saved on this device</span>
+                {savedReferences.map((reference) => (
+                  <button
+                    type="button"
+                    key={reference}
+                    onClick={() => {
+                      setTrackingReference(reference);
+                      setTrackingResult(null);
+                      setTrackingError("");
+                    }}
+                  >
+                    {reference}
+                  </button>
+                ))}
+              </div>
+            )}
+            {trackingError && (
+              <p className="community-events-form-error" role="alert">
+                {trackingError}
+              </p>
+            )}
+            {trackingResult && (
+              <div
+                className="community-events-tracking-result"
+                aria-live="polite"
+              >
+                <div className="community-events-tracking-result-heading">
+                  <strong>{trackingResult.eventTitle}</strong>
+                  <span
+                    className={`community-events-status-pill is-${trackingResult.status.toLowerCase()}`}
+                  >
+                    {trackingResult.status.replace(/_/g, " ")}
+                  </span>
+                </div>
+                <p>
+                  Submitted{" "}
+                  {new Date(trackingResult.createdAt).toLocaleString("en-ZA", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: "Africa/Johannesburg",
+                  })}
+                </p>
+                <ol>
+                  {trackingResult.statusHistory.map((entry, index) => (
+                    <li key={`${entry.createdAt}-${index}`}>
+                      <strong>{entry.newStatus.replace(/_/g, " ")}</strong>
+                      <span>{entry.publicMessage}</span>
+                      <small>
+                        {new Date(entry.createdAt).toLocaleString("en-ZA", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                          timeZone: "Africa/Johannesburg",
+                        })}
+                      </small>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="community-events-main" id="community-calendar">
         <div className="community-events-container">
           <div className="community-events-toolbar">
             <div className="community-events-toolbar-heading">
@@ -516,9 +864,7 @@ export default function CommunityEventsPage() {
               <span>Category</span>
               <select
                 value={selectedCategory}
-                onChange={(event) =>
-                  setSelectedCategory(event.target.value)
-                }
+                onChange={(event) => setSelectedCategory(event.target.value)}
                 aria-label="Filter events by category"
               >
                 <option value="all">All categories</option>
@@ -534,10 +880,7 @@ export default function CommunityEventsPage() {
           {loadError && (
             <div className="community-events-error">
               <p>{loadError}</p>
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-              >
+              <button type="button" onClick={() => window.location.reload()}>
                 Reload page
               </button>
             </div>
@@ -578,10 +921,7 @@ export default function CommunityEventsPage() {
               <div className="community-events-calendar-grid">
                 {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
                   (day) => (
-                    <div
-                      className="community-events-weekday"
-                      key={day}
-                    >
+                    <div className="community-events-weekday" key={day}>
                       {day}
                     </div>
                   ),
@@ -593,8 +933,7 @@ export default function CommunityEventsPage() {
                   const isCurrentMonth =
                     day.getMonth() === currentMonth.getMonth();
                   const isSelected = dateKey === selectedDate;
-                  const isToday =
-                    dateKey === getLocalDateKey(new Date());
+                  const isToday = dateKey === getLocalDateKey(new Date());
 
                   return (
                     <button
@@ -709,10 +1048,7 @@ export default function CommunityEventsPage() {
                   <div className="community-events-empty-day">
                     <CalendarDays size={24} />
                     <p>No events scheduled for this date.</p>
-                    <button
-                      type="button"
-                      onClick={openSuggestionForm}
-                    >
+                    <button type="button" onClick={openSuggestionForm}>
                       Suggest something for this day
                     </button>
                   </div>
@@ -808,13 +1144,10 @@ export default function CommunityEventsPage() {
                 </div>
                 <h4>Bringing people together?</h4>
                 <p>
-                  Organising a gathering, activity or community initiative?
-                  We'd love to hear about it.
+                  Organising a gathering, activity or community initiative? We'd
+                  love to hear about it.
                 </p>
-                <button
-                  type="button"
-                  onClick={openSuggestionForm}
-                >
+                <button type="button" onClick={openSuggestionForm}>
                   Submit an event
                   <ArrowRight size={15} />
                 </button>
@@ -826,9 +1159,7 @@ export default function CommunityEventsPage() {
             <div className="community-events-no-results">
               <Search size={26} />
               <h3>No matching events found</h3>
-              <p>
-                Try another search term or select a different category.
-              </p>
+              <p>Try another search term or select a different category.</p>
               <button
                 type="button"
                 onClick={() => {
@@ -888,9 +1219,7 @@ export default function CommunityEventsPage() {
                 <span className="community-events-section-label">
                   Community submissions
                 </span>
-                <h2 id="community-events-modal-title">
-                  Suggest an event
-                </h2>
+                <h2 id="community-events-modal-title">Suggest an event</h2>
                 <p>
                   Tell us about an upcoming event. Our administrators will
                   review your suggestion before anything is published.
@@ -914,8 +1243,22 @@ export default function CommunityEventsPage() {
                 <h3>Suggestion received!</h3>
                 <p>{submitSuccess}</p>
                 <p>
-                  Thank you for helping make LourierPark a more connected
-                  community.
+                  Save this tracking reference. It is your way to check progress
+                  later, including from another device.
+                </p>
+                <div className="community-events-reference-box">
+                  <strong>{submittedReference}</strong>
+                  <button
+                    type="button"
+                    className="community-events-outline-button"
+                    onClick={() => copyTrackingReference(submittedReference)}
+                  >
+                    {copiedReference ? "Copied" : "Copy reference"}
+                  </button>
+                </div>
+                <p>
+                  We also saved it in this browser when possible. Keep your own
+                  copy in case you need to track it elsewhere.
                 </p>
                 <button
                   type="button"
@@ -963,6 +1306,56 @@ export default function CommunityEventsPage() {
                     />
                   </label>
 
+                  <div className="community-events-poster-upload">
+                    <label>
+                      Event poster (optional)
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handlePosterSelection}
+                        disabled={submitting}
+                      />
+                    </label>
+                    <p>
+                      Add a poster to help residents recognise your event. JPEG,
+                      PNG or WebP. Images are resized and compressed in your
+                      browser before upload (maximum 4 MB after compression).
+                    </p>
+
+                    {posterPreviewUrl && (
+                      <div className="community-events-poster-preview">
+                        <img
+                          src={posterPreviewUrl}
+                          alt="Preview of the selected event poster"
+                          style={{
+                            display: "block",
+                            width: "100%",
+                            maxWidth: "320px",
+                            maxHeight: "240px",
+                            objectFit: "contain",
+                            borderRadius: "12px",
+                          }}
+                        />
+                        <div>
+                          <span>{selectedPoster?.name}</span>
+                          <span>
+                            {selectedPoster
+                              ? `${(selectedPoster.size / 1024 / 1024).toFixed(2)} MB`
+                              : ""}
+                          </span>
+                          <button
+                            type="button"
+                            className="community-events-cancel-button"
+                            onClick={() => setSelectedPoster(null)}
+                            disabled={submitting}
+                          >
+                            Remove poster
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   <div className="community-events-form-row">
                     <label>
                       Start date and time *
@@ -971,10 +1364,7 @@ export default function CommunityEventsPage() {
                         required
                         value={form.suggestedStartAt}
                         onChange={(event) =>
-                          updateForm(
-                            "suggestedStartAt",
-                            event.target.value,
-                          )
+                          updateForm("suggestedStartAt", event.target.value)
                         }
                       />
                     </label>
@@ -986,10 +1376,7 @@ export default function CommunityEventsPage() {
                         value={form.suggestedEndAt}
                         min={form.suggestedStartAt || undefined}
                         onChange={(event) =>
-                          updateForm(
-                            "suggestedEndAt",
-                            event.target.value,
-                          )
+                          updateForm("suggestedEndAt", event.target.value)
                         }
                       />
                     </label>
@@ -1041,9 +1428,7 @@ export default function CommunityEventsPage() {
                       }
                     >
                       <option value="RESIDENT">A resident</option>
-                      <option value="ORGANISATION">
-                        An organisation
-                      </option>
+                      <option value="ORGANISATION">An organisation</option>
                     </select>
                   </label>
 
@@ -1056,10 +1441,7 @@ export default function CommunityEventsPage() {
                         maxLength={180}
                         value={form.organisationName}
                         onChange={(event) =>
-                          updateForm(
-                            "organisationName",
-                            event.target.value,
-                          )
+                          updateForm("organisationName", event.target.value)
                         }
                         placeholder="Your organisation's name"
                       />
@@ -1118,8 +1500,8 @@ export default function CommunityEventsPage() {
 
                 <div className="community-events-form-footer">
                   <p>
-                    Submitting an event does not automatically publish it.
-                    All suggestions are subject to administrator review.
+                    Submitting an event does not automatically publish it. All
+                    suggestions are subject to administrator review.
                   </p>
 
                   <div>
@@ -1138,7 +1520,11 @@ export default function CommunityEventsPage() {
                       disabled={submitting}
                     >
                       {submitting ? (
-                        "Submitting..."
+                        uploadingPoster ? (
+                          "Uploading poster..."
+                        ) : (
+                          "Submitting..."
+                        )
                       ) : (
                         <>
                           <Send size={15} />
