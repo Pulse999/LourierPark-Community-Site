@@ -1,10 +1,4 @@
-
-import {
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { SiteLayout } from "./components/SiteLayout";
 import AnalyticsTracker from "./components/analytics/AnalyticsTracker";
@@ -36,163 +30,137 @@ import ParksAndRecreationPage from "../pages/ParksAndRecreationPage";
 import CommunityNewsPage from "../pages/CommunityNewsPage";
 import CommunityNewsArticlePage from "../pages/CommunityNewsArticlePage";
 import CommunityEventsPage from "../pages/CommunityEventsPage";
+import CommunityEventDetailPage from "../pages/CommunityEventDetailPage";
 
 export default function App() {
   const location = useLocation();
 
   return (
-    <div
-      key={location.key}
-      className="page-transition"
-    >
+    <div key={location.key} className="page-transition">
       <Routes location={location}>
         {/* Public website */}
         <Route element={<SiteLayout />}>
           <Route element={<AnalyticsTracker />}>
             <Route path="/" element={<HomePage />} />
 
-          {/* Discover */}
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/neighbourhood" element={<NeighbourhoodPage />} />
-          <Route path="/map" element={<CommunityMapPage />} />
-          <Route path="/gallery" element={<GalleryPage />} />
+            {/* Discover */}
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/neighbourhood" element={<NeighbourhoodPage />} />
+            <Route path="/map" element={<CommunityMapPage />} />
+            <Route path="/gallery" element={<GalleryPage />} />
 
-          {/* Explore */}
-          <Route
-            path="/local-businesses"
-            element={<LocalBusinessesPage />}
-          />
+            {/* Explore */}
+            <Route path="/local-businesses" element={<LocalBusinessesPage />} />
 
-          <Route
-            path="/local-businesses/:categoryId"
-            element={<BusinessCategoryPage />}
-          />
-
-          <Route
-            path="/local-businesses/:categoryId/:businessSlug"
-            element={<BusinessProfilePage />}
-          />
-
-          <Route
-            path="/community-facilities"
-            element={<CommunityFacilitiesPage />}
-          />
-
-          <Route
-            path="/parks-recreation"
-            element={<ParksAndRecreationPage />}
-          />
-
-          <Route
-            path="/explore"
-            element={
-              <SimplePage
-                eyebrow="Explore"
-                title="Discover what’s around you."
-                body="A growing guide to local businesses, community facilities and places worth discovering. Verified listings will be added as we gather information from the community."
-              />
-            }
-          />
-
-          {/* Community */}
-          <Route
-            path="/community/news"
-            element={<CommunityNewsPage />}
-          />
-
-          <Route
-            path="/community/news/:slug"
-            element={<CommunityNewsArticlePage />}
-          />
-
-          <Route
-            path="/community/events"
-            element={<CommunityEventsPage />}
-          />
-
-          <Route
-            path="/community/organisations"
-            element={
-              <SimplePage
-                eyebrow="Community"
-                title="The groups that bring us together."
-                body="Discover the organisations, initiatives and groups contributing to LourierPark."
-              />
-            }
-          />
-
-          <Route
-            path="/community/safety"
-            element={
-              <SimplePage
-                eyebrow="Community"
-                title="A safer neighbourhood, together."
-                body="Community safety information, important alerts and neighbourhood updates."
-              />
-            }
-          />
-
-          <Route
-            path="/contact"
-            element={
-              <SimplePage
-                eyebrow="Get involved"
-                title="Your neighbourhood. Your voice."
-                body="Have a suggestion, a community story or an event to share? Our public submission forms will be added in a later development stage."
-              />
-            }
-          />
-          </Route>
-        </Route>
-
-        {/* Administration */}
-        <Route
-          path="/admin/login"
-          element={<AdminLoginPage />}
-        />
-
-      {/* Protected administration area */}
-        <Route element={<ProtectedAdminRoute />}>
-          <Route element={<AdminLayout />}>
             <Route
-              path="/admin"
+              path="/local-businesses/:categoryId"
+              element={<BusinessCategoryPage />}
+            />
+
+            <Route
+              path="/local-businesses/:categoryId/:businessSlug"
+              element={<BusinessProfilePage />}
+            />
+
+            <Route
+              path="/community-facilities"
+              element={<CommunityFacilitiesPage />}
+            />
+
+            <Route
+              path="/parks-recreation"
+              element={<ParksAndRecreationPage />}
+            />
+
+            <Route
+              path="/explore"
               element={
-                <Navigate
-                  to="/admin/dashboard"
-                  replace
+                <SimplePage
+                  eyebrow="Explore"
+                  title="Discover what’s around you."
+                  body="A growing guide to local businesses, community facilities and places worth discovering. Verified listings will be added as we gather information from the community."
                 />
               }
             />
 
-          <Route
-            path="/admin/dashboard"
-            element={<AdminDashboardPage />}
-          />
+            {/* Community */}
+            <Route path="/community/news" element={<CommunityNewsPage />} />
 
-          <Route
-            path="/admin/administrators"
-            element={<AdministratorsPage />}
-          />
+            <Route
+              path="/community/news/:slug"
+              element={<CommunityNewsArticlePage />}
+            />
 
-          <Route
-            path="/admin/news"
-            element={<NewsManagementPage />}
-          />
+            <Route path="/community/events" element={<CommunityEventsPage />} />
 
-          <Route
-            path="/admin/events"
-            element={<EventsManagementPage />}
-          />
+            <Route
+              path="/community/events/:slug"
+              element={<CommunityEventDetailPage />}
+            />
 
-          <Route
-            path="/admin/gallery"
-            element={<MediaLibraryPage />}
-          />
+            <Route
+              path="/community/organisations"
+              element={
+                <SimplePage
+                  eyebrow="Community"
+                  title="The groups that bring us together."
+                  body="Discover the organisations, initiatives and groups contributing to LourierPark."
+                />
+              }
+            />
 
-          <Route
-            path="/admin/homepage-media"
-            element={<HomepageMediaManagerPage />}
-          />
+            <Route
+              path="/community/safety"
+              element={
+                <SimplePage
+                  eyebrow="Community"
+                  title="A safer neighbourhood, together."
+                  body="Community safety information, important alerts and neighbourhood updates."
+                />
+              }
+            />
+
+            <Route
+              path="/contact"
+              element={
+                <SimplePage
+                  eyebrow="Get involved"
+                  title="Your neighbourhood. Your voice."
+                  body="Have a suggestion, a community story or an event to share? Our public submission forms will be added in a later development stage."
+                />
+              }
+            />
+          </Route>
+        </Route>
+
+        {/* Administration */}
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+
+        {/* Protected administration area */}
+        <Route element={<ProtectedAdminRoute />}>
+          <Route element={<AdminLayout />}>
+            <Route
+              path="/admin"
+              element={<Navigate to="/admin/dashboard" replace />}
+            />
+
+            <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+
+            <Route
+              path="/admin/administrators"
+              element={<AdministratorsPage />}
+            />
+
+            <Route path="/admin/news" element={<NewsManagementPage />} />
+
+            <Route path="/admin/events" element={<EventsManagementPage />} />
+
+            <Route path="/admin/gallery" element={<MediaLibraryPage />} />
+
+            <Route
+              path="/admin/homepage-media"
+              element={<HomepageMediaManagerPage />}
+            />
           </Route>
         </Route>
       </Routes>
