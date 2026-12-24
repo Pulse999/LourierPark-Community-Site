@@ -1,5 +1,10 @@
 
-import { Navigate, Route, Routes } from "react-router-dom";
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 
 import { SiteLayout } from "./components/SiteLayout";
 import AnalyticsTracker from "./components/analytics/AnalyticsTracker";
@@ -33,12 +38,18 @@ import CommunityNewsArticlePage from "../pages/CommunityNewsArticlePage";
 import CommunityEventsPage from "../pages/CommunityEventsPage";
 
 export default function App() {
+  const location = useLocation();
+
   return (
-    <Routes>
-      {/* Public website */}
-      <Route element={<SiteLayout />}>
-        <Route element={<AnalyticsTracker />}>
-          <Route path="/" element={<HomePage />} />
+    <div
+      key={location.key}
+      className="page-transition"
+    >
+      <Routes location={location}>
+        {/* Public website */}
+        <Route element={<SiteLayout />}>
+          <Route element={<AnalyticsTracker />}>
+            <Route path="/" element={<HomePage />} />
 
           {/* Discover */}
           <Route path="/about" element={<AboutPage />} />
@@ -131,27 +142,27 @@ export default function App() {
               />
             }
           />
+          </Route>
         </Route>
-      </Route>
 
-      {/* Administration */}
-      <Route
-        path="/admin/login"
-        element={<AdminLoginPage />}
-      />
+        {/* Administration */}
+        <Route
+          path="/admin/login"
+          element={<AdminLoginPage />}
+        />
 
       {/* Protected administration area */}
-      <Route element={<ProtectedAdminRoute />}>
-        <Route element={<AdminLayout />}>
-          <Route
-            path="/admin"
-            element={
-              <Navigate
-                to="/admin/dashboard"
-                replace
-              />
-            }
-          />
+        <Route element={<ProtectedAdminRoute />}>
+          <Route element={<AdminLayout />}>
+            <Route
+              path="/admin"
+              element={
+                <Navigate
+                  to="/admin/dashboard"
+                  replace
+                />
+              }
+            />
 
           <Route
             path="/admin/dashboard"
@@ -182,8 +193,9 @@ export default function App() {
             path="/admin/homepage-media"
             element={<HomepageMediaManagerPage />}
           />
+          </Route>
         </Route>
-      </Route>
-    </Routes>
+      </Routes>
+    </div>
   );
 }

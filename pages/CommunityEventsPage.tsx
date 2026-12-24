@@ -17,6 +17,7 @@ import {
 import { apiRequest, apiUploadBinary } from "../src/api/client";
 import "./CommunityEventsPage.css";
 
+
 type EventCategory = {
   id: string;
   name: string;
