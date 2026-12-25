@@ -1,4 +1,3 @@
-
 import type { Request, Response, NextFunction } from "express";
 import { createHash, randomBytes } from "node:crypto";
 import { put } from "@vercel/blob";
@@ -26,7 +25,6 @@ const SUBMITTER_TYPES = ["RESIDENT", "ORGANISATION"] as const;
 type EventStatus = (typeof EVENT_STATUSES)[number];
 type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
 type SubmitterType = (typeof SUBMITTER_TYPES)[number];
-
 
 const generateTrackingReference = (): string => {
   const value = randomBytes(20).toString("hex").toUpperCase();
@@ -56,35 +54,28 @@ const getDefaultPublicStatusMessage = (status: SubmissionStatus): string => {
 };
 
 const isEventStatus = (value: unknown): value is EventStatus =>
-  typeof value === "string" &&
-  EVENT_STATUSES.includes(value as EventStatus);
+  typeof value === "string" && EVENT_STATUSES.includes(value as EventStatus);
 
 const isSubmissionStatus = (value: unknown): value is SubmissionStatus =>
   typeof value === "string" &&
   SUBMISSION_STATUSES.includes(value as SubmissionStatus);
 
 const isSubmitterType = (value: unknown): value is SubmitterType =>
-  typeof value === "string" &&
-  SUBMITTER_TYPES.includes(value as SubmitterType);
+  typeof value === "string" && SUBMITTER_TYPES.includes(value as SubmitterType);
 
-const getAdmin = (req: Request) =>
-  (req as AuthenticatedRequest).admin;
+const getAdmin = (req: Request) => (req as AuthenticatedRequest).admin;
 
 const canPublishEvents = (req: Request): boolean => {
   const admin = getAdmin(req);
 
   return Boolean(
     admin &&
-      (admin.isSuperAdmin ||
-        admin.permissions.includes("events.publish")),
+    (admin.isSuperAdmin || admin.permissions.includes("events.publish")),
   );
 };
 
 const slugify = (value: string): string => {
-  const normalized = value
-    .slice(0, 180)
-    .normalize("NFKD")
-    .toLowerCase();
+  const normalized = value.slice(0, 180).normalize("NFKD").toLowerCase();
 
   let result = "";
   let previousWasHyphen = false;
@@ -144,10 +135,10 @@ const generateUniqueSlug = async (
 const isValidEmail = (value: string): boolean => {
   const email = value.trim();
   for (const character of email) {
-  if (character.trim() === "") {
-    return false;
+    if (character.trim() === "") {
+      return false;
+    }
   }
-}
 
   if (email.length === 0 || email.length > 254) {
     return false;
@@ -155,11 +146,7 @@ const isValidEmail = (value: string): boolean => {
 
   const atIndex = email.indexOf("@");
 
-  if (
-    atIndex <= 0 ||
-    atIndex !== email.lastIndexOf("@") ||
-    atIndex > 64
-  ) {
+  if (atIndex <= 0 || atIndex !== email.lastIndexOf("@") || atIndex > 64) {
     return false;
   }
 
@@ -226,9 +213,7 @@ const writeAuditLog = async (
       action,
       resourceType: "COMMUNITY_EVENT",
       resourceId,
-      details: details
-        ? JSON.parse(JSON.stringify(details))
-        : undefined,
+      details: details ? JSON.parse(JSON.stringify(details)) : undefined,
       ipAddress: req.ip,
       userAgent: req.get("user-agent"),
     },
@@ -276,7 +261,11 @@ export const uploadEventPoster = async (
   next: NextFunction,
 ) => {
   try {
-    const contentType = req.get("content-type")?.split(";")[0].trim().toLowerCase();
+    const contentType = req
+      .get("content-type")
+      ?.split(";")[0]
+      .trim()
+      .toLowerCase();
     const requestBody: unknown = req.body;
 
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
@@ -297,9 +286,7 @@ export const uploadEventPoster = async (
       return;
     }
 
-    const imageBuffer: Buffer = requestBody;
-
-    if (imageBuffer.length > EVENT_POSTER_MAX_SIZE) {
+    if (requestBody.length > EVENT_POSTER_MAX_SIZE) {
       res.status(413).json({
         status: "error",
         message: "The poster image must be 4 MB or smaller.",
@@ -307,6 +294,7 @@ export const uploadEventPoster = async (
       return;
     }
 
+    const imageBuffer: Buffer = requestBody;
     const isJpeg =
       contentType === "image/jpeg" &&
       imageBuffer.length >= 3 &&
@@ -317,9 +305,9 @@ export const uploadEventPoster = async (
     const isPng =
       contentType === "image/png" &&
       imageBuffer.length >= 8 &&
-      imageBuffer.subarray(0, 8).equals(
-        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-      );
+      imageBuffer
+        .subarray(0, 8)
+        .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
 
     const isWebp =
       contentType === "image/webp" &&
@@ -338,15 +326,11 @@ export const uploadEventPoster = async (
     const suppliedFilename = req.get("x-file-name") || "event-poster";
     const filename = getSafePosterFilename(suppliedFilename);
 
-    const blob = await put(
-      `community-event-posters/${filename}`,
-      imageBuffer,
-      {
-        access: "public",
-        addRandomSuffix: true,
-        contentType,
-      },
-    );
+    const blob = await put(`community-event-posters/${filename}`, imageBuffer, {
+      access: "public",
+      addRandomSuffix: true,
+      contentType,
+    });
 
     res.status(201).json({
       status: "ok",
@@ -373,9 +357,7 @@ export const getPublishedEvents = async (
 ) => {
   try {
     const search =
-      typeof req.query.search === "string"
-        ? req.query.search.trim()
-        : "";
+      typeof req.query.search === "string" ? req.query.search.trim() : "";
 
     const categoryId =
       typeof req.query.categoryId === "string"
@@ -637,7 +619,8 @@ export const submitEventSuggestion = async (
     if (!isSubmitterType(submitterType)) {
       res.status(400).json({
         status: "error",
-        message: "Select whether you are submitting as a resident or organisation.",
+        message:
+          "Select whether you are submitting as a resident or organisation.",
       });
       return;
     }
@@ -654,10 +637,7 @@ export const submitEventSuggestion = async (
       return;
     }
 
-    if (
-      typeof submitterEmail !== "string" ||
-      !isValidEmail(submitterEmail)
-    ) {
+    if (typeof submitterEmail !== "string" || !isValidEmail(submitterEmail)) {
       res.status(400).json({
         status: "error",
         message: "Enter a valid email address.",
@@ -668,8 +648,7 @@ export const submitEventSuggestion = async (
     if (
       submitterPhone !== undefined &&
       submitterPhone !== null &&
-      (typeof submitterPhone !== "string" ||
-        submitterPhone.length > 40)
+      (typeof submitterPhone !== "string" || submitterPhone.length > 40)
     ) {
       res.status(400).json({
         status: "error",
@@ -705,8 +684,7 @@ export const submitEventSuggestion = async (
     if (
       organisationName !== undefined &&
       organisationName !== null &&
-      (typeof organisationName !== "string" ||
-        organisationName.length > 180)
+      (typeof organisationName !== "string" || organisationName.length > 180)
     ) {
       res.status(400).json({
         status: "error",
@@ -717,12 +695,12 @@ export const submitEventSuggestion = async (
 
     if (
       submitterType === "ORGANISATION" &&
-      (typeof organisationName !== "string" ||
-        !organisationName.trim())
+      (typeof organisationName !== "string" || !organisationName.trim())
     ) {
       res.status(400).json({
         status: "error",
-        message: "An organisation name is required for organisation submissions.",
+        message:
+          "An organisation name is required for organisation submissions.",
       });
       return;
     }
@@ -736,7 +714,8 @@ export const submitEventSuggestion = async (
     ) {
       res.status(400).json({
         status: "error",
-        message: "The event poster URL is invalid. Please upload the poster again.",
+        message:
+          "The event poster URL is invalid. Please upload the poster again.",
       });
       return;
     }
@@ -746,48 +725,48 @@ export const submitEventSuggestion = async (
     const trackingReferenceHash = hashTrackingReference(trackingReference);
 
     const submission = await prisma.eventSubmission.create({
-  data: {
-    eventTitle: eventTitle.trim(),
-    description: description.trim(),
-    coverImage: typeof coverImage === "string" ? coverImage : null,
-    suggestedStartAt: startAt!,
-    suggestedEndAt: endAt,
-    timezone: "Africa/Johannesburg",
-    venueName:
-      typeof venueName === "string" ? venueName.trim() || null : null,
-    address:
-      typeof address === "string" ? address.trim() || null : null,
-    submitterType,
-    submitterName: submitterName.trim(),
-    submitterEmail: submitterEmail.trim().toLowerCase(),
-    submitterPhone:
-      typeof submitterPhone === "string"
-        ? submitterPhone.trim() || null
-        : null,
-    organisationName:
-      typeof organisationName === "string"
-        ? organisationName.trim() || null
-        : null,
-    trackingReferenceHash,
+      data: {
+        eventTitle: eventTitle.trim(),
+        description: description.trim(),
+        coverImage: typeof coverImage === "string" ? coverImage : null,
+        suggestedStartAt: startAt!,
+        suggestedEndAt: endAt,
+        timezone: "Africa/Johannesburg",
+        venueName:
+          typeof venueName === "string" ? venueName.trim() || null : null,
+        address: typeof address === "string" ? address.trim() || null : null,
+        submitterType,
+        submitterName: submitterName.trim(),
+        submitterEmail: submitterEmail.trim().toLowerCase(),
+        submitterPhone:
+          typeof submitterPhone === "string"
+            ? submitterPhone.trim() || null
+            : null,
+        organisationName:
+          typeof organisationName === "string"
+            ? organisationName.trim() || null
+            : null,
+        trackingReferenceHash,
 
-    statusHistory: {
-      create: {
-        previousStatus: null,
-        newStatus: "PENDING",
-        publicMessage: getDefaultPublicStatusMessage("PENDING"),
+        statusHistory: {
+          create: {
+            previousStatus: null,
+            newStatus: "PENDING",
+            publicMessage: getDefaultPublicStatusMessage("PENDING"),
+          },
+        },
       },
-    },
-  },
-  select: {
-    id: true,
-    eventTitle: true,
-    status: true,
-    createdAt: true,
-  },
-});
+      select: {
+        id: true,
+        eventTitle: true,
+        status: true,
+        createdAt: true,
+      },
+    });
     res.status(201).json({
       status: "ok",
-      message: "Your event suggestion has been submitted. Save your tracking reference to check its progress later.",
+      message:
+        "Your event suggestion has been submitted. Save your tracking reference to check its progress later.",
       data: { ...submission, trackingReference },
     });
   } catch (error) {
@@ -869,9 +848,7 @@ export const getAdminEvents = async (
 ) => {
   try {
     const search =
-      typeof req.query.search === "string"
-        ? req.query.search.trim()
-        : "";
+      typeof req.query.search === "string" ? req.query.search.trim() : "";
 
     const status = isEventStatus(req.query.status)
       ? req.query.status
@@ -1028,10 +1005,7 @@ export const createEvent = async (
       return;
     }
 
-    if (
-      typeof description !== "string" ||
-      !description.trim()
-    ) {
+    if (typeof description !== "string" || !description.trim()) {
       res.status(400).json({
         status: "error",
         message: "An event description is required.",
@@ -1115,9 +1089,7 @@ export const createEvent = async (
     if (
       latitude !== undefined &&
       latitude !== null &&
-      (typeof latitude !== "number" ||
-        latitude < -90 ||
-        latitude > 90)
+      (typeof latitude !== "number" || latitude < -90 || latitude > 90)
     ) {
       res.status(400).json({
         status: "error",
@@ -1129,9 +1101,7 @@ export const createEvent = async (
     if (
       longitude !== undefined &&
       longitude !== null &&
-      (typeof longitude !== "number" ||
-        longitude < -180 ||
-        longitude > 180)
+      (typeof longitude !== "number" || longitude < -180 || longitude > 180)
     ) {
       res.status(400).json({
         status: "error",
@@ -1200,14 +1170,11 @@ export const createEvent = async (
         allDay: typeof allDay === "boolean" ? allDay : false,
         venueName:
           typeof venueName === "string" ? venueName.trim() || null : null,
-        address:
-          typeof address === "string" ? address.trim() || null : null,
+        address: typeof address === "string" ? address.trim() || null : null,
         latitude: typeof latitude === "number" ? latitude : null,
         longitude: typeof longitude === "number" ? longitude : null,
         categoryId:
-          typeof categoryId === "string" && categoryId
-            ? categoryId
-            : null,
+          typeof categoryId === "string" && categoryId ? categoryId : null,
         status: status as EventStatus,
         publishedAt: status === "PUBLISHED" ? new Date() : null,
         createdById: admin.id,
@@ -1216,7 +1183,9 @@ export const createEvent = async (
 
     await writeAuditLog(
       req,
-      status === "PUBLISHED" ? "COMMUNITY_EVENT_PUBLISHED" : "COMMUNITY_EVENT_CREATED",
+      status === "PUBLISHED"
+        ? "COMMUNITY_EVENT_PUBLISHED"
+        : "COMMUNITY_EVENT_CREATED",
       event.id,
       {
         title: event.title,
@@ -1287,9 +1256,7 @@ export const updateEvent = async (
 
     if (
       title !== undefined &&
-      (typeof title !== "string" ||
-        !title.trim() ||
-        title.trim().length > 180)
+      (typeof title !== "string" || !title.trim() || title.trim().length > 180)
     ) {
       res.status(400).json({
         status: "error",
@@ -1356,9 +1323,7 @@ export const updateEvent = async (
     if (
       latitude !== undefined &&
       latitude !== null &&
-      (typeof latitude !== "number" ||
-        latitude < -90 ||
-        latitude > 90)
+      (typeof latitude !== "number" || latitude < -90 || latitude > 90)
     ) {
       res.status(400).json({
         status: "error",
@@ -1370,9 +1335,7 @@ export const updateEvent = async (
     if (
       longitude !== undefined &&
       longitude !== null &&
-      (typeof longitude !== "number" ||
-        longitude < -180 ||
-        longitude > 180)
+      (typeof longitude !== "number" || longitude < -180 || longitude > 180)
     ) {
       res.status(400).json({
         status: "error",
@@ -1441,10 +1404,7 @@ export const updateEvent = async (
       return;
     }
 
-    if (
-      rawStartAt !== undefined &&
-      !parseDate(rawStartAt)
-    ) {
+    if (rawStartAt !== undefined && !parseDate(rawStartAt)) {
       res.status(400).json({
         status: "error",
         message: "The event start date is invalid.",
@@ -1452,8 +1412,7 @@ export const updateEvent = async (
       return;
     }
 
-    const nextTitle =
-      typeof title === "string" ? title.trim() : existing.title;
+    const nextTitle = typeof title === "string" ? title.trim() : existing.title;
 
     const slug =
       nextTitle !== existing.title
@@ -1570,7 +1529,7 @@ export const updateEventStatus = async (
         status,
         publishedAt:
           status === "PUBLISHED"
-            ? existing.publishedAt ?? new Date()
+            ? (existing.publishedAt ?? new Date())
             : existing.publishedAt,
       },
     });
@@ -1670,9 +1629,7 @@ export const getEventSubmissions = async (
       : undefined;
 
     const search =
-      typeof req.query.search === "string"
-        ? req.query.search.trim()
-        : "";
+      typeof req.query.search === "string" ? req.query.search.trim() : "";
 
     const submissions = await prisma.eventSubmission.findMany({
       where: {
@@ -1744,7 +1701,9 @@ export const reviewEventSubmission = async (
   try {
     const admin = getAdmin(req);
     if (!admin) {
-      res.status(401).json({ status: "error", message: "Authentication required." });
+      res
+        .status(401)
+        .json({ status: "error", message: "Authentication required." });
       return;
     }
 
@@ -1754,37 +1713,66 @@ export const reviewEventSubmission = async (
 
     if (
       typeof id !== "string" ||
-      (status !== "UNDER_REVIEW" && status !== "APPROVED" && status !== "REJECTED")
+      (status !== "UNDER_REVIEW" &&
+        status !== "APPROVED" &&
+        status !== "REJECTED")
     ) {
-      res.status(400).json({ status: "error", message: "Select a valid submission review status." });
+      res.status(400).json({
+        status: "error",
+        message: "Select a valid submission review status.",
+      });
       return;
     }
 
-    if (reviewNotes !== undefined && reviewNotes !== null &&
-      (typeof reviewNotes !== "string" || reviewNotes.length > 2000)) {
-      res.status(400).json({ status: "error", message: "Review notes must be 2,000 characters or fewer." });
+    if (
+      reviewNotes !== undefined &&
+      reviewNotes !== null &&
+      (typeof reviewNotes !== "string" || reviewNotes.length > 2000)
+    ) {
+      res.status(400).json({
+        status: "error",
+        message: "Review notes must be 2,000 characters or fewer.",
+      });
       return;
     }
 
-    if (publicMessage !== undefined && publicMessage !== null &&
-      (typeof publicMessage !== "string" || publicMessage.trim().length > 2000)) {
-      res.status(400).json({ status: "error", message: "Public update messages must be 2,000 characters or fewer." });
+    if (
+      publicMessage !== undefined &&
+      publicMessage !== null &&
+      (typeof publicMessage !== "string" || publicMessage.trim().length > 2000)
+    ) {
+      res.status(400).json({
+        status: "error",
+        message: "Public update messages must be 2,000 characters or fewer.",
+      });
       return;
     }
 
     const existing = await prisma.eventSubmission.findUnique({ where: { id } });
     if (!existing) {
-      res.status(404).json({ status: "error", message: "Event submission not found." });
+      res
+        .status(404)
+        .json({ status: "error", message: "Event submission not found." });
       return;
     }
 
-    if (existing.status === "APPROVED" || existing.status === "REJECTED" || existing.status === "WITHDRAWN") {
-      res.status(400).json({ status: "error", message: "This submission has already been resolved." });
+    if (
+      existing.status === "APPROVED" ||
+      existing.status === "REJECTED" ||
+      existing.status === "WITHDRAWN"
+    ) {
+      res.status(400).json({
+        status: "error",
+        message: "This submission has already been resolved.",
+      });
       return;
     }
 
     if (status === "APPROVED" && !canPublishEvents(req)) {
-      res.status(403).json({ status: "error", message: "You do not have permission to approve and publish events." });
+      res.status(403).json({
+        status: "error",
+        message: "You do not have permission to approve and publish events.",
+      });
       return;
     }
 
@@ -1800,7 +1788,10 @@ export const reviewEventSubmission = async (
           data: {
             status,
             reviewerId: admin.id,
-            reviewNotes: typeof reviewNotes === "string" ? reviewNotes.trim() || null : existing.reviewNotes,
+            reviewNotes:
+              typeof reviewNotes === "string"
+                ? reviewNotes.trim() || null
+                : existing.reviewNotes,
             reviewedAt: new Date(),
           },
         });
@@ -1818,10 +1809,17 @@ export const reviewEventSubmission = async (
         await tx.auditLog.create({
           data: {
             adminUserId: admin.id,
-            action: status === "UNDER_REVIEW" ? "EVENT_SUBMISSION_UNDER_REVIEW" : "EVENT_SUBMISSION_REJECTED",
+            action:
+              status === "UNDER_REVIEW"
+                ? "EVENT_SUBMISSION_UNDER_REVIEW"
+                : "EVENT_SUBMISSION_REJECTED",
             resourceType: "EVENT_SUBMISSION",
             resourceId: id,
-            details: { eventTitle: updated.eventTitle, previousStatus: existing.status, newStatus: status },
+            details: {
+              eventTitle: updated.eventTitle,
+              previousStatus: existing.status,
+              newStatus: status,
+            },
             ipAddress: req.ip,
             userAgent: req.get("user-agent"),
           },
@@ -1832,7 +1830,10 @@ export const reviewEventSubmission = async (
 
       res.status(200).json({
         status: "ok",
-        message: status === "UNDER_REVIEW" ? "Submission marked as under review." : "Event suggestion rejected.",
+        message:
+          status === "UNDER_REVIEW"
+            ? "Submission marked as under review."
+            : "Event suggestion rejected.",
         data: submission,
       });
       return;
@@ -1864,7 +1865,10 @@ export const reviewEventSubmission = async (
         data: {
           status: "APPROVED",
           reviewerId: admin.id,
-          reviewNotes: typeof reviewNotes === "string" ? reviewNotes.trim() || null : existing.reviewNotes,
+          reviewNotes:
+            typeof reviewNotes === "string"
+              ? reviewNotes.trim() || null
+              : existing.reviewNotes,
           reviewedAt: new Date(),
         },
       });
