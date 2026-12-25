@@ -81,12 +81,35 @@ const canPublishEvents = (req: Request): boolean => {
 };
 
 const slugify = (value: string): string => {
-  return value
+  const normalized = value
+    .slice(0, 180)
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .toLowerCase();
+
+  let result = "";
+  let previousWasHyphen = false;
+
+  for (const character of normalized) {
+    const code = character.charCodeAt(0);
+
+    // Skip combining diacritical marks.
+    if (code >= 0x0300 && code <= 0x036f) {
+      continue;
+    }
+
+    const isLetter = code >= 97 && code <= 122;
+    const isDigit = code >= 48 && code <= 57;
+
+    if (isLetter || isDigit) {
+      result += character;
+      previousWasHyphen = false;
+    } else if (result.length > 0 && !previousWasHyphen) {
+      result += "-";
+      previousWasHyphen = true;
+    }
+  }
+
+  return previousWasHyphen ? result.slice(0, -1) : result;
 };
 
 const generateUniqueSlug = async (
@@ -118,8 +141,53 @@ const generateUniqueSlug = async (
   return slug;
 };
 
-const isValidEmail = (value: string): boolean =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+const isValidEmail = (value: string): boolean => {
+  const email = value.trim();
+  for (const character of email) {
+  if (character.trim() === "") {
+    return false;
+  }
+}
+
+  if (email.length === 0 || email.length > 254) {
+    return false;
+  }
+
+  const atIndex = email.indexOf("@");
+
+  if (
+    atIndex <= 0 ||
+    atIndex !== email.lastIndexOf("@") ||
+    atIndex > 64
+  ) {
+    return false;
+  }
+
+  const localPart = email.slice(0, atIndex);
+  const domain = email.slice(atIndex + 1);
+
+  if (!domain || domain.length > 253 || !domain.includes(".")) {
+    return false;
+  }
+
+  if (
+    localPart.startsWith(".") ||
+    localPart.endsWith(".") ||
+    localPart.includes("..")
+  ) {
+    return false;
+  }
+
+  const domainParts = domain.split(".");
+
+  return domainParts.every(
+    (part) =>
+      part.length > 0 &&
+      part.length <= 63 &&
+      !part.startsWith("-") &&
+      !part.endsWith("-"),
+  );
+};
 
 const parseDate = (value: unknown): Date | null => {
   if (typeof value !== "string" || !value.trim()) return null;
@@ -209,7 +277,7 @@ export const uploadEventPoster = async (
 ) => {
   try {
     const contentType = req.get("content-type")?.split(";")[0].trim().toLowerCase();
-    const imageBuffer = req.body;
+    const requestBody: unknown = req.body;
 
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
@@ -221,13 +289,15 @@ export const uploadEventPoster = async (
       return;
     }
 
-    if (!Buffer.isBuffer(imageBuffer) || imageBuffer.length === 0) {
+    if (!Buffer.isBuffer(requestBody) || requestBody.length === 0) {
       res.status(400).json({
         status: "error",
         message: "Please select a valid poster image.",
       });
       return;
     }
+
+    const imageBuffer: Buffer = requestBody;
 
     if (imageBuffer.length > EVENT_POSTER_MAX_SIZE) {
       res.status(413).json({
