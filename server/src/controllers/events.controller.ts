@@ -268,60 +268,70 @@ export const uploadEventPoster = async (
       .toLowerCase();
     const requestBody: unknown = req.body;
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
-    if (!contentType || !allowedTypes.includes(contentType)) {
-      res.status(415).json({
-        status: "error",
-        message: "Only JPEG, PNG and WebP poster images are accepted.",
-      });
-      return;
-    }
+if (!contentType || !allowedTypes.includes(contentType)) {
+  res.status(415).json({
+    status: "error",
+    message: "Only JPEG, PNG and WebP poster images are accepted.",
+  });
+  return;
+}
 
-    if (!Buffer.isBuffer(requestBody) || requestBody.length === 0) {
-      res.status(400).json({
-        status: "error",
-        message: "Please select a valid poster image.",
-      });
-      return;
-    }
+if (!Buffer.isBuffer(requestBody)) {
+  res.status(400).json({
+    status: "error",
+    message: "Please select a valid poster image.",
+  });
+  return;
+}
 
-    if (requestBody.length > EVENT_POSTER_MAX_SIZE) {
-      res.status(413).json({
-        status: "error",
-        message: "The poster image must be 4 MB or smaller.",
-      });
-      return;
-    }
+// Work exclusively with a verified Buffer.
+const imageBuffer = Buffer.from(requestBody);
 
-    const imageBuffer: Buffer = requestBody;
-    const isJpeg =
-      contentType === "image/jpeg" &&
-      imageBuffer.length >= 3 &&
-      imageBuffer[0] === 0xff &&
-      imageBuffer[1] === 0xd8 &&
-      imageBuffer[2] === 0xff;
+if (imageBuffer.length === 0) {
+  res.status(400).json({
+    status: "error",
+    message: "Please select a valid poster image.",
+  });
+  return;
+}
 
-    const isPng =
-      contentType === "image/png" &&
-      imageBuffer.length >= 8 &&
-      imageBuffer
-        .subarray(0, 8)
-        .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+if (imageBuffer.length > EVENT_POSTER_MAX_SIZE) {
+  res.status(413).json({
+    status: "error",
+    message: "The poster image must be 4 MB or smaller.",
+  });
+  return;
+}
 
-    const isWebp =
-      contentType === "image/webp" &&
-      imageBuffer.length >= 12 &&
-      imageBuffer.toString("ascii", 0, 4) === "RIFF" &&
-      imageBuffer.toString("ascii", 8, 12) === "WEBP";
+const isJpeg =
+  contentType === "image/jpeg" &&
+  imageBuffer.length >= 3 &&
+  imageBuffer[0] === 0xff &&
+  imageBuffer[1] === 0xd8 &&
+  imageBuffer[2] === 0xff;
 
-    if (!isJpeg && !isPng && !isWebp) {
-      res.status(400).json({
-        status: "error",
-        message: "The uploaded file does not match its image type.",
-      });
-      return;
-    }
+const isPng =
+  contentType === "image/png" &&
+  imageBuffer.length >= 8 &&
+  imageBuffer
+    .subarray(0, 8)
+    .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+
+const isWebp =
+  contentType === "image/webp" &&
+  imageBuffer.length >= 12 &&
+  imageBuffer.toString("ascii", 0, 4) === "RIFF" &&
+  imageBuffer.toString("ascii", 8, 12) === "WEBP";
+
+if (!isJpeg && !isPng && !isWebp) {
+  res.status(400).json({
+    status: "error",
+    message: "The uploaded file does not match its image type.",
+  });
+  return;
+}
 
     const suppliedFilename = req.get("x-file-name") || "event-poster";
     const filename = getSafePosterFilename(suppliedFilename);
