@@ -23,10 +23,60 @@
 }
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 body {
   margin: 0;
   min-width: 320px;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+.page-transition {
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  animation: pageTransitionEnter 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  will-change: opacity, transform, filter;
+}
+.page-transition::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 22%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 78%
+  );
+  transform: translateX(-125%);
+  animation: pageTransitionSweep 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes pageTransitionEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.992);
+    filter: blur(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes pageTransitionSweep {
+  from {
+    transform: translateX(-125%);
+  }
+  to {
+    transform: translateX(125%);
+  }
 }
 a {
   color: inherit;

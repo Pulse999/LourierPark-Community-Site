@@ -1,4 +1,3 @@
-
 import { rateLimit } from "express-rate-limit";
 
 // General protection for authenticated administrator API routes.
@@ -35,6 +34,7 @@ export const adminNewsRateLimit = rateLimit({
   },
 });
 
+// Restricts image upload attempts, including public event poster uploads.
 export const mediaUploadRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,

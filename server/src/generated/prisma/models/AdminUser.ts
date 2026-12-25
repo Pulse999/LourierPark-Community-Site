@@ -218,6 +218,7 @@ export type AdminUserWhereInput = {
   content?: Prisma.CommunityPostListRelationFilter
   createdEvents?: Prisma.CommunityEventListRelationFilter
   reviewedSubmissions?: Prisma.EventSubmissionListRelationFilter
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   uploadedMedia?: Prisma.MediaAssetListRelationFilter
   invitationsReceived?: Prisma.AdminInvitationListRelationFilter
@@ -238,6 +239,7 @@ export type AdminUserOrderByWithRelationInput = {
   content?: Prisma.CommunityPostOrderByRelationAggregateInput
   createdEvents?: Prisma.CommunityEventOrderByRelationAggregateInput
   reviewedSubmissions?: Prisma.EventSubmissionOrderByRelationAggregateInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   uploadedMedia?: Prisma.MediaAssetOrderByRelationAggregateInput
   invitationsReceived?: Prisma.AdminInvitationOrderByRelationAggregateInput
@@ -261,6 +263,7 @@ export type AdminUserWhereUniqueInput = Prisma.AtLeast<{
   content?: Prisma.CommunityPostListRelationFilter
   createdEvents?: Prisma.CommunityEventListRelationFilter
   reviewedSubmissions?: Prisma.EventSubmissionListRelationFilter
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   uploadedMedia?: Prisma.MediaAssetListRelationFilter
   invitationsReceived?: Prisma.AdminInvitationListRelationFilter
@@ -311,6 +314,7 @@ export type AdminUserCreateInput = {
   content?: Prisma.CommunityPostCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationCreateNestedManyWithoutAdminUserInput
@@ -331,6 +335,7 @@ export type AdminUserUncheckedCreateInput = {
   content?: Prisma.CommunityPostUncheckedCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutAdminUserInput
@@ -351,6 +356,7 @@ export type AdminUserUpdateInput = {
   content?: Prisma.CommunityPostUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUpdateManyWithoutAdminUserNestedInput
@@ -371,6 +377,7 @@ export type AdminUserUncheckedUpdateInput = {
   content?: Prisma.CommunityPostUncheckedUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedUpdateManyWithoutAdminUserNestedInput
@@ -565,6 +572,22 @@ export type AdminUserUpdateOneWithoutReviewedSubmissionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AdminUserUpdateToOneWithWhereWithoutReviewedSubmissionsInput, Prisma.AdminUserUpdateWithoutReviewedSubmissionsInput>, Prisma.AdminUserUncheckedUpdateWithoutReviewedSubmissionsInput>
 }
 
+export type AdminUserCreateNestedOneWithoutEventSubmissionHistoryInput = {
+  create?: Prisma.XOR<Prisma.AdminUserCreateWithoutEventSubmissionHistoryInput, Prisma.AdminUserUncheckedCreateWithoutEventSubmissionHistoryInput>
+  connectOrCreate?: Prisma.AdminUserCreateOrConnectWithoutEventSubmissionHistoryInput
+  connect?: Prisma.AdminUserWhereUniqueInput
+}
+
+export type AdminUserUpdateOneWithoutEventSubmissionHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.AdminUserCreateWithoutEventSubmissionHistoryInput, Prisma.AdminUserUncheckedCreateWithoutEventSubmissionHistoryInput>
+  connectOrCreate?: Prisma.AdminUserCreateOrConnectWithoutEventSubmissionHistoryInput
+  upsert?: Prisma.AdminUserUpsertWithoutEventSubmissionHistoryInput
+  disconnect?: Prisma.AdminUserWhereInput | boolean
+  delete?: Prisma.AdminUserWhereInput | boolean
+  connect?: Prisma.AdminUserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AdminUserUpdateToOneWithWhereWithoutEventSubmissionHistoryInput, Prisma.AdminUserUpdateWithoutEventSubmissionHistoryInput>, Prisma.AdminUserUncheckedUpdateWithoutEventSubmissionHistoryInput>
+}
+
 export type AdminUserCreateNestedOneWithoutUploadedMediaInput = {
   create?: Prisma.XOR<Prisma.AdminUserCreateWithoutUploadedMediaInput, Prisma.AdminUserUncheckedCreateWithoutUploadedMediaInput>
   connectOrCreate?: Prisma.AdminUserCreateOrConnectWithoutUploadedMediaInput
@@ -611,6 +634,7 @@ export type AdminUserCreateWithoutInvitationsReceivedInput = {
   content?: Prisma.CommunityPostCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   invitationsSent?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
@@ -630,6 +654,7 @@ export type AdminUserUncheckedCreateWithoutInvitationsReceivedInput = {
   content?: Prisma.CommunityPostUncheckedCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   invitationsSent?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
@@ -654,6 +679,7 @@ export type AdminUserCreateWithoutInvitationsSentInput = {
   content?: Prisma.CommunityPostCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationCreateNestedManyWithoutAdminUserInput
@@ -673,6 +699,7 @@ export type AdminUserUncheckedCreateWithoutInvitationsSentInput = {
   content?: Prisma.CommunityPostUncheckedCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutAdminUserInput
@@ -708,6 +735,7 @@ export type AdminUserUpdateWithoutInvitationsReceivedInput = {
   content?: Prisma.CommunityPostUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   invitationsSent?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
@@ -727,6 +755,7 @@ export type AdminUserUncheckedUpdateWithoutInvitationsReceivedInput = {
   content?: Prisma.CommunityPostUncheckedUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   invitationsSent?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
@@ -757,6 +786,7 @@ export type AdminUserUpdateWithoutInvitationsSentInput = {
   content?: Prisma.CommunityPostUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUpdateManyWithoutAdminUserNestedInput
@@ -776,6 +806,7 @@ export type AdminUserUncheckedUpdateWithoutInvitationsSentInput = {
   content?: Prisma.CommunityPostUncheckedUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedUpdateManyWithoutAdminUserNestedInput
@@ -794,6 +825,7 @@ export type AdminUserCreateWithoutRolesInput = {
   content?: Prisma.CommunityPostCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationCreateNestedManyWithoutAdminUserInput
@@ -813,6 +845,7 @@ export type AdminUserUncheckedCreateWithoutRolesInput = {
   content?: Prisma.CommunityPostUncheckedCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutAdminUserInput
@@ -848,6 +881,7 @@ export type AdminUserUpdateWithoutRolesInput = {
   content?: Prisma.CommunityPostUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUpdateManyWithoutAdminUserNestedInput
@@ -867,6 +901,7 @@ export type AdminUserUncheckedUpdateWithoutRolesInput = {
   content?: Prisma.CommunityPostUncheckedUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedUpdateManyWithoutAdminUserNestedInput
@@ -886,6 +921,7 @@ export type AdminUserCreateWithoutContentInput = {
   roles?: Prisma.AdminRoleCreateNestedManyWithoutAdminUserInput
   createdEvents?: Prisma.CommunityEventCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationCreateNestedManyWithoutAdminUserInput
@@ -905,6 +941,7 @@ export type AdminUserUncheckedCreateWithoutContentInput = {
   roles?: Prisma.AdminRoleUncheckedCreateNestedManyWithoutAdminUserInput
   createdEvents?: Prisma.CommunityEventUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutAdminUserInput
@@ -940,6 +977,7 @@ export type AdminUserUpdateWithoutContentInput = {
   roles?: Prisma.AdminRoleUpdateManyWithoutAdminUserNestedInput
   createdEvents?: Prisma.CommunityEventUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUpdateManyWithoutAdminUserNestedInput
@@ -959,6 +997,7 @@ export type AdminUserUncheckedUpdateWithoutContentInput = {
   roles?: Prisma.AdminRoleUncheckedUpdateManyWithoutAdminUserNestedInput
   createdEvents?: Prisma.CommunityEventUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedUpdateManyWithoutAdminUserNestedInput
@@ -978,6 +1017,7 @@ export type AdminUserCreateWithoutCreatedEventsInput = {
   roles?: Prisma.AdminRoleCreateNestedManyWithoutAdminUserInput
   content?: Prisma.CommunityPostCreateNestedManyWithoutAuthorInput
   reviewedSubmissions?: Prisma.EventSubmissionCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationCreateNestedManyWithoutAdminUserInput
@@ -997,6 +1037,7 @@ export type AdminUserUncheckedCreateWithoutCreatedEventsInput = {
   roles?: Prisma.AdminRoleUncheckedCreateNestedManyWithoutAdminUserInput
   content?: Prisma.CommunityPostUncheckedCreateNestedManyWithoutAuthorInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutAdminUserInput
@@ -1032,6 +1073,7 @@ export type AdminUserUpdateWithoutCreatedEventsInput = {
   roles?: Prisma.AdminRoleUpdateManyWithoutAdminUserNestedInput
   content?: Prisma.CommunityPostUpdateManyWithoutAuthorNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUpdateManyWithoutAdminUserNestedInput
@@ -1051,6 +1093,7 @@ export type AdminUserUncheckedUpdateWithoutCreatedEventsInput = {
   roles?: Prisma.AdminRoleUncheckedUpdateManyWithoutAdminUserNestedInput
   content?: Prisma.CommunityPostUncheckedUpdateManyWithoutAuthorNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedUpdateManyWithoutAdminUserNestedInput
@@ -1070,6 +1113,7 @@ export type AdminUserCreateWithoutReviewedSubmissionsInput = {
   roles?: Prisma.AdminRoleCreateNestedManyWithoutAdminUserInput
   content?: Prisma.CommunityPostCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventCreateNestedManyWithoutCreatedByInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationCreateNestedManyWithoutAdminUserInput
@@ -1089,6 +1133,7 @@ export type AdminUserUncheckedCreateWithoutReviewedSubmissionsInput = {
   roles?: Prisma.AdminRoleUncheckedCreateNestedManyWithoutAdminUserInput
   content?: Prisma.CommunityPostUncheckedCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventUncheckedCreateNestedManyWithoutCreatedByInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAdminUserInput
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutAdminUserInput
@@ -1124,6 +1169,7 @@ export type AdminUserUpdateWithoutReviewedSubmissionsInput = {
   roles?: Prisma.AdminRoleUpdateManyWithoutAdminUserNestedInput
   content?: Prisma.CommunityPostUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUpdateManyWithoutCreatedByNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUpdateManyWithoutAdminUserNestedInput
@@ -1143,6 +1189,103 @@ export type AdminUserUncheckedUpdateWithoutReviewedSubmissionsInput = {
   roles?: Prisma.AdminRoleUncheckedUpdateManyWithoutAdminUserNestedInput
   content?: Prisma.CommunityPostUncheckedUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUncheckedUpdateManyWithoutCreatedByNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAdminUserNestedInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  invitationsReceived?: Prisma.AdminInvitationUncheckedUpdateManyWithoutAdminUserNestedInput
+  invitationsSent?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+}
+
+export type AdminUserCreateWithoutEventSubmissionHistoryInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  status?: $Enums.AdminStatus
+  isSuperAdmin?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.AdminRoleCreateNestedManyWithoutAdminUserInput
+  content?: Prisma.CommunityPostCreateNestedManyWithoutAuthorInput
+  createdEvents?: Prisma.CommunityEventCreateNestedManyWithoutCreatedByInput
+  reviewedSubmissions?: Prisma.EventSubmissionCreateNestedManyWithoutReviewerInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAdminUserInput
+  uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
+  invitationsReceived?: Prisma.AdminInvitationCreateNestedManyWithoutAdminUserInput
+  invitationsSent?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
+}
+
+export type AdminUserUncheckedCreateWithoutEventSubmissionHistoryInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  status?: $Enums.AdminStatus
+  isSuperAdmin?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.AdminRoleUncheckedCreateNestedManyWithoutAdminUserInput
+  content?: Prisma.CommunityPostUncheckedCreateNestedManyWithoutAuthorInput
+  createdEvents?: Prisma.CommunityEventUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedSubmissions?: Prisma.EventSubmissionUncheckedCreateNestedManyWithoutReviewerInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAdminUserInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  invitationsReceived?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutAdminUserInput
+  invitationsSent?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+}
+
+export type AdminUserCreateOrConnectWithoutEventSubmissionHistoryInput = {
+  where: Prisma.AdminUserWhereUniqueInput
+  create: Prisma.XOR<Prisma.AdminUserCreateWithoutEventSubmissionHistoryInput, Prisma.AdminUserUncheckedCreateWithoutEventSubmissionHistoryInput>
+}
+
+export type AdminUserUpsertWithoutEventSubmissionHistoryInput = {
+  update: Prisma.XOR<Prisma.AdminUserUpdateWithoutEventSubmissionHistoryInput, Prisma.AdminUserUncheckedUpdateWithoutEventSubmissionHistoryInput>
+  create: Prisma.XOR<Prisma.AdminUserCreateWithoutEventSubmissionHistoryInput, Prisma.AdminUserUncheckedCreateWithoutEventSubmissionHistoryInput>
+  where?: Prisma.AdminUserWhereInput
+}
+
+export type AdminUserUpdateToOneWithWhereWithoutEventSubmissionHistoryInput = {
+  where?: Prisma.AdminUserWhereInput
+  data: Prisma.XOR<Prisma.AdminUserUpdateWithoutEventSubmissionHistoryInput, Prisma.AdminUserUncheckedUpdateWithoutEventSubmissionHistoryInput>
+}
+
+export type AdminUserUpdateWithoutEventSubmissionHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.AdminRoleUpdateManyWithoutAdminUserNestedInput
+  content?: Prisma.CommunityPostUpdateManyWithoutAuthorNestedInput
+  createdEvents?: Prisma.CommunityEventUpdateManyWithoutCreatedByNestedInput
+  reviewedSubmissions?: Prisma.EventSubmissionUpdateManyWithoutReviewerNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutAdminUserNestedInput
+  uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
+  invitationsReceived?: Prisma.AdminInvitationUpdateManyWithoutAdminUserNestedInput
+  invitationsSent?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
+}
+
+export type AdminUserUncheckedUpdateWithoutEventSubmissionHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.AdminRoleUncheckedUpdateManyWithoutAdminUserNestedInput
+  content?: Prisma.CommunityPostUncheckedUpdateManyWithoutAuthorNestedInput
+  createdEvents?: Prisma.CommunityEventUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedSubmissions?: Prisma.EventSubmissionUncheckedUpdateManyWithoutReviewerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAdminUserNestedInput
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedUpdateManyWithoutAdminUserNestedInput
@@ -1163,6 +1306,7 @@ export type AdminUserCreateWithoutUploadedMediaInput = {
   content?: Prisma.CommunityPostCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAdminUserInput
   invitationsReceived?: Prisma.AdminInvitationCreateNestedManyWithoutAdminUserInput
   invitationsSent?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
@@ -1182,6 +1326,7 @@ export type AdminUserUncheckedCreateWithoutUploadedMediaInput = {
   content?: Prisma.CommunityPostUncheckedCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAdminUserInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutAdminUserInput
   invitationsSent?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
@@ -1217,6 +1362,7 @@ export type AdminUserUpdateWithoutUploadedMediaInput = {
   content?: Prisma.CommunityPostUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAdminUserNestedInput
   invitationsReceived?: Prisma.AdminInvitationUpdateManyWithoutAdminUserNestedInput
   invitationsSent?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
@@ -1236,6 +1382,7 @@ export type AdminUserUncheckedUpdateWithoutUploadedMediaInput = {
   content?: Prisma.CommunityPostUncheckedUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAdminUserNestedInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedUpdateManyWithoutAdminUserNestedInput
   invitationsSent?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
@@ -1255,6 +1402,7 @@ export type AdminUserCreateWithoutAuditLogsInput = {
   content?: Prisma.CommunityPostCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryCreateNestedManyWithoutChangedByInput
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationCreateNestedManyWithoutAdminUserInput
   invitationsSent?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
@@ -1274,6 +1422,7 @@ export type AdminUserUncheckedCreateWithoutAuditLogsInput = {
   content?: Prisma.CommunityPostUncheckedCreateNestedManyWithoutAuthorInput
   createdEvents?: Prisma.CommunityEventUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedCreateNestedManyWithoutReviewerInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutAdminUserInput
   invitationsSent?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
@@ -1309,6 +1458,7 @@ export type AdminUserUpdateWithoutAuditLogsInput = {
   content?: Prisma.CommunityPostUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUpdateManyWithoutChangedByNestedInput
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUpdateManyWithoutAdminUserNestedInput
   invitationsSent?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
@@ -1328,6 +1478,7 @@ export type AdminUserUncheckedUpdateWithoutAuditLogsInput = {
   content?: Prisma.CommunityPostUncheckedUpdateManyWithoutAuthorNestedInput
   createdEvents?: Prisma.CommunityEventUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedSubmissions?: Prisma.EventSubmissionUncheckedUpdateManyWithoutReviewerNestedInput
+  eventSubmissionHistory?: Prisma.EventSubmissionStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   invitationsReceived?: Prisma.AdminInvitationUncheckedUpdateManyWithoutAdminUserNestedInput
   invitationsSent?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
@@ -1343,6 +1494,7 @@ export type AdminUserCountOutputType = {
   content: number
   createdEvents: number
   reviewedSubmissions: number
+  eventSubmissionHistory: number
   auditLogs: number
   uploadedMedia: number
   invitationsReceived: number
@@ -1354,6 +1506,7 @@ export type AdminUserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   content?: boolean | AdminUserCountOutputTypeCountContentArgs
   createdEvents?: boolean | AdminUserCountOutputTypeCountCreatedEventsArgs
   reviewedSubmissions?: boolean | AdminUserCountOutputTypeCountReviewedSubmissionsArgs
+  eventSubmissionHistory?: boolean | AdminUserCountOutputTypeCountEventSubmissionHistoryArgs
   auditLogs?: boolean | AdminUserCountOutputTypeCountAuditLogsArgs
   uploadedMedia?: boolean | AdminUserCountOutputTypeCountUploadedMediaArgs
   invitationsReceived?: boolean | AdminUserCountOutputTypeCountInvitationsReceivedArgs
@@ -1401,6 +1554,13 @@ export type AdminUserCountOutputTypeCountReviewedSubmissionsArgs<ExtArgs extends
 /**
  * AdminUserCountOutputType without action
  */
+export type AdminUserCountOutputTypeCountEventSubmissionHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EventSubmissionStatusHistoryWhereInput
+}
+
+/**
+ * AdminUserCountOutputType without action
+ */
 export type AdminUserCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AuditLogWhereInput
 }
@@ -1441,6 +1601,7 @@ export type AdminUserSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   content?: boolean | Prisma.AdminUser$contentArgs<ExtArgs>
   createdEvents?: boolean | Prisma.AdminUser$createdEventsArgs<ExtArgs>
   reviewedSubmissions?: boolean | Prisma.AdminUser$reviewedSubmissionsArgs<ExtArgs>
+  eventSubmissionHistory?: boolean | Prisma.AdminUser$eventSubmissionHistoryArgs<ExtArgs>
   auditLogs?: boolean | Prisma.AdminUser$auditLogsArgs<ExtArgs>
   uploadedMedia?: boolean | Prisma.AdminUser$uploadedMediaArgs<ExtArgs>
   invitationsReceived?: boolean | Prisma.AdminUser$invitationsReceivedArgs<ExtArgs>
@@ -1490,6 +1651,7 @@ export type AdminUserInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   content?: boolean | Prisma.AdminUser$contentArgs<ExtArgs>
   createdEvents?: boolean | Prisma.AdminUser$createdEventsArgs<ExtArgs>
   reviewedSubmissions?: boolean | Prisma.AdminUser$reviewedSubmissionsArgs<ExtArgs>
+  eventSubmissionHistory?: boolean | Prisma.AdminUser$eventSubmissionHistoryArgs<ExtArgs>
   auditLogs?: boolean | Prisma.AdminUser$auditLogsArgs<ExtArgs>
   uploadedMedia?: boolean | Prisma.AdminUser$uploadedMediaArgs<ExtArgs>
   invitationsReceived?: boolean | Prisma.AdminUser$invitationsReceivedArgs<ExtArgs>
@@ -1506,6 +1668,7 @@ export type $AdminUserPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     content: Prisma.$CommunityPostPayload<ExtArgs>[]
     createdEvents: Prisma.$CommunityEventPayload<ExtArgs>[]
     reviewedSubmissions: Prisma.$EventSubmissionPayload<ExtArgs>[]
+    eventSubmissionHistory: Prisma.$EventSubmissionStatusHistoryPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     uploadedMedia: Prisma.$MediaAssetPayload<ExtArgs>[]
     invitationsReceived: Prisma.$AdminInvitationPayload<ExtArgs>[]
@@ -1919,6 +2082,7 @@ export interface Prisma__AdminUserClient<T, Null = never, ExtArgs extends runtim
   content<T extends Prisma.AdminUser$contentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminUser$contentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityPostPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdEvents<T extends Prisma.AdminUser$createdEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminUser$createdEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviewedSubmissions<T extends Prisma.AdminUser$reviewedSubmissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminUser$reviewedSubmissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  eventSubmissionHistory<T extends Prisma.AdminUser$eventSubmissionHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminUser$eventSubmissionHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventSubmissionStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.AdminUser$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminUser$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   uploadedMedia<T extends Prisma.AdminUser$uploadedMediaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminUser$uploadedMediaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitationsReceived<T extends Prisma.AdminUser$invitationsReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminUser$invitationsReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2447,6 +2611,30 @@ export type AdminUser$reviewedSubmissionsArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.EventSubmissionScalarFieldEnum | Prisma.EventSubmissionScalarFieldEnum[]
+}
+
+/**
+ * AdminUser.eventSubmissionHistory
+ */
+export type AdminUser$eventSubmissionHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EventSubmissionStatusHistory
+   */
+  select?: Prisma.EventSubmissionStatusHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EventSubmissionStatusHistory
+   */
+  omit?: Prisma.EventSubmissionStatusHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EventSubmissionStatusHistoryInclude<ExtArgs> | null
+  where?: Prisma.EventSubmissionStatusHistoryWhereInput
+  orderBy?: Prisma.EventSubmissionStatusHistoryOrderByWithRelationInput | Prisma.EventSubmissionStatusHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.EventSubmissionStatusHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EventSubmissionStatusHistoryScalarFieldEnum | Prisma.EventSubmissionStatusHistoryScalarFieldEnum[]
 }
 
 /**

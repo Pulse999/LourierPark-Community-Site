@@ -408,6 +408,7 @@ export const ModelName = {
   EventCategory: 'EventCategory',
   CommunityEvent: 'CommunityEvent',
   EventSubmission: 'EventSubmission',
+  EventSubmissionStatusHistory: 'EventSubmissionStatusHistory',
   BusinessCategory: 'BusinessCategory',
   Business: 'Business',
   BusinessImage: 'BusinessImage',
@@ -432,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "adminUser" | "adminInvitation" | "role" | "permission" | "adminRole" | "rolePermission" | "communityPost" | "communityOrganisation" | "eventCategory" | "communityEvent" | "eventSubmission" | "businessCategory" | "business" | "businessImage" | "businessHour" | "mediaAsset" | "homepageSlide" | "auditLog" | "websiteVisitor" | "websitePageView"
+    modelProps: "adminUser" | "adminInvitation" | "role" | "permission" | "adminRole" | "rolePermission" | "communityPost" | "communityOrganisation" | "eventCategory" | "communityEvent" | "eventSubmission" | "eventSubmissionStatusHistory" | "businessCategory" | "business" | "businessImage" | "businessHour" | "mediaAsset" | "homepageSlide" | "auditLog" | "websiteVisitor" | "websitePageView"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1247,6 +1248,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EventSubmissionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EventSubmissionCountAggregateOutputType> | number
+        }
+      }
+    }
+    EventSubmissionStatusHistory: {
+      payload: Prisma.$EventSubmissionStatusHistoryPayload<ExtArgs>
+      fields: Prisma.EventSubmissionStatusHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EventSubmissionStatusHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventSubmissionStatusHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EventSubmissionStatusHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventSubmissionStatusHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.EventSubmissionStatusHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventSubmissionStatusHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EventSubmissionStatusHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventSubmissionStatusHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.EventSubmissionStatusHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventSubmissionStatusHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.EventSubmissionStatusHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventSubmissionStatusHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.EventSubmissionStatusHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EventSubmissionStatusHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventSubmissionStatusHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.EventSubmissionStatusHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventSubmissionStatusHistoryPayload>
+        }
+        update: {
+          args: Prisma.EventSubmissionStatusHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventSubmissionStatusHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.EventSubmissionStatusHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EventSubmissionStatusHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EventSubmissionStatusHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventSubmissionStatusHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.EventSubmissionStatusHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventSubmissionStatusHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.EventSubmissionStatusHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEventSubmissionStatusHistory>
+        }
+        groupBy: {
+          args: Prisma.EventSubmissionStatusHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventSubmissionStatusHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EventSubmissionStatusHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventSubmissionStatusHistoryCountAggregateOutputType> | number
         }
       }
     }
@@ -2124,6 +2199,7 @@ export const EventSubmissionScalarFieldEnum = {
   id: 'id',
   eventTitle: 'eventTitle',
   description: 'description',
+  coverImage: 'coverImage',
   suggestedStartAt: 'suggestedStartAt',
   suggestedEndAt: 'suggestedEndAt',
   timezone: 'timezone',
@@ -2135,6 +2211,7 @@ export const EventSubmissionScalarFieldEnum = {
   submitterPhone: 'submitterPhone',
   organisationName: 'organisationName',
   status: 'status',
+  trackingReferenceHash: 'trackingReferenceHash',
   reviewerId: 'reviewerId',
   reviewNotes: 'reviewNotes',
   reviewedAt: 'reviewedAt',
@@ -2143,6 +2220,19 @@ export const EventSubmissionScalarFieldEnum = {
 } as const
 
 export type EventSubmissionScalarFieldEnum = (typeof EventSubmissionScalarFieldEnum)[keyof typeof EventSubmissionScalarFieldEnum]
+
+
+export const EventSubmissionStatusHistoryScalarFieldEnum = {
+  id: 'id',
+  submissionId: 'submissionId',
+  previousStatus: 'previousStatus',
+  newStatus: 'newStatus',
+  publicMessage: 'publicMessage',
+  changedById: 'changedById',
+  createdAt: 'createdAt'
+} as const
+
+export type EventSubmissionStatusHistoryScalarFieldEnum = (typeof EventSubmissionStatusHistoryScalarFieldEnum)[keyof typeof EventSubmissionStatusHistoryScalarFieldEnum]
 
 
 export const BusinessCategoryScalarFieldEnum = {
@@ -2713,6 +2803,7 @@ export type GlobalOmitConfig = {
   eventCategory?: Prisma.EventCategoryOmit
   communityEvent?: Prisma.CommunityEventOmit
   eventSubmission?: Prisma.EventSubmissionOmit
+  eventSubmissionStatusHistory?: Prisma.EventSubmissionStatusHistoryOmit
   businessCategory?: Prisma.BusinessCategoryOmit
   business?: Prisma.BusinessOmit
   businessImage?: Prisma.BusinessImageOmit

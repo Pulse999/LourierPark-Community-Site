@@ -62,6 +62,7 @@ export const ModelName = {
   EventCategory: 'EventCategory',
   CommunityEvent: 'CommunityEvent',
   EventSubmission: 'EventSubmission',
+  EventSubmissionStatusHistory: 'EventSubmissionStatusHistory',
   BusinessCategory: 'BusinessCategory',
   Business: 'Business',
   BusinessImage: 'BusinessImage',
@@ -258,6 +259,7 @@ export const EventSubmissionScalarFieldEnum = {
   id: 'id',
   eventTitle: 'eventTitle',
   description: 'description',
+  coverImage: 'coverImage',
   suggestedStartAt: 'suggestedStartAt',
   suggestedEndAt: 'suggestedEndAt',
   timezone: 'timezone',
@@ -269,6 +271,7 @@ export const EventSubmissionScalarFieldEnum = {
   submitterPhone: 'submitterPhone',
   organisationName: 'organisationName',
   status: 'status',
+  trackingReferenceHash: 'trackingReferenceHash',
   reviewerId: 'reviewerId',
   reviewNotes: 'reviewNotes',
   reviewedAt: 'reviewedAt',
@@ -277,6 +280,19 @@ export const EventSubmissionScalarFieldEnum = {
 } as const
 
 export type EventSubmissionScalarFieldEnum = (typeof EventSubmissionScalarFieldEnum)[keyof typeof EventSubmissionScalarFieldEnum]
+
+
+export const EventSubmissionStatusHistoryScalarFieldEnum = {
+  id: 'id',
+  submissionId: 'submissionId',
+  previousStatus: 'previousStatus',
+  newStatus: 'newStatus',
+  publicMessage: 'publicMessage',
+  changedById: 'changedById',
+  createdAt: 'createdAt'
+} as const
+
+export type EventSubmissionStatusHistoryScalarFieldEnum = (typeof EventSubmissionStatusHistoryScalarFieldEnum)[keyof typeof EventSubmissionStatusHistoryScalarFieldEnum]
 
 
 export const BusinessCategoryScalarFieldEnum = {

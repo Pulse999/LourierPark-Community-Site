@@ -28,6 +28,7 @@ export type EventSubmissionMinAggregateOutputType = {
   id: string | null
   eventTitle: string | null
   description: string | null
+  coverImage: string | null
   suggestedStartAt: Date | null
   suggestedEndAt: Date | null
   timezone: string | null
@@ -39,6 +40,7 @@ export type EventSubmissionMinAggregateOutputType = {
   submitterPhone: string | null
   organisationName: string | null
   status: $Enums.EventSubmissionStatus | null
+  trackingReferenceHash: string | null
   reviewerId: string | null
   reviewNotes: string | null
   reviewedAt: Date | null
@@ -50,6 +52,7 @@ export type EventSubmissionMaxAggregateOutputType = {
   id: string | null
   eventTitle: string | null
   description: string | null
+  coverImage: string | null
   suggestedStartAt: Date | null
   suggestedEndAt: Date | null
   timezone: string | null
@@ -61,6 +64,7 @@ export type EventSubmissionMaxAggregateOutputType = {
   submitterPhone: string | null
   organisationName: string | null
   status: $Enums.EventSubmissionStatus | null
+  trackingReferenceHash: string | null
   reviewerId: string | null
   reviewNotes: string | null
   reviewedAt: Date | null
@@ -72,6 +76,7 @@ export type EventSubmissionCountAggregateOutputType = {
   id: number
   eventTitle: number
   description: number
+  coverImage: number
   suggestedStartAt: number
   suggestedEndAt: number
   timezone: number
@@ -83,6 +88,7 @@ export type EventSubmissionCountAggregateOutputType = {
   submitterPhone: number
   organisationName: number
   status: number
+  trackingReferenceHash: number
   reviewerId: number
   reviewNotes: number
   reviewedAt: number
@@ -96,6 +102,7 @@ export type EventSubmissionMinAggregateInputType = {
   id?: true
   eventTitle?: true
   description?: true
+  coverImage?: true
   suggestedStartAt?: true
   suggestedEndAt?: true
   timezone?: true
@@ -107,6 +114,7 @@ export type EventSubmissionMinAggregateInputType = {
   submitterPhone?: true
   organisationName?: true
   status?: true
+  trackingReferenceHash?: true
   reviewerId?: true
   reviewNotes?: true
   reviewedAt?: true
@@ -118,6 +126,7 @@ export type EventSubmissionMaxAggregateInputType = {
   id?: true
   eventTitle?: true
   description?: true
+  coverImage?: true
   suggestedStartAt?: true
   suggestedEndAt?: true
   timezone?: true
@@ -129,6 +138,7 @@ export type EventSubmissionMaxAggregateInputType = {
   submitterPhone?: true
   organisationName?: true
   status?: true
+  trackingReferenceHash?: true
   reviewerId?: true
   reviewNotes?: true
   reviewedAt?: true
@@ -140,6 +150,7 @@ export type EventSubmissionCountAggregateInputType = {
   id?: true
   eventTitle?: true
   description?: true
+  coverImage?: true
   suggestedStartAt?: true
   suggestedEndAt?: true
   timezone?: true
@@ -151,6 +162,7 @@ export type EventSubmissionCountAggregateInputType = {
   submitterPhone?: true
   organisationName?: true
   status?: true
+  trackingReferenceHash?: true
   reviewerId?: true
   reviewNotes?: true
   reviewedAt?: true
@@ -235,6 +247,7 @@ export type EventSubmissionGroupByOutputType = {
   id: string
   eventTitle: string
   description: string
+  coverImage: string | null
   suggestedStartAt: Date
   suggestedEndAt: Date | null
   timezone: string
@@ -246,6 +259,7 @@ export type EventSubmissionGroupByOutputType = {
   submitterPhone: string | null
   organisationName: string | null
   status: $Enums.EventSubmissionStatus
+  trackingReferenceHash: string | null
   reviewerId: string | null
   reviewNotes: string | null
   reviewedAt: Date | null
@@ -278,6 +292,7 @@ export type EventSubmissionWhereInput = {
   id?: Prisma.StringFilter<"EventSubmission"> | string
   eventTitle?: Prisma.StringFilter<"EventSubmission"> | string
   description?: Prisma.StringFilter<"EventSubmission"> | string
+  coverImage?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   suggestedStartAt?: Prisma.DateTimeFilter<"EventSubmission"> | Date | string
   suggestedEndAt?: Prisma.DateTimeNullableFilter<"EventSubmission"> | Date | string | null
   timezone?: Prisma.StringFilter<"EventSubmission"> | string
@@ -289,12 +304,14 @@ export type EventSubmissionWhereInput = {
   submitterPhone?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   organisationName?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   status?: Prisma.EnumEventSubmissionStatusFilter<"EventSubmission"> | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   reviewerId?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   reviewNotes?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   reviewedAt?: Prisma.DateTimeNullableFilter<"EventSubmission"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"EventSubmission"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EventSubmission"> | Date | string
   reviewer?: Prisma.XOR<Prisma.AdminUserNullableScalarRelationFilter, Prisma.AdminUserWhereInput> | null
+  statusHistory?: Prisma.EventSubmissionStatusHistoryListRelationFilter
   publishedEvent?: Prisma.XOR<Prisma.CommunityEventNullableScalarRelationFilter, Prisma.CommunityEventWhereInput> | null
 }
 
@@ -302,6 +319,7 @@ export type EventSubmissionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   eventTitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImage?: Prisma.SortOrderInput | Prisma.SortOrder
   suggestedStartAt?: Prisma.SortOrder
   suggestedEndAt?: Prisma.SortOrderInput | Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -313,22 +331,26 @@ export type EventSubmissionOrderByWithRelationInput = {
   submitterPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   organisationName?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  trackingReferenceHash?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewerId?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   reviewer?: Prisma.AdminUserOrderByWithRelationInput
+  statusHistory?: Prisma.EventSubmissionStatusHistoryOrderByRelationAggregateInput
   publishedEvent?: Prisma.CommunityEventOrderByWithRelationInput
 }
 
 export type EventSubmissionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  trackingReferenceHash?: string
   AND?: Prisma.EventSubmissionWhereInput | Prisma.EventSubmissionWhereInput[]
   OR?: Prisma.EventSubmissionWhereInput[]
   NOT?: Prisma.EventSubmissionWhereInput | Prisma.EventSubmissionWhereInput[]
   eventTitle?: Prisma.StringFilter<"EventSubmission"> | string
   description?: Prisma.StringFilter<"EventSubmission"> | string
+  coverImage?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   suggestedStartAt?: Prisma.DateTimeFilter<"EventSubmission"> | Date | string
   suggestedEndAt?: Prisma.DateTimeNullableFilter<"EventSubmission"> | Date | string | null
   timezone?: Prisma.StringFilter<"EventSubmission"> | string
@@ -346,13 +368,15 @@ export type EventSubmissionWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"EventSubmission"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EventSubmission"> | Date | string
   reviewer?: Prisma.XOR<Prisma.AdminUserNullableScalarRelationFilter, Prisma.AdminUserWhereInput> | null
+  statusHistory?: Prisma.EventSubmissionStatusHistoryListRelationFilter
   publishedEvent?: Prisma.XOR<Prisma.CommunityEventNullableScalarRelationFilter, Prisma.CommunityEventWhereInput> | null
-}, "id">
+}, "id" | "trackingReferenceHash">
 
 export type EventSubmissionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   eventTitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImage?: Prisma.SortOrderInput | Prisma.SortOrder
   suggestedStartAt?: Prisma.SortOrder
   suggestedEndAt?: Prisma.SortOrderInput | Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -364,6 +388,7 @@ export type EventSubmissionOrderByWithAggregationInput = {
   submitterPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   organisationName?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  trackingReferenceHash?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewerId?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -381,6 +406,7 @@ export type EventSubmissionScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"EventSubmission"> | string
   eventTitle?: Prisma.StringWithAggregatesFilter<"EventSubmission"> | string
   description?: Prisma.StringWithAggregatesFilter<"EventSubmission"> | string
+  coverImage?: Prisma.StringNullableWithAggregatesFilter<"EventSubmission"> | string | null
   suggestedStartAt?: Prisma.DateTimeWithAggregatesFilter<"EventSubmission"> | Date | string
   suggestedEndAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EventSubmission"> | Date | string | null
   timezone?: Prisma.StringWithAggregatesFilter<"EventSubmission"> | string
@@ -392,6 +418,7 @@ export type EventSubmissionScalarWhereWithAggregatesInput = {
   submitterPhone?: Prisma.StringNullableWithAggregatesFilter<"EventSubmission"> | string | null
   organisationName?: Prisma.StringNullableWithAggregatesFilter<"EventSubmission"> | string | null
   status?: Prisma.EnumEventSubmissionStatusWithAggregatesFilter<"EventSubmission"> | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.StringNullableWithAggregatesFilter<"EventSubmission"> | string | null
   reviewerId?: Prisma.StringNullableWithAggregatesFilter<"EventSubmission"> | string | null
   reviewNotes?: Prisma.StringNullableWithAggregatesFilter<"EventSubmission"> | string | null
   reviewedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EventSubmission"> | Date | string | null
@@ -403,6 +430,7 @@ export type EventSubmissionCreateInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -414,11 +442,13 @@ export type EventSubmissionCreateInput = {
   submitterPhone?: string | null
   organisationName?: string | null
   status?: $Enums.EventSubmissionStatus
+  trackingReferenceHash?: string | null
   reviewNotes?: string | null
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reviewer?: Prisma.AdminUserCreateNestedOneWithoutReviewedSubmissionsInput
+  statusHistory?: Prisma.EventSubmissionStatusHistoryCreateNestedManyWithoutSubmissionInput
   publishedEvent?: Prisma.CommunityEventCreateNestedOneWithoutSourceSubmissionInput
 }
 
@@ -426,6 +456,7 @@ export type EventSubmissionUncheckedCreateInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -437,11 +468,13 @@ export type EventSubmissionUncheckedCreateInput = {
   submitterPhone?: string | null
   organisationName?: string | null
   status?: $Enums.EventSubmissionStatus
+  trackingReferenceHash?: string | null
   reviewerId?: string | null
   reviewNotes?: string | null
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusHistory?: Prisma.EventSubmissionStatusHistoryUncheckedCreateNestedManyWithoutSubmissionInput
   publishedEvent?: Prisma.CommunityEventUncheckedCreateNestedOneWithoutSourceSubmissionInput
 }
 
@@ -449,6 +482,7 @@ export type EventSubmissionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -460,11 +494,13 @@ export type EventSubmissionUpdateInput = {
   submitterPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organisationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventSubmissionStatusFieldUpdateOperationsInput | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewer?: Prisma.AdminUserUpdateOneWithoutReviewedSubmissionsNestedInput
+  statusHistory?: Prisma.EventSubmissionStatusHistoryUpdateManyWithoutSubmissionNestedInput
   publishedEvent?: Prisma.CommunityEventUpdateOneWithoutSourceSubmissionNestedInput
 }
 
@@ -472,6 +508,7 @@ export type EventSubmissionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -483,11 +520,13 @@ export type EventSubmissionUncheckedUpdateInput = {
   submitterPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organisationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventSubmissionStatusFieldUpdateOperationsInput | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.EventSubmissionStatusHistoryUncheckedUpdateManyWithoutSubmissionNestedInput
   publishedEvent?: Prisma.CommunityEventUncheckedUpdateOneWithoutSourceSubmissionNestedInput
 }
 
@@ -495,6 +534,7 @@ export type EventSubmissionCreateManyInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -506,6 +546,7 @@ export type EventSubmissionCreateManyInput = {
   submitterPhone?: string | null
   organisationName?: string | null
   status?: $Enums.EventSubmissionStatus
+  trackingReferenceHash?: string | null
   reviewerId?: string | null
   reviewNotes?: string | null
   reviewedAt?: Date | string | null
@@ -517,6 +558,7 @@ export type EventSubmissionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -528,6 +570,7 @@ export type EventSubmissionUpdateManyMutationInput = {
   submitterPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organisationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventSubmissionStatusFieldUpdateOperationsInput | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -538,6 +581,7 @@ export type EventSubmissionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -549,6 +593,7 @@ export type EventSubmissionUncheckedUpdateManyInput = {
   submitterPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organisationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventSubmissionStatusFieldUpdateOperationsInput | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -575,6 +620,7 @@ export type EventSubmissionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventTitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImage?: Prisma.SortOrder
   suggestedStartAt?: Prisma.SortOrder
   suggestedEndAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -586,6 +632,7 @@ export type EventSubmissionCountOrderByAggregateInput = {
   submitterPhone?: Prisma.SortOrder
   organisationName?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  trackingReferenceHash?: Prisma.SortOrder
   reviewerId?: Prisma.SortOrder
   reviewNotes?: Prisma.SortOrder
   reviewedAt?: Prisma.SortOrder
@@ -597,6 +644,7 @@ export type EventSubmissionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventTitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImage?: Prisma.SortOrder
   suggestedStartAt?: Prisma.SortOrder
   suggestedEndAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -608,6 +656,7 @@ export type EventSubmissionMaxOrderByAggregateInput = {
   submitterPhone?: Prisma.SortOrder
   organisationName?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  trackingReferenceHash?: Prisma.SortOrder
   reviewerId?: Prisma.SortOrder
   reviewNotes?: Prisma.SortOrder
   reviewedAt?: Prisma.SortOrder
@@ -619,6 +668,7 @@ export type EventSubmissionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventTitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImage?: Prisma.SortOrder
   suggestedStartAt?: Prisma.SortOrder
   suggestedEndAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -630,11 +680,17 @@ export type EventSubmissionMinOrderByAggregateInput = {
   submitterPhone?: Prisma.SortOrder
   organisationName?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  trackingReferenceHash?: Prisma.SortOrder
   reviewerId?: Prisma.SortOrder
   reviewNotes?: Prisma.SortOrder
   reviewedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type EventSubmissionScalarRelationFilter = {
+  is?: Prisma.EventSubmissionWhereInput
+  isNot?: Prisma.EventSubmissionWhereInput
 }
 
 export type EventSubmissionCreateNestedManyWithoutReviewerInput = {
@@ -703,10 +759,25 @@ export type EnumEventSubmissionStatusFieldUpdateOperationsInput = {
   set?: $Enums.EventSubmissionStatus
 }
 
+export type EventSubmissionCreateNestedOneWithoutStatusHistoryInput = {
+  create?: Prisma.XOR<Prisma.EventSubmissionCreateWithoutStatusHistoryInput, Prisma.EventSubmissionUncheckedCreateWithoutStatusHistoryInput>
+  connectOrCreate?: Prisma.EventSubmissionCreateOrConnectWithoutStatusHistoryInput
+  connect?: Prisma.EventSubmissionWhereUniqueInput
+}
+
+export type EventSubmissionUpdateOneRequiredWithoutStatusHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.EventSubmissionCreateWithoutStatusHistoryInput, Prisma.EventSubmissionUncheckedCreateWithoutStatusHistoryInput>
+  connectOrCreate?: Prisma.EventSubmissionCreateOrConnectWithoutStatusHistoryInput
+  upsert?: Prisma.EventSubmissionUpsertWithoutStatusHistoryInput
+  connect?: Prisma.EventSubmissionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EventSubmissionUpdateToOneWithWhereWithoutStatusHistoryInput, Prisma.EventSubmissionUpdateWithoutStatusHistoryInput>, Prisma.EventSubmissionUncheckedUpdateWithoutStatusHistoryInput>
+}
+
 export type EventSubmissionCreateWithoutReviewerInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -718,10 +789,12 @@ export type EventSubmissionCreateWithoutReviewerInput = {
   submitterPhone?: string | null
   organisationName?: string | null
   status?: $Enums.EventSubmissionStatus
+  trackingReferenceHash?: string | null
   reviewNotes?: string | null
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusHistory?: Prisma.EventSubmissionStatusHistoryCreateNestedManyWithoutSubmissionInput
   publishedEvent?: Prisma.CommunityEventCreateNestedOneWithoutSourceSubmissionInput
 }
 
@@ -729,6 +802,7 @@ export type EventSubmissionUncheckedCreateWithoutReviewerInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -740,10 +814,12 @@ export type EventSubmissionUncheckedCreateWithoutReviewerInput = {
   submitterPhone?: string | null
   organisationName?: string | null
   status?: $Enums.EventSubmissionStatus
+  trackingReferenceHash?: string | null
   reviewNotes?: string | null
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusHistory?: Prisma.EventSubmissionStatusHistoryUncheckedCreateNestedManyWithoutSubmissionInput
   publishedEvent?: Prisma.CommunityEventUncheckedCreateNestedOneWithoutSourceSubmissionInput
 }
 
@@ -780,6 +856,7 @@ export type EventSubmissionScalarWhereInput = {
   id?: Prisma.StringFilter<"EventSubmission"> | string
   eventTitle?: Prisma.StringFilter<"EventSubmission"> | string
   description?: Prisma.StringFilter<"EventSubmission"> | string
+  coverImage?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   suggestedStartAt?: Prisma.DateTimeFilter<"EventSubmission"> | Date | string
   suggestedEndAt?: Prisma.DateTimeNullableFilter<"EventSubmission"> | Date | string | null
   timezone?: Prisma.StringFilter<"EventSubmission"> | string
@@ -791,6 +868,7 @@ export type EventSubmissionScalarWhereInput = {
   submitterPhone?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   organisationName?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   status?: Prisma.EnumEventSubmissionStatusFilter<"EventSubmission"> | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   reviewerId?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   reviewNotes?: Prisma.StringNullableFilter<"EventSubmission"> | string | null
   reviewedAt?: Prisma.DateTimeNullableFilter<"EventSubmission"> | Date | string | null
@@ -802,6 +880,7 @@ export type EventSubmissionCreateWithoutPublishedEventInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -813,17 +892,20 @@ export type EventSubmissionCreateWithoutPublishedEventInput = {
   submitterPhone?: string | null
   organisationName?: string | null
   status?: $Enums.EventSubmissionStatus
+  trackingReferenceHash?: string | null
   reviewNotes?: string | null
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reviewer?: Prisma.AdminUserCreateNestedOneWithoutReviewedSubmissionsInput
+  statusHistory?: Prisma.EventSubmissionStatusHistoryCreateNestedManyWithoutSubmissionInput
 }
 
 export type EventSubmissionUncheckedCreateWithoutPublishedEventInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -835,11 +917,13 @@ export type EventSubmissionUncheckedCreateWithoutPublishedEventInput = {
   submitterPhone?: string | null
   organisationName?: string | null
   status?: $Enums.EventSubmissionStatus
+  trackingReferenceHash?: string | null
   reviewerId?: string | null
   reviewNotes?: string | null
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusHistory?: Prisma.EventSubmissionStatusHistoryUncheckedCreateNestedManyWithoutSubmissionInput
 }
 
 export type EventSubmissionCreateOrConnectWithoutPublishedEventInput = {
@@ -862,6 +946,7 @@ export type EventSubmissionUpdateWithoutPublishedEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -873,17 +958,20 @@ export type EventSubmissionUpdateWithoutPublishedEventInput = {
   submitterPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organisationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventSubmissionStatusFieldUpdateOperationsInput | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewer?: Prisma.AdminUserUpdateOneWithoutReviewedSubmissionsNestedInput
+  statusHistory?: Prisma.EventSubmissionStatusHistoryUpdateManyWithoutSubmissionNestedInput
 }
 
 export type EventSubmissionUncheckedUpdateWithoutPublishedEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -895,17 +983,20 @@ export type EventSubmissionUncheckedUpdateWithoutPublishedEventInput = {
   submitterPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organisationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventSubmissionStatusFieldUpdateOperationsInput | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.EventSubmissionStatusHistoryUncheckedUpdateManyWithoutSubmissionNestedInput
 }
 
-export type EventSubmissionCreateManyReviewerInput = {
+export type EventSubmissionCreateWithoutStatusHistoryInput = {
   id?: string
   eventTitle: string
   description: string
+  coverImage?: string | null
   suggestedStartAt: Date | string
   suggestedEndAt?: Date | string | null
   timezone?: string
@@ -917,6 +1008,123 @@ export type EventSubmissionCreateManyReviewerInput = {
   submitterPhone?: string | null
   organisationName?: string | null
   status?: $Enums.EventSubmissionStatus
+  trackingReferenceHash?: string | null
+  reviewNotes?: string | null
+  reviewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reviewer?: Prisma.AdminUserCreateNestedOneWithoutReviewedSubmissionsInput
+  publishedEvent?: Prisma.CommunityEventCreateNestedOneWithoutSourceSubmissionInput
+}
+
+export type EventSubmissionUncheckedCreateWithoutStatusHistoryInput = {
+  id?: string
+  eventTitle: string
+  description: string
+  coverImage?: string | null
+  suggestedStartAt: Date | string
+  suggestedEndAt?: Date | string | null
+  timezone?: string
+  venueName?: string | null
+  address?: string | null
+  submitterType: $Enums.SubmitterType
+  submitterName: string
+  submitterEmail: string
+  submitterPhone?: string | null
+  organisationName?: string | null
+  status?: $Enums.EventSubmissionStatus
+  trackingReferenceHash?: string | null
+  reviewerId?: string | null
+  reviewNotes?: string | null
+  reviewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  publishedEvent?: Prisma.CommunityEventUncheckedCreateNestedOneWithoutSourceSubmissionInput
+}
+
+export type EventSubmissionCreateOrConnectWithoutStatusHistoryInput = {
+  where: Prisma.EventSubmissionWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventSubmissionCreateWithoutStatusHistoryInput, Prisma.EventSubmissionUncheckedCreateWithoutStatusHistoryInput>
+}
+
+export type EventSubmissionUpsertWithoutStatusHistoryInput = {
+  update: Prisma.XOR<Prisma.EventSubmissionUpdateWithoutStatusHistoryInput, Prisma.EventSubmissionUncheckedUpdateWithoutStatusHistoryInput>
+  create: Prisma.XOR<Prisma.EventSubmissionCreateWithoutStatusHistoryInput, Prisma.EventSubmissionUncheckedCreateWithoutStatusHistoryInput>
+  where?: Prisma.EventSubmissionWhereInput
+}
+
+export type EventSubmissionUpdateToOneWithWhereWithoutStatusHistoryInput = {
+  where?: Prisma.EventSubmissionWhereInput
+  data: Prisma.XOR<Prisma.EventSubmissionUpdateWithoutStatusHistoryInput, Prisma.EventSubmissionUncheckedUpdateWithoutStatusHistoryInput>
+}
+
+export type EventSubmissionUpdateWithoutStatusHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  venueName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submitterType?: Prisma.EnumSubmitterTypeFieldUpdateOperationsInput | $Enums.SubmitterType
+  submitterName?: Prisma.StringFieldUpdateOperationsInput | string
+  submitterEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  submitterPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organisationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumEventSubmissionStatusFieldUpdateOperationsInput | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewer?: Prisma.AdminUserUpdateOneWithoutReviewedSubmissionsNestedInput
+  publishedEvent?: Prisma.CommunityEventUpdateOneWithoutSourceSubmissionNestedInput
+}
+
+export type EventSubmissionUncheckedUpdateWithoutStatusHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  venueName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submitterType?: Prisma.EnumSubmitterTypeFieldUpdateOperationsInput | $Enums.SubmitterType
+  submitterName?: Prisma.StringFieldUpdateOperationsInput | string
+  submitterEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  submitterPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organisationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumEventSubmissionStatusFieldUpdateOperationsInput | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  publishedEvent?: Prisma.CommunityEventUncheckedUpdateOneWithoutSourceSubmissionNestedInput
+}
+
+export type EventSubmissionCreateManyReviewerInput = {
+  id?: string
+  eventTitle: string
+  description: string
+  coverImage?: string | null
+  suggestedStartAt: Date | string
+  suggestedEndAt?: Date | string | null
+  timezone?: string
+  venueName?: string | null
+  address?: string | null
+  submitterType: $Enums.SubmitterType
+  submitterName: string
+  submitterEmail: string
+  submitterPhone?: string | null
+  organisationName?: string | null
+  status?: $Enums.EventSubmissionStatus
+  trackingReferenceHash?: string | null
   reviewNotes?: string | null
   reviewedAt?: Date | string | null
   createdAt?: Date | string
@@ -927,6 +1135,7 @@ export type EventSubmissionUpdateWithoutReviewerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -938,10 +1147,12 @@ export type EventSubmissionUpdateWithoutReviewerInput = {
   submitterPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organisationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventSubmissionStatusFieldUpdateOperationsInput | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.EventSubmissionStatusHistoryUpdateManyWithoutSubmissionNestedInput
   publishedEvent?: Prisma.CommunityEventUpdateOneWithoutSourceSubmissionNestedInput
 }
 
@@ -949,6 +1160,7 @@ export type EventSubmissionUncheckedUpdateWithoutReviewerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -960,10 +1172,12 @@ export type EventSubmissionUncheckedUpdateWithoutReviewerInput = {
   submitterPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organisationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventSubmissionStatusFieldUpdateOperationsInput | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.EventSubmissionStatusHistoryUncheckedUpdateManyWithoutSubmissionNestedInput
   publishedEvent?: Prisma.CommunityEventUncheckedUpdateOneWithoutSourceSubmissionNestedInput
 }
 
@@ -971,6 +1185,7 @@ export type EventSubmissionUncheckedUpdateManyWithoutReviewerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventTitle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   suggestedStartAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   suggestedEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -982,6 +1197,7 @@ export type EventSubmissionUncheckedUpdateManyWithoutReviewerInput = {
   submitterPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organisationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventSubmissionStatusFieldUpdateOperationsInput | $Enums.EventSubmissionStatus
+  trackingReferenceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -989,11 +1205,41 @@ export type EventSubmissionUncheckedUpdateManyWithoutReviewerInput = {
 }
 
 
+/**
+ * Count Type EventSubmissionCountOutputType
+ */
+
+export type EventSubmissionCountOutputType = {
+  statusHistory: number
+}
+
+export type EventSubmissionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  statusHistory?: boolean | EventSubmissionCountOutputTypeCountStatusHistoryArgs
+}
+
+/**
+ * EventSubmissionCountOutputType without action
+ */
+export type EventSubmissionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EventSubmissionCountOutputType
+   */
+  select?: Prisma.EventSubmissionCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * EventSubmissionCountOutputType without action
+ */
+export type EventSubmissionCountOutputTypeCountStatusHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EventSubmissionStatusHistoryWhereInput
+}
+
 
 export type EventSubmissionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   eventTitle?: boolean
   description?: boolean
+  coverImage?: boolean
   suggestedStartAt?: boolean
   suggestedEndAt?: boolean
   timezone?: boolean
@@ -1005,19 +1251,23 @@ export type EventSubmissionSelect<ExtArgs extends runtime.Types.Extensions.Inter
   submitterPhone?: boolean
   organisationName?: boolean
   status?: boolean
+  trackingReferenceHash?: boolean
   reviewerId?: boolean
   reviewNotes?: boolean
   reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   reviewer?: boolean | Prisma.EventSubmission$reviewerArgs<ExtArgs>
+  statusHistory?: boolean | Prisma.EventSubmission$statusHistoryArgs<ExtArgs>
   publishedEvent?: boolean | Prisma.EventSubmission$publishedEventArgs<ExtArgs>
+  _count?: boolean | Prisma.EventSubmissionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["eventSubmission"]>
 
 export type EventSubmissionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   eventTitle?: boolean
   description?: boolean
+  coverImage?: boolean
   suggestedStartAt?: boolean
   suggestedEndAt?: boolean
   timezone?: boolean
@@ -1029,6 +1279,7 @@ export type EventSubmissionSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   submitterPhone?: boolean
   organisationName?: boolean
   status?: boolean
+  trackingReferenceHash?: boolean
   reviewerId?: boolean
   reviewNotes?: boolean
   reviewedAt?: boolean
@@ -1041,6 +1292,7 @@ export type EventSubmissionSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   id?: boolean
   eventTitle?: boolean
   description?: boolean
+  coverImage?: boolean
   suggestedStartAt?: boolean
   suggestedEndAt?: boolean
   timezone?: boolean
@@ -1052,6 +1304,7 @@ export type EventSubmissionSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   submitterPhone?: boolean
   organisationName?: boolean
   status?: boolean
+  trackingReferenceHash?: boolean
   reviewerId?: boolean
   reviewNotes?: boolean
   reviewedAt?: boolean
@@ -1064,6 +1317,7 @@ export type EventSubmissionSelectScalar = {
   id?: boolean
   eventTitle?: boolean
   description?: boolean
+  coverImage?: boolean
   suggestedStartAt?: boolean
   suggestedEndAt?: boolean
   timezone?: boolean
@@ -1075,6 +1329,7 @@ export type EventSubmissionSelectScalar = {
   submitterPhone?: boolean
   organisationName?: boolean
   status?: boolean
+  trackingReferenceHash?: boolean
   reviewerId?: boolean
   reviewNotes?: boolean
   reviewedAt?: boolean
@@ -1082,10 +1337,12 @@ export type EventSubmissionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EventSubmissionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventTitle" | "description" | "suggestedStartAt" | "suggestedEndAt" | "timezone" | "venueName" | "address" | "submitterType" | "submitterName" | "submitterEmail" | "submitterPhone" | "organisationName" | "status" | "reviewerId" | "reviewNotes" | "reviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["eventSubmission"]>
+export type EventSubmissionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventTitle" | "description" | "coverImage" | "suggestedStartAt" | "suggestedEndAt" | "timezone" | "venueName" | "address" | "submitterType" | "submitterName" | "submitterEmail" | "submitterPhone" | "organisationName" | "status" | "trackingReferenceHash" | "reviewerId" | "reviewNotes" | "reviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["eventSubmission"]>
 export type EventSubmissionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reviewer?: boolean | Prisma.EventSubmission$reviewerArgs<ExtArgs>
+  statusHistory?: boolean | Prisma.EventSubmission$statusHistoryArgs<ExtArgs>
   publishedEvent?: boolean | Prisma.EventSubmission$publishedEventArgs<ExtArgs>
+  _count?: boolean | Prisma.EventSubmissionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EventSubmissionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reviewer?: boolean | Prisma.EventSubmission$reviewerArgs<ExtArgs>
@@ -1098,12 +1355,14 @@ export type $EventSubmissionPayload<ExtArgs extends runtime.Types.Extensions.Int
   name: "EventSubmission"
   objects: {
     reviewer: Prisma.$AdminUserPayload<ExtArgs> | null
+    statusHistory: Prisma.$EventSubmissionStatusHistoryPayload<ExtArgs>[]
     publishedEvent: Prisma.$CommunityEventPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     eventTitle: string
     description: string
+    coverImage: string | null
     suggestedStartAt: Date
     suggestedEndAt: Date | null
     timezone: string
@@ -1115,6 +1374,7 @@ export type $EventSubmissionPayload<ExtArgs extends runtime.Types.Extensions.Int
     submitterPhone: string | null
     organisationName: string | null
     status: $Enums.EventSubmissionStatus
+    trackingReferenceHash: string | null
     reviewerId: string | null
     reviewNotes: string | null
     reviewedAt: Date | null
@@ -1515,6 +1775,7 @@ readonly fields: EventSubmissionFieldRefs;
 export interface Prisma__EventSubmissionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   reviewer<T extends Prisma.EventSubmission$reviewerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventSubmission$reviewerArgs<ExtArgs>>): Prisma.Prisma__AdminUserClient<runtime.Types.Result.GetResult<Prisma.$AdminUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  statusHistory<T extends Prisma.EventSubmission$statusHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventSubmission$statusHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventSubmissionStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   publishedEvent<T extends Prisma.EventSubmission$publishedEventArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventSubmission$publishedEventArgs<ExtArgs>>): Prisma.Prisma__CommunityEventClient<runtime.Types.Result.GetResult<Prisma.$CommunityEventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1548,6 +1809,7 @@ export interface EventSubmissionFieldRefs {
   readonly id: Prisma.FieldRef<"EventSubmission", 'String'>
   readonly eventTitle: Prisma.FieldRef<"EventSubmission", 'String'>
   readonly description: Prisma.FieldRef<"EventSubmission", 'String'>
+  readonly coverImage: Prisma.FieldRef<"EventSubmission", 'String'>
   readonly suggestedStartAt: Prisma.FieldRef<"EventSubmission", 'DateTime'>
   readonly suggestedEndAt: Prisma.FieldRef<"EventSubmission", 'DateTime'>
   readonly timezone: Prisma.FieldRef<"EventSubmission", 'String'>
@@ -1559,6 +1821,7 @@ export interface EventSubmissionFieldRefs {
   readonly submitterPhone: Prisma.FieldRef<"EventSubmission", 'String'>
   readonly organisationName: Prisma.FieldRef<"EventSubmission", 'String'>
   readonly status: Prisma.FieldRef<"EventSubmission", 'EventSubmissionStatus'>
+  readonly trackingReferenceHash: Prisma.FieldRef<"EventSubmission", 'String'>
   readonly reviewerId: Prisma.FieldRef<"EventSubmission", 'String'>
   readonly reviewNotes: Prisma.FieldRef<"EventSubmission", 'String'>
   readonly reviewedAt: Prisma.FieldRef<"EventSubmission", 'DateTime'>
@@ -1981,6 +2244,30 @@ export type EventSubmission$reviewerArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.AdminUserInclude<ExtArgs> | null
   where?: Prisma.AdminUserWhereInput
+}
+
+/**
+ * EventSubmission.statusHistory
+ */
+export type EventSubmission$statusHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EventSubmissionStatusHistory
+   */
+  select?: Prisma.EventSubmissionStatusHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EventSubmissionStatusHistory
+   */
+  omit?: Prisma.EventSubmissionStatusHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EventSubmissionStatusHistoryInclude<ExtArgs> | null
+  where?: Prisma.EventSubmissionStatusHistoryWhereInput
+  orderBy?: Prisma.EventSubmissionStatusHistoryOrderByWithRelationInput | Prisma.EventSubmissionStatusHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.EventSubmissionStatusHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EventSubmissionStatusHistoryScalarFieldEnum | Prisma.EventSubmissionStatusHistoryScalarFieldEnum[]
 }
 
 /**

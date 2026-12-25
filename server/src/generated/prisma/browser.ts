@@ -73,6 +73,11 @@ export type CommunityEvent = Prisma.CommunityEventModel
  */
 export type EventSubmission = Prisma.EventSubmissionModel
 /**
+ * Model EventSubmissionStatusHistory
+ * 
+ */
+export type EventSubmissionStatusHistory = Prisma.EventSubmissionStatusHistoryModel
+/**
  * Model BusinessCategory
  * 
  */
