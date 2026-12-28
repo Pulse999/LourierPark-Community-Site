@@ -503,10 +503,10 @@ export default function HomePage() {
 
           <div className="event-feature" data-reveal="right">
             <img
-              src={imageUrls.market}
-              alt="Outdoor market scene"
-              loading="lazy"
-            />
+  src="/images/lourierpark-community-event.png"
+  alt="Families and neighbours enjoying a LourierPark community event"
+  loading="lazy"
+/>
 
             <div className="event-overlay">
               <span className="event-label">
