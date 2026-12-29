@@ -39,6 +39,23 @@ const BUSINESS_IMAGE_PREFIX = "business-directory/";
 const getAdmin = (req: Request) =>
   (req as AuthenticatedRequest).admin;
 
+/**
+ * Re-check permissions inside sensitive controller actions.
+ * Route-level requirePermission middleware should remain in place;
+ * this is an additional defence-in-depth check.
+ */
+const hasPermission = (
+  req: Request,
+  permission: string
+): boolean => {
+  const admin = getAdmin(req);
+
+  return Boolean(
+    admin &&
+      (admin.isSuperAdmin || admin.permissions.includes(permission))
+  );
+};
+
 const isBusinessStatus = (value: unknown): value is BusinessStatus =>
   typeof value === "string" &&
   BUSINESS_STATUSES.includes(value as BusinessStatus);
@@ -1348,6 +1365,15 @@ export const updateBusinessStatus = async (
   next: NextFunction
 ): Promise<void> => {
   try {
+    if (!hasPermission(req, "businesses.publish")) {
+      sendError(
+        res,
+        403,
+        "You do not have permission to change business publication status."
+      );
+      return;
+    }
+
     const id = req.params.id;
     const { status } = req.body ?? {};
 
@@ -1408,6 +1434,15 @@ export const updateBusinessFeatured = async (
   next: NextFunction
 ): Promise<void> => {
   try {
+    if (!hasPermission(req, "businesses.feature")) {
+      sendError(
+        res,
+        403,
+        "You do not have permission to change featured business listings."
+      );
+      return;
+    }
+
     const id = req.params.id;
     const { isFeatured } = req.body ?? {};
 
