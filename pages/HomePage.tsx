@@ -354,7 +354,7 @@ export default function HomePage() {
           <div className="story-visual" data-reveal="left">
             <img
               className="story-main-image"
-              src={imageUrls.people}
+              src="/images/Street-Walk.jpg"
               alt="People spending time together outdoors"
               loading="lazy"
             />

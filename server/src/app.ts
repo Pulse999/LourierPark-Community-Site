@@ -77,7 +77,22 @@ app.use(
 );
 
 // Request parsing middleware.
-app.use(express.json({ limit: "1mb" }));
+// Raw image uploads must bypass the JSON parser.
+app.use(
+  express.json({
+    limit: "1mb",
+    type: (req) => {
+      const contentType = req.headers["content-type"] ?? "";
+
+      if (contentType.startsWith("image/")) {
+        return false;
+      }
+
+      return contentType.includes("application/json");
+    },
+  })
+);
+
 app.use(cookieParser());
 
 // CSRF token endpoint.
