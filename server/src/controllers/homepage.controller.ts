@@ -12,6 +12,12 @@ const VALID_PLACEMENTS: SlidePlacement[] = [
   "COMMUNITY_BELT",
 ];
 
+const isValidPlacement = (
+  value: unknown
+): value is SlidePlacement =>
+  typeof value === "string" &&
+  VALID_PLACEMENTS.includes(value as SlidePlacement);
+
 const getErrorCode = (error: unknown): string | undefined => {
   if (
     typeof error === "object" &&
@@ -151,10 +157,7 @@ export const addHomepageSlide = async (
       return;
     }
 
-    if (
-      typeof placement !== "string" ||
-      !VALID_PLACEMENTS.includes(placement as SlidePlacement)
-    ) {
+    if (!isValidPlacement(placement)) {
       res.status(400).json({
         status: "error",
         message: "Placement must be HERO or COMMUNITY_BELT.",
@@ -183,7 +186,7 @@ export const addHomepageSlide = async (
     const existingSlide = await prisma.homepageSlide.findUnique({
       where: {
         placement_mediaAssetId: {
-          placement: placement as SlidePlacement,
+          placement,
           mediaAssetId,
         },
       },
@@ -199,7 +202,7 @@ export const addHomepageSlide = async (
 
     const lastSlide = await prisma.homepageSlide.findFirst({
       where: {
-        placement: placement as SlidePlacement,
+        placement,
       },
       orderBy: {
         sortOrder: "desc",
@@ -211,7 +214,7 @@ export const addHomepageSlide = async (
 
     const slide = await prisma.homepageSlide.create({
       data: {
-        placement: placement as SlidePlacement,
+        placement,
         mediaAssetId,
         sortOrder: lastSlide ? lastSlide.sortOrder + 1 : 0,
         isActive: true,
@@ -306,11 +309,7 @@ export const reorderHomepageSlides = async (
   try {
     const { placement, slideIds } = req.body ?? {};
 
-    // Validate the requested homepage section.
-    if (
-      typeof placement !== "string" ||
-      !VALID_PLACEMENTS.includes(placement as SlidePlacement)
-    ) {
+    if (!isValidPlacement(placement)) {
       res.status(400).json({
         status: "error",
         message: "Placement must be HERO or COMMUNITY_BELT.",
@@ -318,7 +317,6 @@ export const reorderHomepageSlides = async (
       return;
     }
 
-    // Validate the submitted IDs.
     if (
       !Array.isArray(slideIds) ||
       !slideIds.every(
@@ -334,10 +332,9 @@ export const reorderHomepageSlides = async (
       return;
     }
 
-    // Retrieve all slides in the selected section.
     const currentSlides = await prisma.homepageSlide.findMany({
       where: {
-        placement: placement as SlidePlacement,
+        placement,
       },
       select: {
         id: true,
@@ -350,7 +347,6 @@ export const reorderHomepageSlides = async (
 
     const submittedIds = new Set<string>(slideIds);
 
-    // Prevent missing, duplicate or foreign slide IDs.
     if (
       currentIds.size !== submittedIds.size ||
       [...currentIds].some((id) => !submittedIds.has(id))
@@ -363,15 +359,24 @@ export const reorderHomepageSlides = async (
       return;
     }
 
-    // Update all slide positions using one atomic SQL statement.
-    // This avoids multiple Prisma updates and transaction timeouts.
-    // Casting the database column to text avoids depending on
-    // the PostgreSQL enum's actual type name.
+    /*
+     * Reorder all slides in one SQL statement.
+     *
+     * Explicitly cast both VALUES columns:
+     * - id to TEXT
+     * - sortOrder to INTEGER
+     *
+     * This prevents PostgreSQL from inferring the position
+     * values as TEXT and producing error 42804.
+     *
+     * The placement filter also ensures that slides from
+     * another homepage section cannot be modified.
+     */
     if (slideIds.length > 0) {
       const orderedValues = Prisma.join(
         slideIds.map(
           (id: string, index: number) =>
-            Prisma.sql`(${id}, ${index})`
+            Prisma.sql`(${id}::text, ${index}::integer)`
         )
       );
 
@@ -391,10 +396,9 @@ export const reorderHomepageSlides = async (
       );
     }
 
-    // Return the updated section in its saved order.
     const slides = await prisma.homepageSlide.findMany({
       where: {
-        placement: placement as SlidePlacement,
+        placement,
       },
       orderBy: [
         { sortOrder: "asc" },
