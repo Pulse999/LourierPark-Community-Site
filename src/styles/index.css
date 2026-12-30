@@ -554,6 +554,77 @@ button {
   letter-spacing: -1px;
   margin: 20px 0;
 }
+
+/* Map section */
+/* =====================================================
+   COMMUNITY MAP IMAGE
+===================================================== */
+
+.map-image-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgba(9, 43, 64, 0.12);
+  background: #dfe8df;
+  cursor: pointer;
+}
+
+.map-preview-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 600ms ease;
+}
+
+.map-image-link:hover .map-preview-image {
+  transform: scale(1.035);
+}
+
+.map-image-label {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  color: white;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 25, 35, 0.72),
+    transparent
+  );
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.map-image-label span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.map-image-action {
+  color: #f4c15d;
+}
+
+@media (max-width: 768px) {
+  .map-image-link {
+    aspect-ratio: 4 / 3;
+  }
+
+  .map-image-label {
+    padding: 12px;
+    font-size: 8px;
+  }
+}
+
 .story-copy h2 em,
 .section-heading h2 em,
 .events-intro h2 em,

@@ -503,10 +503,10 @@ export default function HomePage() {
 
           <div className="event-feature" data-reveal="right">
             <img
-  src="/images/lourierpark-community-event.png"
-  alt="Families and neighbours enjoying a LourierPark community event"
-  loading="lazy"
-/>
+              src="/images/LP New Pics/rooidam-fest2.jpg"
+              alt="Families and neighbours enjoying a LourierPark community event"
+              loading="lazy"
+            />
 
             <div className="event-overlay">
               <span className="event-label">
@@ -596,81 +596,61 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================
-          COMMUNITY MAP SECTION
-      ===================================================== */}
+    COMMUNITY MAP SECTION
+===================================================== */}
 
-      <section className="map-section section-pad">
-        <div className="container map-layout">
-          <div className="map-copy" data-reveal="left">
-            <span className="eyebrow">FIND YOUR WAY AROUND</span>
+<section className="map-section section-pad">
+  <div className="container map-layout">
+    <div className="map-copy" data-reveal="left">
+      <span className="eyebrow">FIND YOUR WAY AROUND</span>
 
-            <h2>
-              Closer to
-              <br />
-              <em>your community.</em>
-            </h2>
+      <h2>
+        Closer to
+        <br />
+        <em>your community.</em>
+      </h2>
 
-            <p>
-              Get to know the local places, services and spaces that make
-              up everyday life in LourierPark.
-            </p>
+      <p>
+        Get to know the local places, services and spaces that make
+        up everyday life in LourierPark.
+      </p>
 
-            <Link to="/map" className="text-link">
-              Explore the neighbourhood <ArrowUpRight size={16} />
-            </Link>
+      <Link to="/map" className="text-link">
+        Explore the neighbourhood <ArrowUpRight size={16} />
+      </Link>
 
-            <span className="map-footnote">
-              Map locations and neighbourhood boundaries will be added
-              after geographic details are verified.
-            </span>
-          </div>
+      <span className="map-footnote">
+        Discover LourierPark, its streets, local landmarks and
+        the places that bring our community together.
+      </span>
+    </div>
 
-          <div
-            className="map-art"
-            data-reveal="zoom"
-            role="img"
-            aria-label="Decorative map-inspired illustration. Not a geographic map."
-          >
-            <div className="map-art-top">
-              <span>
-                <MapPin size={14} /> LOURIERPARK / THE NEIGHBOURHOOD
-              </span>
+    <Link
+      to="/map"
+      className="map-art map-image-link"
+      data-reveal="zoom"
+      aria-label="Explore the LourierPark map"
+    >
+      <img
+        className="map-preview-image"
+        src="/images/LP%20New%20Pics/LP-Map.png"
+        alt="Google Maps satellite view of LourierPark showing neighbourhood streets and local landmarks"
+        loading="lazy"
+      />
 
-              <span>MAP PREVIEW</span>
-            </div>
+      <div className="map-image-label">
+        <span>
+          <MapPin size={14} />
+          LOURIERPARK / THE NEIGHBOURHOOD
+        </span>
 
-            <div className="map-lines">
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-              <b />
-              <b />
-              <b />
-            </div>
-
-            <div className="map-center">
-              <span className="map-pin">
-                <MapPin size={19} />
-              </span>
-
-              <strong>YOUR COMMUNITY</strong>
-              <small>PLACEHOLDER MAP ARTWORK</small>
-            </div>
-
-            <div className="map-legend">
-              <span>
-                <i className="legend-dot green" /> COMMUNITY
-              </span>
-
-              <span>
-                <i className="legend-dot gold" /> PLACES TO DISCOVER
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
+        <span className="map-image-action">
+          EXPLORE MAP <ArrowUpRight size={15} />
+        </span>
+      </div>
+    </Link>
+  </div>
+</section>
 
       {/* =====================================================
           GET INVOLVED SECTION
