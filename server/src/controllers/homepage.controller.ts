@@ -306,6 +306,7 @@ export const reorderHomepageSlides = async (
   try {
     const { placement, slideIds } = req.body ?? {};
 
+    // Validate the requested homepage section.
     if (
       typeof placement !== "string" ||
       !VALID_PLACEMENTS.includes(placement as SlidePlacement)
@@ -317,6 +318,7 @@ export const reorderHomepageSlides = async (
       return;
     }
 
+    // Validate the submitted IDs.
     if (
       !Array.isArray(slideIds) ||
       !slideIds.every(
@@ -332,6 +334,7 @@ export const reorderHomepageSlides = async (
       return;
     }
 
+    // Retrieve all slides in the selected section.
     const currentSlides = await prisma.homepageSlide.findMany({
       where: {
         placement: placement as SlidePlacement,
@@ -347,6 +350,7 @@ export const reorderHomepageSlides = async (
 
     const submittedIds = new Set<string>(slideIds);
 
+    // Prevent missing, duplicate or foreign slide IDs.
     if (
       currentIds.size !== submittedIds.size ||
       [...currentIds].some((id) => !submittedIds.has(id))
@@ -359,33 +363,35 @@ export const reorderHomepageSlides = async (
       return;
     }
 
-    // Update every slide's sort order in one PostgreSQL statement.
-    // This avoids the default Prisma transaction timeout when
-    // reordering large homepage image collections.
+    // Update all slide positions using one atomic SQL statement.
+    // This avoids multiple Prisma updates and transaction timeouts.
+    // Casting the database column to text avoids depending on
+    // the PostgreSQL enum's actual type name.
     if (slideIds.length > 0) {
-      const orderCases = slideIds.map(
-        (id: string, index: number) =>
-          Prisma.sql`WHEN ${id} THEN ${index}`
+      const orderedValues = Prisma.join(
+        slideIds.map(
+          (id: string, index: number) =>
+            Prisma.sql`(${id}, ${index})`
+        )
       );
-
-      const slideIdValues = Prisma.join(slideIds);
 
       await prisma.$executeRaw(
         Prisma.sql`
-          UPDATE "HomepageSlide"
+          UPDATE "HomepageSlide" AS slide
           SET
-            "sortOrder" = CASE "id"
-              ${Prisma.join(orderCases, " ")}
-              ELSE "sortOrder"
-            END,
+            "sortOrder" = ordered."sortOrder",
             "updatedAt" = NOW()
+          FROM (
+            VALUES ${orderedValues}
+          ) AS ordered("id", "sortOrder")
           WHERE
-            "placement" = ${placement}::"SlidePlacement"
-            AND "id" IN (${slideIdValues})
+            slide."id" = ordered."id"
+            AND slide."placement"::text = ${placement}
         `
       );
     }
 
+    // Return the updated section in its saved order.
     const slides = await prisma.homepageSlide.findMany({
       where: {
         placement: placement as SlidePlacement,
