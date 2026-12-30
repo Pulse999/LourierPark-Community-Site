@@ -398,78 +398,78 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================
-          COMMUNITY NEWS SECTION
-      ===================================================== */}
+    COMMUNITY NEWS SECTION
+===================================================== */}
 
-      <section className="news-section section-pad">
-        <div className="container">
-          <div className="section-topline" data-reveal="up">
-            <SectionHeading
-              eyebrow="THE LATEST FROM AROUND US"
-              title={
-                <>
-                  Stories worth
-                  <br />
-                  <em>sharing.</em>
-                </>
-              }
-              text="A place for local stories, community updates and the moments worth celebrating."
+<section className="news-section section-pad">
+  <div className="container">
+    <div className="section-topline" data-reveal="up">
+      <SectionHeading
+        eyebrow="THE LATEST FROM AROUND US"
+        title={
+          <>
+            Stories worth
+            <br />
+            <em>sharing.</em>
+          </>
+        }
+        text="A place for local stories, community updates and the moments worth celebrating."
+      />
+
+      <Link
+        to="/community"
+        className="text-link desktop-only"
+      >
+        All community stories <ArrowUpRight size={16} />
+      </Link>
+    </div>
+
+    <div className="news-grid">
+      {newsItems.map((item, i) => (
+        <article
+          className={`news-card ${i === 0 ? "featured" : ""}`}
+          key={item.title}
+          data-reveal="up"
+        >
+          <Link to="/community" className="news-image">
+            <img
+              src={item.image}
+              alt={item.title}
+              loading="lazy"
             />
+
+            <span>{item.category}</span>
+          </Link>
+
+          <div className="news-card-copy">
+            <small>
+              {item.date} <i /> {item.tag}
+            </small>
+
+            <h3>
+              <Link to="/community">{item.title}</Link>
+            </h3>
 
             <Link
               to="/community"
-              className="text-link desktop-only"
+              className="circle-link"
+              aria-label={`Read ${item.title}`}
             >
-              All community stories <ArrowUpRight size={16} />
+              <ArrowUpRight size={18} />
             </Link>
           </div>
+        </article>
+      ))}
+    </div>
 
-          <div className="news-grid">
-            {newsItems.map((item, i) => (
-              <article
-                className={`news-card ${i === 0 ? "featured" : ""}`}
-                key={item.title}
-                data-reveal="up"
-              >
-                <Link to="/community" className="news-image">
-                  <img
-                    src={item.image}
-                    alt="Illustrative community scene"
-                    loading="lazy"
-                  />
-
-                  <span>{item.category}</span>
-                </Link>
-
-                <div className="news-card-copy">
-                  <small>
-                    {item.date} <i /> {item.tag}
-                  </small>
-
-                  <h3>
-                    <Link to="/community">{item.title}</Link>
-                  </h3>
-
-                  <Link
-                    to="/community"
-                    className="circle-link"
-                    aria-label="Read community story"
-                  >
-                    <ArrowUpRight size={18} />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <Link
-            to="/community"
-            className="text-link mobile-only"
-          >
-            All community stories <ArrowUpRight size={16} />
-          </Link>
-        </div>
-      </section>
+    <Link
+      to="/community"
+      className="text-link mobile-only"
+    >
+      All community stories <ArrowUpRight size={16} />
+    </Link>
+  </div>
+</section>
 
       {/* =====================================================
           COMMUNITY EVENTS SECTION
