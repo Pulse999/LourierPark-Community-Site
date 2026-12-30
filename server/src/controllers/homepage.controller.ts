@@ -1,6 +1,7 @@
 
 import type { Request, Response, NextFunction } from "express";
 
+import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
 
@@ -340,7 +341,10 @@ export const reorderHomepageSlides = async (
       },
     });
 
-    const currentIds = new Set(currentSlides.map((slide) => slide.id));
+    const currentIds = new Set(
+      currentSlides.map((slide) => slide.id)
+    );
+
     const submittedIds = new Set<string>(slideIds);
 
     if (
@@ -349,31 +353,47 @@ export const reorderHomepageSlides = async (
     ) {
       res.status(400).json({
         status: "error",
-        message: "The submitted order must contain every slide in this section exactly once.",
+        message:
+          "The submitted order must contain every slide in this section exactly once.",
       });
       return;
     }
 
-    await prisma.$transaction(
-      slideIds.map((id: string, index: number) =>
-        prisma.homepageSlide.update({
-          where: {
-            id,
-          },
-          data: {
-            sortOrder: index,
-          },
-        })
-      )
-    );
+    // Update every slide's sort order in one PostgreSQL statement.
+    // This avoids the default Prisma transaction timeout when
+    // reordering large homepage image collections.
+    if (slideIds.length > 0) {
+      const orderCases = slideIds.map(
+        (id: string, index: number) =>
+          Prisma.sql`WHEN ${id} THEN ${index}`
+      );
+
+      const slideIdValues = Prisma.join(slideIds);
+
+      await prisma.$executeRaw(
+        Prisma.sql`
+          UPDATE "HomepageSlide"
+          SET
+            "sortOrder" = CASE "id"
+              ${Prisma.join(orderCases, " ")}
+              ELSE "sortOrder"
+            END,
+            "updatedAt" = NOW()
+          WHERE
+            "placement" = ${placement}::"SlidePlacement"
+            AND "id" IN (${slideIdValues})
+        `
+      );
+    }
 
     const slides = await prisma.homepageSlide.findMany({
       where: {
         placement: placement as SlidePlacement,
       },
-      orderBy: {
-        sortOrder: "asc",
-      },
+      orderBy: [
+        { sortOrder: "asc" },
+        { createdAt: "asc" },
+      ],
       include: {
         mediaAsset: true,
       },
@@ -415,7 +435,8 @@ export const removeHomepageSlide = async (
 
     res.status(200).json({
       status: "success",
-      message: "Image removed from the homepage. The Media Library original is unchanged.",
+      message:
+        "Image removed from the homepage. The Media Library original is unchanged.",
       data: {
         id,
       },
