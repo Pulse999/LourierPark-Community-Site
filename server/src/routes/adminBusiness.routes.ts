@@ -14,7 +14,7 @@ import {
   createBusinessCategory,
   updateBusinessCategory,
   deleteBusinessCategory,
-} from "../controllers/adminBusiness.controller.jsx";
+} from "../controllers/adminBusiness.controller.js";
 
 import {
   authenticateAdmin,
