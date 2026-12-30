@@ -354,7 +354,7 @@ export default function HomePage() {
           <div className="story-visual" data-reveal="left">
             <img
               className="story-main-image"
-              src={imageUrls.people}
+              src="/images/Street-Walk.jpg"
               alt="People spending time together outdoors"
               loading="lazy"
             />
@@ -398,78 +398,78 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================
-          COMMUNITY NEWS SECTION
-      ===================================================== */}
+    COMMUNITY NEWS SECTION
+===================================================== */}
 
-      <section className="news-section section-pad">
-        <div className="container">
-          <div className="section-topline" data-reveal="up">
-            <SectionHeading
-              eyebrow="THE LATEST FROM AROUND US"
-              title={
-                <>
-                  Stories worth
-                  <br />
-                  <em>sharing.</em>
-                </>
-              }
-              text="A place for local stories, community updates and the moments worth celebrating."
+<section className="news-section section-pad">
+  <div className="container">
+    <div className="section-topline" data-reveal="up">
+      <SectionHeading
+        eyebrow="THE LATEST FROM AROUND US"
+        title={
+          <>
+            Stories worth
+            <br />
+            <em>sharing.</em>
+          </>
+        }
+        text="A place for local stories, community updates and the moments worth celebrating."
+      />
+
+      <Link
+        to="/community"
+        className="text-link desktop-only"
+      >
+        All community stories <ArrowUpRight size={16} />
+      </Link>
+    </div>
+
+    <div className="news-grid">
+      {newsItems.map((item, i) => (
+        <article
+          className={`news-card ${i === 0 ? "featured" : ""}`}
+          key={item.title}
+          data-reveal="up"
+        >
+          <Link to="/community" className="news-image">
+            <img
+              src={item.image}
+              alt={item.title}
+              loading="lazy"
             />
+
+            <span>{item.category}</span>
+          </Link>
+
+          <div className="news-card-copy">
+            <small>
+              {item.date} <i /> {item.tag}
+            </small>
+
+            <h3>
+              <Link to="/community">{item.title}</Link>
+            </h3>
 
             <Link
               to="/community"
-              className="text-link desktop-only"
+              className="circle-link"
+              aria-label={`Read ${item.title}`}
             >
-              All community stories <ArrowUpRight size={16} />
+              <ArrowUpRight size={18} />
             </Link>
           </div>
+        </article>
+      ))}
+    </div>
 
-          <div className="news-grid">
-            {newsItems.map((item, i) => (
-              <article
-                className={`news-card ${i === 0 ? "featured" : ""}`}
-                key={item.title}
-                data-reveal="up"
-              >
-                <Link to="/community" className="news-image">
-                  <img
-                    src={item.image}
-                    alt="Illustrative community scene"
-                    loading="lazy"
-                  />
-
-                  <span>{item.category}</span>
-                </Link>
-
-                <div className="news-card-copy">
-                  <small>
-                    {item.date} <i /> {item.tag}
-                  </small>
-
-                  <h3>
-                    <Link to="/community">{item.title}</Link>
-                  </h3>
-
-                  <Link
-                    to="/community"
-                    className="circle-link"
-                    aria-label="Read community story"
-                  >
-                    <ArrowUpRight size={18} />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <Link
-            to="/community"
-            className="text-link mobile-only"
-          >
-            All community stories <ArrowUpRight size={16} />
-          </Link>
-        </div>
-      </section>
+    <Link
+      to="/community"
+      className="text-link mobile-only"
+    >
+      All community stories <ArrowUpRight size={16} />
+    </Link>
+  </div>
+</section>
 
       {/* =====================================================
           COMMUNITY EVENTS SECTION
@@ -503,8 +503,8 @@ export default function HomePage() {
 
           <div className="event-feature" data-reveal="right">
             <img
-              src={imageUrls.market}
-              alt="Outdoor market scene"
+              src="/images/LP New Pics/rooidam-fest2.jpg"
+              alt="Families and neighbours enjoying a LourierPark community event"
               loading="lazy"
             />
 
@@ -596,81 +596,61 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================
-          COMMUNITY MAP SECTION
-      ===================================================== */}
+    COMMUNITY MAP SECTION
+===================================================== */}
 
-      <section className="map-section section-pad">
-        <div className="container map-layout">
-          <div className="map-copy" data-reveal="left">
-            <span className="eyebrow">FIND YOUR WAY AROUND</span>
+<section className="map-section section-pad">
+  <div className="container map-layout">
+    <div className="map-copy" data-reveal="left">
+      <span className="eyebrow">FIND YOUR WAY AROUND</span>
 
-            <h2>
-              Closer to
-              <br />
-              <em>your community.</em>
-            </h2>
+      <h2>
+        Closer to
+        <br />
+        <em>your community.</em>
+      </h2>
 
-            <p>
-              Get to know the local places, services and spaces that make
-              up everyday life in LourierPark.
-            </p>
+      <p>
+        Get to know the local places, services and spaces that make
+        up everyday life in LourierPark.
+      </p>
 
-            <Link to="/map" className="text-link">
-              Explore the neighbourhood <ArrowUpRight size={16} />
-            </Link>
+      <Link to="/map" className="text-link">
+        Explore the neighbourhood <ArrowUpRight size={16} />
+      </Link>
 
-            <span className="map-footnote">
-              Map locations and neighbourhood boundaries will be added
-              after geographic details are verified.
-            </span>
-          </div>
+      <span className="map-footnote">
+        Discover LourierPark, its streets, local landmarks and
+        the places that bring our community together.
+      </span>
+    </div>
 
-          <div
-            className="map-art"
-            data-reveal="zoom"
-            role="img"
-            aria-label="Decorative map-inspired illustration. Not a geographic map."
-          >
-            <div className="map-art-top">
-              <span>
-                <MapPin size={14} /> LOURIERPARK / THE NEIGHBOURHOOD
-              </span>
+    <Link
+      to="/map"
+      className="map-art map-image-link"
+      data-reveal="zoom"
+      aria-label="Explore the LourierPark map"
+    >
+      <img
+        className="map-preview-image"
+        src="/images/LP%20New%20Pics/LP-Map.png"
+        alt="Google Maps satellite view of LourierPark showing neighbourhood streets and local landmarks"
+        loading="lazy"
+      />
 
-              <span>MAP PREVIEW</span>
-            </div>
+      <div className="map-image-label">
+        <span>
+          <MapPin size={14} />
+          LOURIERPARK / THE NEIGHBOURHOOD
+        </span>
 
-            <div className="map-lines">
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-              <b />
-              <b />
-              <b />
-            </div>
-
-            <div className="map-center">
-              <span className="map-pin">
-                <MapPin size={19} />
-              </span>
-
-              <strong>YOUR COMMUNITY</strong>
-              <small>PLACEHOLDER MAP ARTWORK</small>
-            </div>
-
-            <div className="map-legend">
-              <span>
-                <i className="legend-dot green" /> COMMUNITY
-              </span>
-
-              <span>
-                <i className="legend-dot gold" /> PLACES TO DISCOVER
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
+        <span className="map-image-action">
+          EXPLORE MAP <ArrowUpRight size={15} />
+        </span>
+      </div>
+    </Link>
+  </div>
+</section>
 
       {/* =====================================================
           GET INVOLVED SECTION

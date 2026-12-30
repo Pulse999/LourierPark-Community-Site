@@ -17,6 +17,7 @@ import administratorRoutes from "./routes/administrator.routes.js";
 import mediaRoutes from "./routes/media.routes.js";
 import homepageRoutes from "./routes/homepage.routes.js";
 import adminHomepageRoutes from "./routes/adminHomepage.routes.js";
+import adminBusinessRoutes from "./routes/adminBusiness.routes.js";
 
 import {
   doubleCsrfProtection,
@@ -75,8 +76,28 @@ app.use(
   })
 );
 
-// Request parsing middleware.
-app.use(express.json({ limit: "1mb" }));
+// JSON parsing middleware.
+// Raw image uploads must never be parsed as JSON.
+app.use(
+  express.json({
+    limit: "1mb",
+    type: (req) => {
+      const isBusinessImageUpload =
+        req.url?.split("?")[0] ===
+        "/api/admin/businesses/images/upload";
+
+      if (isBusinessImageUpload) {
+        return false;
+      }
+
+      return (
+        req.headers["content-type"]?.includes("application/json") === true
+      );
+    },
+  })
+);
+
+// Cookie parsing.
 app.use(cookieParser());
 
 // CSRF token endpoint.
@@ -120,6 +141,7 @@ app.use("/api/admin/events", adminEventsRouter);
 app.use("/api/admin/media", mediaRoutes);
 app.use("/api/admin/homepage", adminHomepageRoutes);
 app.use("/api/admin/administrators", administratorRoutes);
+app.use("/api/admin/businesses", adminBusinessRoutes);
 app.use("/api/analytics", analyticsRoutes);
 
 // API health check.
