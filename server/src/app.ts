@@ -76,23 +76,28 @@ app.use(
   })
 );
 
-// Request parsing middleware.
-// Raw image uploads must bypass the JSON parser.
+// JSON parsing middleware.
+// Raw image uploads must never be parsed as JSON.
 app.use(
   express.json({
     limit: "1mb",
     type: (req) => {
-      const contentType = req.headers["content-type"] ?? "";
+      const isBusinessImageUpload =
+        req.url?.split("?")[0] ===
+        "/api/admin/businesses/images/upload";
 
-      if (contentType.startsWith("image/")) {
+      if (isBusinessImageUpload) {
         return false;
       }
 
-      return contentType.includes("application/json");
+      return (
+        req.headers["content-type"]?.includes("application/json") === true
+      );
     },
   })
 );
 
+// Cookie parsing.
 app.use(cookieParser());
 
 // CSRF token endpoint.
