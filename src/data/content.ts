@@ -70,25 +70,25 @@ export const communityImages = [...localCommunityImages];
 
 export const newsItems = [
   {
-    category: 'Community',
-    title: 'The stories that bring a neighbourhood together',
-    date: 'Community feature',
-    image: imageUrls.people,
-    tag: 'Illustrative content',
+    category: "Community",
+    date: "Community feature",
+    tag: "LourierPark life",
+    title: "The stories that bring a neighbourhood together",
+    image: "/images/LP New Pics/LP-clean-up.jpg",
   },
   {
-    category: 'Local life',
-    title: 'Making space for the everyday moments',
-    date: 'Neighbourhood notes',
-    image: imageUrls.garden,
-    tag: 'Illustrative content',
+    category: "Local life",
+    date: "Neighbourhood notes",
+    tag: "Community",
+    title: "Making space for the everyday moments",
+    image: "/images/LP New Pics/choane.jpg",
   },
   {
-    category: 'Discover',
-    title: 'A closer look at the places around us',
-    date: 'Explore LourierPark',
-    image: imageUrls.street,
-    tag: 'Illustrative content',
+    category: "Discover",
+    date: "Explore LourierPark",
+    tag: "Places and people",
+    title: "A closer look at the places around us",
+    image: "/images/LP New Pics/Library-train.jpg",
   },
 ];
 
