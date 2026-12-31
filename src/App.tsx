@@ -32,6 +32,7 @@ import CommunityNewsArticlePage from "../pages/CommunityNewsArticlePage";
 import CommunityEventsPage from "../pages/CommunityEventsPage";
 import CommunityEventDetailPage from "../pages/CommunityEventDetailPage";
 import BusinessesManagementPage from "../pages/admin/BusinessesManagementPage";
+import BusinessFormPage from "../pages/admin/BusinessFormPage";
 
 export default function App() {
   const location = useLocation();
@@ -147,6 +148,16 @@ export default function App() {
             <Route
               path="/admin/businesses"
               element={<BusinessesManagementPage />}
+            />
+
+            <Route
+              path="/admin/businesses/new"
+              element={<BusinessFormPage />}
+            />
+
+            <Route
+              path="/admin/businesses/:id/edit"
+              element={<BusinessFormPage />}
             />
 
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
