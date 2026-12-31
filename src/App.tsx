@@ -152,15 +152,13 @@ export default function App() {
             />
 
             <Route
-              path="/admin/businesses/categories"
-              element={<BusinessCategoriesPage />}
-            />
-
-            <Route
               path="/admin/businesses/new"
               element={<BusinessFormPage />}
             />
-
+            <Route
+              path="/admin/businesses/categories"
+              element={<BusinessCategoriesPage />}
+            />
             <Route
               path="/admin/businesses/:id/edit"
               element={<BusinessFormPage />}
