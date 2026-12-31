@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -15,7 +15,40 @@ import {
   businessCategories,
   getBusinessCategory,
 } from "../src/data/businesses";
-import { getPublishedBusinesses } from "../src/data/businessListings";
+import { apiRequest } from "../src/api/client";
+
+interface BusinessCategory {
+  id: string;
+  name: string;
+  slug: string;
+  icon?: string | null;
+}
+
+interface BusinessRecord {
+  id: string;
+  name: string;
+  slug: string;
+  tagline: string | null;
+  description: string;
+  coverImage: string | null;
+  logo: string | null;
+  services: string[];
+  isFeatured: boolean;
+  category: BusinessCategory;
+  images: {
+    id: string;
+    url: string;
+    altText: string | null;
+    sortOrder: number;
+  }[];
+}
+
+interface ApiResponse<T> {
+  status: string;
+  results?: number;
+  message?: string;
+  data: T;
+}
 
 export default function LocalBusinessesPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -23,11 +56,49 @@ export default function LocalBusinessesPage() {
   const [selectedService, setSelectedService] = useState("");
   const [featuredOnly, setFeaturedOnly] = useState(false);
 
-  const businesses = useMemo(() => getPublishedBusinesses(), []);
+  const [businesses, setBusinesses] = useState<BusinessRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    const loadBusinesses = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await apiRequest<ApiResponse<BusinessRecord[]>>(
+          "/businesses"
+        );
+
+        if (active) {
+          setBusinesses(response.data ?? []);
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load local businesses."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadBusinesses();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const query = searchTerm.trim().toLowerCase();
 
-  // Category cards can also be searched.
   const filteredCategories = useMemo(() => {
     return businessCategories.filter((category) => {
       const searchableText = [
@@ -42,31 +113,25 @@ export default function LocalBusinessesPage() {
     });
   }, [query]);
 
-  // Only show services currently offered by published businesses.
-
   const availableServices = useMemo(() => {
     const relevantBusinesses = selectedCategory
       ? businesses.filter(
-          (business) => business.categoryId === selectedCategory,
+          (business) => business.category.id === selectedCategory
         )
       : businesses;
 
     return Array.from(
-      new Set(relevantBusinesses.flatMap((business) => business.services)),
+      new Set(relevantBusinesses.flatMap((business) => business.services))
     ).sort((a, b) => a.localeCompare(b));
   }, [businesses, selectedCategory]);
 
-  // Search across all published businesses and apply filters.
   const filteredBusinesses = useMemo(() => {
     return businesses.filter((business) => {
-      const category = getBusinessCategory(business.categoryId);
-
       const searchableText = [
         business.name,
-        business.tagline,
+        business.tagline ?? "",
         business.description,
-        category?.name ?? "",
-        category?.description ?? "",
+        business.category.name,
         ...business.services,
       ]
         .join(" ")
@@ -75,21 +140,30 @@ export default function LocalBusinessesPage() {
       const matchesSearch = !query || searchableText.includes(query);
 
       const matchesCategory =
-        !selectedCategory || business.categoryId === selectedCategory;
+        !selectedCategory || business.category.id === selectedCategory;
 
       const matchesService =
         !selectedService || business.services.includes(selectedService);
 
-      const matchesFeatured = !featuredOnly || business.featured;
+      const matchesFeatured = !featuredOnly || business.isFeatured;
 
       return (
-        matchesSearch && matchesCategory && matchesService && matchesFeatured
+        matchesSearch &&
+        matchesCategory &&
+        matchesService &&
+        matchesFeatured
       );
     });
-  }, [businesses, query, selectedCategory, selectedService, featuredOnly]);
+  }, [
+    businesses,
+    query,
+    selectedCategory,
+    selectedService,
+    featuredOnly,
+  ]);
 
   const hasActiveFilters = Boolean(
-    searchTerm.trim() || selectedCategory || selectedService || featuredOnly,
+    searchTerm.trim() || selectedCategory || selectedService || featuredOnly
   );
 
   const clearFilters = () => {
@@ -113,7 +187,9 @@ export default function LocalBusinessesPage() {
         <div className="interior-hero-overlay" />
 
         <div className="container interior-hero-content">
-          <span className="eyebrow">EXPLORE LOURIERPARK · LOCAL DIRECTORY</span>
+          <span className="eyebrow">
+            EXPLORE LOURIERPARK · LOCAL DIRECTORY
+          </span>
 
           <h1>
             Discover local.
@@ -153,9 +229,8 @@ export default function LocalBusinessesPage() {
           <div className="business-intro-copy">
             <p>
               Our neighbourhood is home to people with skills, ideas and
-              businesses worth discovering. This directory is being developed to
-              make it easier to find local services and support the people
-              behind them.
+              businesses worth discovering. This directory makes it easier to
+              find local services and support the people behind them.
             </p>
 
             <span>
@@ -171,7 +246,6 @@ export default function LocalBusinessesPage() {
         id="business-directory"
       >
         <div className="container">
-          {/* DIRECTORY HEADING */}
           <div className="section-topline business-directory-heading">
             <div>
               <span className="eyebrow">FIND WHAT YOU NEED</span>
@@ -193,7 +267,7 @@ export default function LocalBusinessesPage() {
             </span>
           </div>
 
-          {/* DIRECTORY SEARCH */}
+          {/* SEARCH */}
           <div className="business-search-wrap">
             <Search size={19} />
 
@@ -216,7 +290,7 @@ export default function LocalBusinessesPage() {
             )}
           </div>
 
-          {/* DIRECTORY FILTERS */}
+          {/* FILTERS */}
           <div className="business-directory-filters">
             <label className="business-directory-select">
               <SlidersHorizontal size={17} />
@@ -244,10 +318,7 @@ export default function LocalBusinessesPage() {
 
               <select
                 value={selectedService}
-                onChange={(event) => {
-                  setSelectedCategory(event.target.value);
-                  setSelectedService("");
-                }}
+                onChange={(event) => setSelectedService(event.target.value)}
                 aria-label="Filter by service"
               >
                 <option value="">All services</option>
@@ -264,10 +335,7 @@ export default function LocalBusinessesPage() {
               <input
                 type="checkbox"
                 checked={featuredOnly}
-                onChange={(event) => {
-                  setSelectedCategory(event.target.value);
-                  setSelectedService("");
-                }}
+                onChange={(event) => setFeaturedOnly(event.target.checked)}
               />
               <span>Featured businesses only</span>
             </label>
@@ -343,7 +411,7 @@ export default function LocalBusinessesPage() {
             </div>
           )}
 
-          {/* PUBLISHED BUSINESS RESULTS */}
+          {/* BUSINESS RESULTS */}
           <div className="business-directory-results">
             <div className="business-directory-subheading">
               <div>
@@ -358,25 +426,57 @@ export default function LocalBusinessesPage() {
               </span>
             </div>
 
-            {filteredBusinesses.length > 0 ? (
+            {loading ? (
+              <div className="business-no-results">
+                <div className="business-no-results-icon">
+                  <Store size={25} />
+                </div>
+                <h3>Discovering local businesses...</h3>
+                <p>
+                  We're loading the latest approved listings from the
+                  LourierPark directory.
+                </p>
+              </div>
+            ) : error ? (
+              <div className="business-no-results">
+                <div className="business-no-results-icon">
+                  <X size={25} />
+                </div>
+                <h3>Unable to load the directory.</h3>
+                <p>{error}</p>
+                <button
+                  type="button"
+                  className="business-directory-clear"
+                  onClick={() => window.location.reload()}
+                >
+                  Try again
+                </button>
+              </div>
+            ) : filteredBusinesses.length > 0 ? (
               <div className="business-listing-grid">
                 {filteredBusinesses.map((business) => {
-                  const category = getBusinessCategory(business.categoryId);
+                  const category = getBusinessCategory(business.category.id);
 
                   return (
                     <Link
-                      to={`/local-businesses/${business.categoryId}/${business.slug}`}
+                      to={`/local-businesses/${business.category.id}/${business.slug}`}
                       className="business-listing-card"
                       key={business.id}
                     >
                       <div className="business-listing-image">
-                        <img
-                          src={business.coverImage}
-                          alt={business.name}
-                          loading="lazy"
-                        />
+                        {business.coverImage ? (
+                          <img
+                            src={business.coverImage}
+                            alt={business.name}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="business-listing-image-placeholder">
+                            <Store size={35} />
+                          </div>
+                        )}
 
-                        {business.featured && (
+                        {business.isFeatured && (
                           <span className="business-featured-label">
                             Featured
                           </span>
@@ -389,14 +489,16 @@ export default function LocalBusinessesPage() {
 
                       <div className="business-listing-content">
                         <span className="business-listing-category">
-                          {category?.name ?? "Local business"}
+                          {business.category.name || category?.name || "Local business"}
                         </span>
 
                         <h3>{business.name}</h3>
 
-                        <p className="business-listing-tagline">
-                          {business.tagline}
-                        </p>
+                        {business.tagline && (
+                          <p className="business-listing-tagline">
+                            {business.tagline}
+                          </p>
+                        )}
 
                         <p className="business-listing-description">
                           {business.description}
@@ -425,26 +527,32 @@ export default function LocalBusinessesPage() {
                   <Search size={25} />
                 </div>
 
-                <h3>No matching businesses found.</h3>
+                <h3>
+                  {businesses.length === 0
+                    ? "Our local directory is growing."
+                    : "No matching businesses found."}
+                </h3>
 
                 <p>
-                  Try another search term or adjust your filters to discover
-                  more local businesses.
+                  {businesses.length === 0
+                    ? "There are no published business listings yet. Check back as we continue adding local businesses."
+                    : "Try another search term or adjust your filters to discover more local businesses."}
                 </p>
 
-                <button
-                  type="button"
-                  className="business-directory-clear"
-                  onClick={clearFilters}
-                >
-                  Clear search and filters
-                  <X size={15} />
-                </button>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    className="business-directory-clear"
+                    onClick={clearFilters}
+                  >
+                    Clear search and filters
+                    <X size={15} />
+                  </button>
+                )}
               </div>
             )}
           </div>
 
-          {/* NO CATEGORY MATCHES */}
           {filteredCategories.length === 0 && query && (
             <div className="business-no-category-match">
               <p>
