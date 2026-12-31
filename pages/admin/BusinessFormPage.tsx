@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -11,15 +11,12 @@ import {
   Clock3,
   Phone,
   MapPin,
-  Globe,
   Layers3,
   AlertCircle,
   CheckCircle2,
   LoaderCircle,
   Plus,
   Trash2,
-  Instagram,
-  Facebook,
   Eye,
   Star,
 } from "lucide-react";
@@ -171,6 +168,10 @@ export default function BusinessFormPage() {
 
   const [serviceInput, setServiceInput] = useState("");
 
+  // Keep the saved values so dedicated endpoints are called only when changed.
+  const initialStatus = useRef<BusinessStatus>("DRAFT");
+  const initialFeatured = useRef(false);
+
   const updateField = <K extends keyof BusinessFormState>(
     field: K,
     value: BusinessFormState[K]
@@ -197,6 +198,9 @@ export default function BusinessFormPage() {
     );
 
     const business = response.data;
+
+    initialStatus.current = business.status;
+    initialFeatured.current = business.isFeatured;
 
     const savedHours = createDefaultHours().map((defaultHour) => {
       const existing = business.hours?.find(
@@ -593,11 +597,6 @@ export default function BusinessFormPage() {
       setSaving(false);
     }
   };
-
-  // Original values are retained to determine whether the dedicated
-  // status and featured endpoints need to be called during an edit.
-  const initialStatus = useInitialValue(form.status);
-  const initialFeatured = useInitialValue(form.isFeatured);
 
   if (loading) {
     return (
@@ -1193,11 +1192,6 @@ export default function BusinessFormPage() {
       </form>
     </main>
   );
-}
-
-function useInitialValue<T>(value: T) {
-  const [initialValue] = useState(value);
-  return { current: initialValue };
 }
 
 function FormField({
