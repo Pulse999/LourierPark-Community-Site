@@ -31,6 +31,7 @@ import CommunityNewsPage from "../pages/CommunityNewsPage";
 import CommunityNewsArticlePage from "../pages/CommunityNewsArticlePage";
 import CommunityEventsPage from "../pages/CommunityEventsPage";
 import CommunityEventDetailPage from "../pages/CommunityEventDetailPage";
+import BusinessesManagementPage from "../pages/admin/BusinessesManagementPage";
 
 export default function App() {
   const location = useLocation();
@@ -142,6 +143,10 @@ export default function App() {
             <Route
               path="/admin"
               element={<Navigate to="/admin/dashboard" replace />}
+            />
+            <Route
+              path="/admin/businesses"
+              element={<BusinessesManagementPage />}
             />
 
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
