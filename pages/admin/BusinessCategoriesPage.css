@@ -1,0 +1,161 @@
+/* Business category administration */
+.business-categories-page {
+  width: min(100%, 1500px);
+  margin: 0 auto;
+  padding: 30px 34px 48px;
+  color: #173344;
+  animation: businessCategoriesEnter .24s ease-out;
+}
+@keyframes businessCategoriesEnter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.business-categories-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 25px;
+}
+.business-categories-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 19px;
+  color: #71818a;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.business-categories-back:hover { color: #287a4b; }
+.business-categories-title-row { display: flex; align-items: center; gap: 15px; }
+.business-categories-title-icon {
+  width: 48px; height: 48px; flex: 0 0 48px;
+  display: grid; place-items: center;
+  border-radius: 14px; color: #287a4b; background: #edf6ef;
+}
+.business-categories-title-row h1 {
+  margin: 0 0 5px; color: #173344; font-size: 25px; letter-spacing: -.65px; font-weight: 750;
+}
+.business-categories-title-row p { margin: 0; color: #7a898f; font-size: 12.5px; }
+.business-categories-header-actions { display: flex; align-items: center; gap: 9px; }
+.business-categories-button {
+  min-height: 39px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid transparent; border-radius: 9px; padding: 0 14px;
+  font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; transition: .18s ease;
+}
+.business-categories-button:disabled { opacity: .55; cursor: not-allowed; }
+.business-categories-button--primary { color: #fff; background: #287a4b; box-shadow: 0 3px 8px #287a4b20; }
+.business-categories-button--primary:hover:not(:disabled) { background: #20683e; transform: translateY(-1px); }
+.business-categories-button--secondary { color: #53656d; background: #fff; border-color: #dfe7e2; }
+.business-categories-button--secondary:hover:not(:disabled) { border-color: #9bb9a5; color: #287a4b; }
+.business-categories-alert {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin: 0 0 16px;
+  border: 1px solid; border-radius: 9px; font-size: 12px; line-height: 1.5;
+}
+.business-categories-alert span { flex: 1; }
+.business-categories-alert button { display: grid; place-items: center; padding: 3px; border: 0; background: transparent; cursor: pointer; color: inherit; }
+.business-categories-alert--error { color: #a33b37; background: #fff6f5; border-color: #f0d5d2; }
+.business-categories-alert--success { color: #287a4b; background: #f1f8f2; border-color: #d8e9da; }
+.business-categories-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-bottom: 17px; }
+.business-categories-stat-card {
+  min-height: 76px; display: flex; align-items: center; gap: 13px; padding: 14px 16px;
+  background: #fff; border: 1px solid #e5ece8; border-radius: 12px; box-shadow: 0 2px 7px #1c3b2c05;
+}
+.business-categories-stat-icon { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 10px; }
+.business-categories-stat-icon--green { color: #287a4b; background: #edf6ef; }
+.business-categories-stat-icon--blue { color: #527fae; background: #eef4fa; }
+.business-categories-stat-icon--amber { color: #b78735; background: #fbf5e9; }
+.business-categories-stat-card small { display: block; margin-bottom: 4px; color: #7c898e; font-size: 10px; font-weight: 600; }
+.business-categories-stat-card strong { color: #193747; font-size: 21px; line-height: 1; font-weight: 750; }
+.business-categories-panel { overflow: hidden; background: #fff; border: 1px solid #e4ebe7; border-radius: 13px; box-shadow: 0 3px 12px #183d2b06; }
+.business-categories-panel-heading {
+  min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 15px;
+  padding: 15px 18px; border-bottom: 1px solid #edf1ee;
+}
+.business-categories-panel-heading h2 { margin: 0 0 4px; font-size: 13px; font-weight: 750; color: #203b49; }
+.business-categories-panel-heading p { margin: 0; color: #879397; font-size: 10.5px; }
+.business-categories-count { padding: 5px 9px; color: #60736a; background: #f3f7f4; border: 1px solid #e6eee8; border-radius: 20px; font-size: 10px; font-weight: 650; white-space: nowrap; }
+.business-categories-toolbar { display: flex; align-items: center; padding: 12px 17px; border-bottom: 1px solid #edf1ee; }
+.business-categories-search {
+  width: min(100%, 350px); height: 36px; display: flex; align-items: center; gap: 9px;
+  padding: 0 10px; color: #91a09b; background: #fff; border: 1px solid #dfe7e2; border-radius: 8px;
+}
+.business-categories-search:focus-within { border-color: #8db69a; box-shadow: 0 0 0 3px #287a4b12; }
+.business-categories-search input { min-width: 0; flex: 1; border: 0; outline: 0; color: #24404d; background: transparent; font: inherit; font-size: 11px; }
+.business-categories-search input::placeholder { color: #a0aaa9; }
+.business-categories-search button { display: grid; place-items: center; border: 0; padding: 2px; color: #84918d; background: transparent; cursor: pointer; }
+.business-categories-table-wrap { overflow-x: auto; }
+.business-categories-table { width: 100%; border-collapse: collapse; text-align: left; }
+.business-categories-table th {
+  padding: 12px 16px; color: #8a9694; background: #fafcfb; border-bottom: 1px solid #edf1ee;
+  font-size: 9px; font-weight: 750; letter-spacing: .055em; text-transform: uppercase; white-space: nowrap;
+}
+.business-categories-table td { padding: 13px 16px; border-bottom: 1px solid #f0f3f1; color: #52646b; font-size: 11px; vertical-align: middle; }
+.business-categories-table tbody tr:last-child td { border-bottom: 0; }
+.business-categories-table tbody tr:hover { background: #fcfdfc; }
+.business-categories-name-cell { display: flex; align-items: center; gap: 11px; min-width: 220px; }
+.business-categories-category-icon { width: 35px; height: 35px; flex: 0 0 35px; display: grid; place-items: center; color: #287a4b; background: #eff6f0; border-radius: 9px; font-size: 13px; font-weight: 700; }
+.business-categories-name-cell strong { display: block; margin-bottom: 4px; color: #203b49; font-size: 11px; font-weight: 700; }
+.business-categories-name-cell small { display: block; max-width: 330px; overflow: hidden; color: #899594; font-size: 9.5px; text-overflow: ellipsis; white-space: nowrap; }
+.business-categories-table code { padding: 4px 6px; color: #65756f; background: #f5f8f6; border-radius: 5px; font-size: 10px; }
+.business-categories-usage { display: inline-flex; padding: 5px 8px; color: #77847f; background: #f5f7f6; border-radius: 6px; font-size: 9.5px; font-weight: 650; white-space: nowrap; }
+.business-categories-usage.is-used { color: #287a4b; background: #edf6ef; }
+.business-categories-sort { color: #64756d; font-variant-numeric: tabular-nums; }
+.business-categories-actions-heading { text-align: right; }
+.business-categories-row-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.business-categories-row-actions button {
+  width: 30px; height: 30px; display: grid; place-items: center; color: #71817b; background: #fff;
+  border: 1px solid #e2e9e4; border-radius: 7px; cursor: pointer; transition: .16s ease;
+}
+.business-categories-row-actions button:hover:not(:disabled) { color: #287a4b; border-color: #a8c9b1; background: #f6faf7; }
+.business-categories-row-actions button.is-danger:hover:not(:disabled) { color: #b84b45; border-color: #edc7c3; background: #fff8f7; }
+.business-categories-row-actions button:disabled { opacity: .35; cursor: not-allowed; }
+.business-categories-state, .business-categories-empty { min-height: 210px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #85928e; font-size: 11px; }
+.business-categories-empty { padding: 30px 18px; text-align: center; }
+.business-categories-empty > div { width: 48px; height: 48px; display: grid; place-items: center; color: #719b7d; background: #eff6f0; border-radius: 13px; }
+.business-categories-empty strong { color: #314b56; font-size: 13px; }
+.business-categories-empty p { max-width: 350px; margin: 0 0 7px; color: #899692; font-size: 11px; line-height: 1.6; }
+.business-categories-modal-backdrop {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px;
+  background: #102a25a6; backdrop-filter: blur(3px); animation: businessCategoriesFade .16s ease-out;
+}
+@keyframes businessCategoriesFade { from { opacity: 0; } to { opacity: 1; } }
+.business-categories-modal { width: min(100%, 570px); overflow: hidden; background: #fff; border: 1px solid #e4ebe7; border-radius: 14px; box-shadow: 0 22px 70px #0b201b35; animation: businessCategoriesModalIn .2s ease-out; }
+@keyframes businessCategoriesModalIn { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.business-categories-modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; padding: 19px 21px; border-bottom: 1px solid #edf1ee; }
+.business-categories-modal-header > div { display: flex; align-items: center; gap: 11px; }
+.business-categories-modal-icon { width: 37px; height: 37px; display: grid; place-items: center; color: #287a4b; background: #edf6ef; border-radius: 10px; }
+.business-categories-modal-header h2 { margin: 0 0 4px; color: #203b49; font-size: 15px; }
+.business-categories-modal-header p { margin: 0; color: #87938f; font-size: 10.5px; }
+.business-categories-modal-header > button { display: grid; place-items: center; padding: 5px; color: #7d8985; background: transparent; border: 0; cursor: pointer; }
+.business-categories-modal-body { display: grid; gap: 16px; padding: 20px 21px; }
+.business-categories-field { display: grid; gap: 7px; color: #43575f; font-size: 10.5px; font-weight: 700; }
+.business-categories-field > span b { color: #c14c45; }
+.business-categories-field input, .business-categories-field textarea {
+  width: 100%; box-sizing: border-box; min-height: 39px; padding: 9px 11px; color: #263f4a;
+  background: #fff; border: 1px solid #dfe7e2; border-radius: 7px; outline: 0; font: inherit; font-size: 11px; font-weight: 450; resize: vertical;
+}
+.business-categories-field input:focus, .business-categories-field textarea:focus { border-color: #8db69a; box-shadow: 0 0 0 3px #287a4b12; }
+.business-categories-field small { color: #929d99; font-size: 9px; font-weight: 450; line-height: 1.45; }
+.business-categories-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.business-categories-slug-preview { display: grid; gap: 5px; padding: 11px 12px; background: #f7faf8; border: 1px solid #e8efea; border-radius: 8px; }
+.business-categories-slug-preview span { color: #77857e; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.business-categories-slug-preview code { color: #2f6744; font-size: 11px; }
+.business-categories-slug-preview small { color: #929d99; font-size: 9px; }
+.business-categories-modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 21px; background: #fbfcfb; border-top: 1px solid #edf1ee; }
+.business-categories-spin { animation: businessCategoriesSpin 1s linear infinite; }
+@keyframes businessCategoriesSpin { to { transform: rotate(360deg); } }
+@media (max-width: 760px) {
+  .business-categories-page { padding: 22px 16px 36px; }
+  .business-categories-header { align-items: flex-start; flex-direction: column; }
+  .business-categories-header-actions { width: 100%; }
+  .business-categories-header-actions .business-categories-button { flex: 1; }
+  .business-categories-stats { grid-template-columns: 1fr; gap: 9px; }
+  .business-categories-panel-heading { align-items: flex-start; }
+  .business-categories-form-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .business-categories-page, .business-categories-modal-backdrop, .business-categories-modal { animation: none; }
+  .business-categories-button, .business-categories-row-actions button { transition: none; }
+}
