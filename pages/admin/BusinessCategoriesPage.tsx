@@ -2,17 +2,36 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowLeft,
+  CakeSlice,
+  Car,
   CheckCircle2,
+  Coffee,
+  Droplets,
   FolderTree,
+  Hammer,
   Hash,
+  HeartPulse,
+  Laptop,
   LoaderCircle,
+  Paintbrush,
+  PawPrint,
   Pencil,
   Plus,
+  Printer,
   RefreshCw,
+  Scissors,
   Search,
+  Shirt,
+  ShoppingBasket,
+  Sprout,
   Tag,
   Trash2,
+  Truck,
+  Utensils,
+  Wrench,
   X,
+  Zap,
+  type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../../src/api/client";
@@ -46,7 +65,33 @@ interface CategoryForm {
   sortOrder: string;
 }
 
-const emptyForm: CategoryForm = {
+
+const categoryIconMap: Record<string, LucideIcon> = {
+  utensils: Utensils,
+  "cake-slice": CakeSlice,
+  coffee: Coffee,
+  scissors: Scissors,
+  car: Car,
+  wrench: Wrench,
+  sprout: Sprout,
+  hammer: Hammer,
+  paintbrush: Paintbrush,
+  droplets: Droplets,
+  zap: Zap,
+  laptop: Laptop,
+  printer: Printer,
+  "shopping-basket": ShoppingBasket,
+  shirt: Shirt,
+  "paw-print": PawPrint,
+  "heart-pulse": HeartPulse,
+  truck: Truck,
+};
+
+const getCategoryIcon = (value: string | null): LucideIcon => {
+  const key = (value ?? "").trim().toLowerCase().replace(/[_ ]+/g, "-");
+  return categoryIconMap[key] ?? Tag;
+};
+\nconst emptyForm: CategoryForm = {
   name: "",
   description: "",
   icon: "",
@@ -386,7 +431,10 @@ export default function BusinessCategoriesPage() {
                       <td>
                         <div className="business-categories-name-cell">
                           <span className="business-categories-category-icon">
-                            {category.icon ? <span>{category.icon}</span> : <Tag size={17} />}
+                            {(() => {
+                              const CategoryIcon = getCategoryIcon(category.icon);
+                              return <CategoryIcon size={17} strokeWidth={1.9} aria-hidden="true" />;
+                            })()}
                           </span>
                           <div>
                             <strong>{category.name}</strong>

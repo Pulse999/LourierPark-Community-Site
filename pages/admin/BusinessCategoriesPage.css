@@ -95,7 +95,30 @@
 .business-categories-table tbody tr:last-child td { border-bottom: 0; }
 .business-categories-table tbody tr:hover { background: #fcfdfc; }
 .business-categories-name-cell { display: flex; align-items: center; gap: 11px; min-width: 220px; }
-.business-categories-category-icon { width: 35px; height: 35px; flex: 0 0 35px; display: grid; place-items: center; color: #287a4b; background: #eff6f0; border-radius: 9px; font-size: 13px; font-weight: 700; }
+.business-categories-category-icon {
+  width: 35px;
+  height: 35px;
+  min-width: 35px;
+  flex: 0 0 35px;
+  display: grid;
+  place-items: center;
+  color: #287a4b;
+  background: #eff6f0;
+  border-radius: 9px;
+}
+.business-categories-name-cell {
+  gap: 13px;
+}
+.business-categories-name-cell > div {
+  min-width: 0;
+  flex: 1;
+}
+.business-categories-name-cell strong {
+  line-height: 1.35;
+}
+.business-categories-name-cell small {
+  line-height: 1.35;
+}
 .business-categories-name-cell strong { display: block; margin-bottom: 4px; color: #203b49; font-size: 11px; font-weight: 700; }
 .business-categories-name-cell small { display: block; max-width: 330px; overflow: hidden; color: #899594; font-size: 9.5px; text-overflow: ellipsis; white-space: nowrap; }
 .business-categories-table code { padding: 4px 6px; color: #65756f; background: #f5f8f6; border-radius: 5px; font-size: 10px; }
