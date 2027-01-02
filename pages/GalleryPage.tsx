@@ -61,7 +61,7 @@ const photos = [
     category: "Neighbourhood",
   },
   {
-    src: "/images/LP-Guesthouse.jpg",
+    src: "/images/LP New Pics/Fun3.jpeg",
     title: "Local places",
     category: "Places",
   },

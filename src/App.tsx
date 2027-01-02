@@ -34,6 +34,10 @@ import CommunityEventDetailPage from "../pages/CommunityEventDetailPage";
 import BusinessesManagementPage from "../pages/admin/BusinessesManagementPage";
 import BusinessFormPage from "../pages/admin/BusinessFormPage";
 import BusinessCategoriesPage from "../pages/admin/BusinessCategoriesPage";
+import OrganisationsManagementPage from "../pages/admin/OrganisationsManagementPage";
+import OrganisationFormPage from "../pages/admin/OrganisationFormPage";
+import CommunityOrganisationsPage from "../pages/CommunityOrganisationsPage";
+import CommunityOrganisationProfilePage from "../pages/CommunityOrganisationProfilePage";
 
 export default function App() {
   const location = useLocation();
@@ -103,13 +107,12 @@ export default function App() {
 
             <Route
               path="/community/organisations"
-              element={
-                <SimplePage
-                  eyebrow="Community"
-                  title="The groups that bring us together."
-                  body="Discover the organisations, initiatives and groups contributing to LourierPark."
-                />
-              }
+              element={<CommunityOrganisationsPage />}
+            />
+
+            <Route
+              path="/community/organisations/:slug"
+              element={<CommunityOrganisationProfilePage />}
             />
 
             <Route
@@ -162,6 +165,21 @@ export default function App() {
             <Route
               path="/admin/businesses/:id/edit"
               element={<BusinessFormPage />}
+            />
+
+            <Route
+              path="/admin/organisations"
+              element={<OrganisationsManagementPage />}
+            />
+
+            <Route
+              path="/admin/organisations/new"
+              element={<OrganisationFormPage />}
+            />
+
+            <Route
+              path="/admin/organisations/:id/edit"
+              element={<OrganisationFormPage />}
             />
 
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
