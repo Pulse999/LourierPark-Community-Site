@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -18,6 +19,7 @@ interface BusinessCategory {
   name: string;
   slug: string;
   icon?: string | null;
+  description?: string | null;
 }
 
 interface BusinessRecord {
@@ -87,9 +89,16 @@ export default function BusinessCategoryPage() {
     };
   }, []);
 
-  const matchingBusinessCategory = businesses.find(
-    (business) => business.category.id === categoryId
-  )?.category;
+  // Resolve the category using either its database ID or URL slug.
+  const matchingBusinessCategory = useMemo(
+    () =>
+      businesses.find(
+        (business) =>
+          business.category?.id === categoryId ||
+          business.category?.slug === categoryId
+      )?.category,
+    [businesses, categoryId]
+  );
 
   const staticCategory = categoryId
     ? getBusinessCategory(categoryId)
@@ -97,10 +106,13 @@ export default function BusinessCategoryPage() {
 
   const category = staticCategory ?? matchingBusinessCategory;
 
+  // Match published businesses against both the database ID and slug.
   const categoryBusinesses = useMemo(
     () =>
       businesses.filter(
-        (business) => business.category.id === categoryId
+        (business) =>
+          business.category?.id === categoryId ||
+          business.category?.slug === categoryId
       ),
     [businesses, categoryId]
   );
@@ -108,7 +120,7 @@ export default function BusinessCategoryPage() {
   const availableServices = useMemo(
     () =>
       Array.from(
-        new Set(categoryBusinesses.flatMap((business) => business.services))
+        new Set(categoryBusinesses.flatMap((business) => business.services ?? []))
       ).sort((a, b) => a.localeCompare(b)),
     [categoryBusinesses]
   );
@@ -121,7 +133,7 @@ export default function BusinessCategoryPage() {
         business.name,
         business.tagline ?? "",
         business.description,
-        ...business.services,
+        ...(business.services ?? []),
       ]
         .join(" ")
         .toLowerCase();
@@ -130,7 +142,7 @@ export default function BusinessCategoryPage() {
 
       const matchesService =
         !selectedService ||
-        business.services.includes(selectedService);
+        (business.services ?? []).includes(selectedService);
 
       return matchesSearch && matchesService;
     });
@@ -204,6 +216,7 @@ export default function BusinessCategoryPage() {
 
               <p>
                 {staticCategory?.description ??
+                  matchingBusinessCategory?.description ??
                   "Discover businesses and services in this category."}
               </p>
             </div>
@@ -403,7 +416,7 @@ export default function BusinessCategoryPage() {
                             {business.description}
                           </p>
 
-                          {business.services.length > 0 && (
+                          {(business.services ?? []).length > 0 && (
                             <div className="business-listing-services">
                               {business.services.slice(0, 3).map((service) => (
                                 <span key={service}>{service}</span>

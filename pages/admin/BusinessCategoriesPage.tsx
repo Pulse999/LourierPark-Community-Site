@@ -65,7 +65,6 @@ interface CategoryForm {
   sortOrder: string;
 }
 
-
 const categoryIconMap: Record<string, LucideIcon> = {
   utensils: Utensils,
   "cake-slice": CakeSlice,
@@ -91,7 +90,7 @@ const getCategoryIcon = (value: string | null): LucideIcon => {
   const key = (value ?? "").trim().toLowerCase().replace(/[_ ]+/g, "-");
   return categoryIconMap[key] ?? Tag;
 };
-\nconst emptyForm: CategoryForm = {
+const emptyForm: CategoryForm = {
   name: "",
   description: "",
   icon: "",
@@ -99,7 +98,9 @@ const getCategoryIcon = (value: string | null): LucideIcon => {
 };
 
 const getErrorMessage = (error: unknown) =>
-  error instanceof Error ? error.message : "Something went wrong. Please try again.";
+  error instanceof Error
+    ? error.message
+    : "Something went wrong. Please try again.";
 
 export default function BusinessCategoriesPage() {
   const { hasPermission } = useAuth();
@@ -114,7 +115,8 @@ export default function BusinessCategoriesPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [formOpen, setFormOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<BusinessCategory | null>(null);
+  const [editingCategory, setEditingCategory] =
+    useState<BusinessCategory | null>(null);
   const [form, setForm] = useState<CategoryForm>(emptyForm);
 
   const loadCategories = useCallback(async (refresh = false) => {
@@ -124,7 +126,7 @@ export default function BusinessCategoriesPage() {
     setError("");
     try {
       const response = await apiRequest<ApiResponse<BusinessCategory[]>>(
-        "/admin/businesses/categories"
+        "/admin/businesses/categories",
       );
       setCategories(response.data ?? []);
     } catch (err) {
@@ -144,14 +146,18 @@ export default function BusinessCategoriesPage() {
     if (!term) return categories;
 
     return categories.filter((category) =>
-      [category.name, category.slug, category.description ?? "", category.icon ?? ""]
-        .some((value) => value.toLowerCase().includes(term))
+      [
+        category.name,
+        category.slug,
+        category.description ?? "",
+        category.icon ?? "",
+      ].some((value) => value.toLowerCase().includes(term)),
     );
   }, [categories, search]);
 
   const businessCount = categories.reduce(
     (total, category) => total + (category._count?.businesses ?? 0),
-    0
+    0,
   );
 
   const openCreateForm = () => {
@@ -228,7 +234,7 @@ export default function BusinessCategoriesPage() {
         {
           method: editingCategory ? "PATCH" : "POST",
           body: JSON.stringify(payload),
-        }
+        },
       );
 
       if (editingCategory) {
@@ -236,8 +242,8 @@ export default function BusinessCategoriesPage() {
           current.map((category) =>
             category.id === editingCategory.id
               ? { ...category, ...response.data, _count: category._count }
-              : category
-          )
+              : category,
+          ),
         );
         setNotice("Category updated successfully.");
       } else {
@@ -260,13 +266,13 @@ export default function BusinessCategoriesPage() {
 
     if (count > 0) {
       setError(
-        `“${category.name}” cannot be deleted because it contains ${count} business listing(s). Move those businesses to another category first.`
+        `“${category.name}” cannot be deleted because it contains ${count} business listing(s). Move those businesses to another category first.`,
       );
       return;
     }
 
     const confirmed = window.confirm(
-      `Permanently delete the category “${category.name}”? This action cannot be undone.`
+      `Permanently delete the category “${category.name}”? This action cannot be undone.`,
     );
     if (!confirmed) return;
 
@@ -277,10 +283,10 @@ export default function BusinessCategoriesPage() {
     try {
       await apiRequest<ApiResponse<{ id: string }>>(
         `/admin/businesses/categories/${category.id}`,
-        { method: "DELETE" }
+        { method: "DELETE" },
       );
       setCategories((current) =>
-        current.filter((item) => item.id !== category.id)
+        current.filter((item) => item.id !== category.id),
       );
       setNotice(`“${category.name}” was deleted.`);
     } catch (err) {
@@ -306,7 +312,10 @@ export default function BusinessCategoriesPage() {
             </div>
             <div>
               <h1>Business categories</h1>
-              <p>Organise local businesses into clear categories for the community directory.</p>
+              <p>
+                Organise local businesses into clear categories for the
+                community directory.
+              </p>
             </div>
           </div>
         </div>
@@ -318,7 +327,11 @@ export default function BusinessCategoriesPage() {
             onClick={() => void loadCategories(true)}
             disabled={refreshing || loading}
           >
-            {refreshing ? <LoaderCircle size={16} className="business-categories-spin" /> : <RefreshCw size={16} />}
+            {refreshing ? (
+              <LoaderCircle size={16} className="business-categories-spin" />
+            ) : (
+              <RefreshCw size={16} />
+            )}
             Refresh
           </button>
           {canManage && (
@@ -335,37 +348,75 @@ export default function BusinessCategoriesPage() {
       </header>
 
       {error && (
-        <div className="business-categories-alert business-categories-alert--error" role="alert">
+        <div
+          className="business-categories-alert business-categories-alert--error"
+          role="alert"
+        >
           <AlertCircle size={18} />
           <span>{error}</span>
-          <button type="button" onClick={() => setError("")} aria-label="Dismiss error">
+          <button
+            type="button"
+            onClick={() => setError("")}
+            aria-label="Dismiss error"
+          >
             <X size={16} />
           </button>
         </div>
       )}
 
       {notice && (
-        <div className="business-categories-alert business-categories-alert--success" role="status">
+        <div
+          className="business-categories-alert business-categories-alert--success"
+          role="status"
+        >
           <CheckCircle2 size={18} />
           <span>{notice}</span>
-          <button type="button" onClick={() => setNotice("")} aria-label="Dismiss notification">
+          <button
+            type="button"
+            onClick={() => setNotice("")}
+            aria-label="Dismiss notification"
+          >
             <X size={16} />
           </button>
         </div>
       )}
 
-      <section className="business-categories-stats" aria-label="Category statistics">
+      <section
+        className="business-categories-stats"
+        aria-label="Category statistics"
+      >
         <div className="business-categories-stat-card">
-          <span className="business-categories-stat-icon business-categories-stat-icon--green"><FolderTree size={19} /></span>
-          <div><small>Total categories</small><strong>{categories.length}</strong></div>
+          <span className="business-categories-stat-icon business-categories-stat-icon--green">
+            <FolderTree size={19} />
+          </span>
+          <div>
+            <small>Total categories</small>
+            <strong>{categories.length}</strong>
+          </div>
         </div>
         <div className="business-categories-stat-card">
-          <span className="business-categories-stat-icon business-categories-stat-icon--blue"><Tag size={19} /></span>
-          <div><small>Business listings assigned</small><strong>{businessCount}</strong></div>
+          <span className="business-categories-stat-icon business-categories-stat-icon--blue">
+            <Tag size={19} />
+          </span>
+          <div>
+            <small>Business listings assigned</small>
+            <strong>{businessCount}</strong>
+          </div>
         </div>
         <div className="business-categories-stat-card">
-          <span className="business-categories-stat-icon business-categories-stat-icon--amber"><Hash size={19} /></span>
-          <div><small>Available for assignment</small><strong>{categories.filter((category) => (category._count?.businesses ?? 0) === 0).length}</strong></div>
+          <span className="business-categories-stat-icon business-categories-stat-icon--amber">
+            <Hash size={19} />
+          </span>
+          <div>
+            <small>Available for assignment</small>
+            <strong>
+              {
+                categories.filter(
+                  (category) => (category._count?.businesses ?? 0) === 0,
+                ).length
+              }
+            </strong>
+          </div>
         </div>
       </section>
 
@@ -375,7 +426,10 @@ export default function BusinessCategoriesPage() {
             <h2>Directory categories</h2>
             <p>Categories are displayed in sort order, then alphabetically.</p>
           </div>
-          <span className="business-categories-count">{filteredCategories.length} {filteredCategories.length === 1 ? "category" : "categories"}</span>
+          <span className="business-categories-count">
+            {filteredCategories.length}{" "}
+            {filteredCategories.length === 1 ? "category" : "categories"}
+          </span>
         </div>
 
         <div className="business-categories-toolbar">
@@ -388,7 +442,11 @@ export default function BusinessCategoriesPage() {
               aria-label="Search categories"
             />
             {search && (
-              <button type="button" onClick={() => setSearch("")} aria-label="Clear search">
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+              >
                 <X size={15} />
               </button>
             )}
@@ -402,11 +460,23 @@ export default function BusinessCategoriesPage() {
           </div>
         ) : filteredCategories.length === 0 ? (
           <div className="business-categories-empty">
-            <div><FolderTree size={25} /></div>
-            <strong>{search ? "No matching categories" : "No categories created yet"}</strong>
-            <p>{search ? "Try a different search term." : "Create categories to organise local businesses in the directory."}</p>
+            <div>
+              <FolderTree size={25} />
+            </div>
+            <strong>
+              {search ? "No matching categories" : "No categories created yet"}
+            </strong>
+            <p>
+              {search
+                ? "Try a different search term."
+                : "Create categories to organise local businesses in the directory."}
+            </p>
             {canManage && !search && (
-              <button type="button" className="business-categories-button business-categories-button--primary" onClick={openCreateForm}>
+              <button
+                type="button"
+                className="business-categories-button business-categories-button--primary"
+                onClick={openCreateForm}
+              >
                 <Plus size={16} /> Create first category
               </button>
             )}
@@ -420,7 +490,11 @@ export default function BusinessCategoriesPage() {
                   <th>Slug</th>
                   <th>Business listings</th>
                   <th>Sort order</th>
-                  {canManage && <th className="business-categories-actions-heading">Actions</th>}
+                  {canManage && (
+                    <th className="business-categories-actions-heading">
+                      Actions
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -432,27 +506,51 @@ export default function BusinessCategoriesPage() {
                         <div className="business-categories-name-cell">
                           <span className="business-categories-category-icon">
                             {(() => {
-                              const CategoryIcon = getCategoryIcon(category.icon);
-                              return <CategoryIcon size={17} strokeWidth={1.9} aria-hidden="true" />;
+                              const CategoryIcon = getCategoryIcon(
+                                category.icon,
+                              );
+                              return (
+                                <CategoryIcon
+                                  size={17}
+                                  strokeWidth={1.9}
+                                  aria-hidden="true"
+                                />
+                              );
                             })()}
                           </span>
                           <div>
                             <strong>{category.name}</strong>
-                            <small>{category.description || "No description provided"}</small>
+                            <small>
+                              {category.description ||
+                                "No description provided"}
+                            </small>
                           </div>
                         </div>
                       </td>
-                      <td><code>{category.slug}</code></td>
                       <td>
-                        <span className={`business-categories-usage ${count ? "is-used" : ""}`}>
+                        <code>{category.slug}</code>
+                      </td>
+                      <td>
+                        <span
+                          className={`business-categories-usage ${count ? "is-used" : ""}`}
+                        >
                           {count} {count === 1 ? "listing" : "listings"}
                         </span>
                       </td>
-                      <td><span className="business-categories-sort">{category.sortOrder}</span></td>
+                      <td>
+                        <span className="business-categories-sort">
+                          {category.sortOrder}
+                        </span>
+                      </td>
                       {canManage && (
                         <td>
                           <div className="business-categories-row-actions">
-                            <button type="button" onClick={() => openEditForm(category)} aria-label={`Edit ${category.name}`} title="Edit category">
+                            <button
+                              type="button"
+                              onClick={() => openEditForm(category)}
+                              aria-label={`Edit ${category.name}`}
+                              title="Edit category"
+                            >
                               <Pencil size={15} />
                             </button>
                             <button
@@ -461,9 +559,20 @@ export default function BusinessCategoriesPage() {
                               onClick={() => void handleDelete(category)}
                               disabled={deletingId === category.id || count > 0}
                               aria-label={`Delete ${category.name}`}
-                              title={count > 0 ? "Move businesses out of this category before deleting" : "Delete category"}
+                              title={
+                                count > 0
+                                  ? "Move businesses out of this category before deleting"
+                                  : "Delete category"
+                              }
                             >
-                              {deletingId === category.id ? <LoaderCircle size={15} className="business-categories-spin" /> : <Trash2 size={15} />}
+                              {deletingId === category.id ? (
+                                <LoaderCircle
+                                  size={15}
+                                  className="business-categories-spin"
+                                />
+                              ) : (
+                                <Trash2 size={15} />
+                              )}
                             </button>
                           </div>
                         </td>
@@ -478,63 +587,161 @@ export default function BusinessCategoriesPage() {
       </section>
 
       {formOpen && canManage && (
-        <div className="business-categories-modal-backdrop" role="presentation" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) closeForm();
-        }}>
-          <section className="business-categories-modal" role="dialog" aria-modal="true" aria-labelledby="business-category-form-title">
+        <div
+          className="business-categories-modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeForm();
+          }}
+        >
+          <section
+            className="business-categories-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="business-category-form-title"
+          >
             <header className="business-categories-modal-header">
               <div>
-                <span className="business-categories-modal-icon"><FolderTree size={19} /></span>
+                <span className="business-categories-modal-icon">
+                  <FolderTree size={19} />
+                </span>
                 <div>
-                  <h2 id="business-category-form-title">{editingCategory ? "Edit category" : "Create category"}</h2>
-                  <p>{editingCategory ? "Update the category details." : "Add a new category to the business directory."}</p>
+                  <h2 id="business-category-form-title">
+                    {editingCategory ? "Edit category" : "Create category"}
+                  </h2>
+                  <p>
+                    {editingCategory
+                      ? "Update the category details."
+                      : "Add a new category to the business directory."}
+                  </p>
                 </div>
               </div>
-              <button type="button" onClick={closeForm} disabled={saving} aria-label="Close form"><X size={19} /></button>
+              <button
+                type="button"
+                onClick={closeForm}
+                disabled={saving}
+                aria-label="Close form"
+              >
+                <X size={19} />
+              </button>
             </header>
 
             <form onSubmit={handleSubmit}>
               <div className="business-categories-modal-body">
                 {error && (
-                  <div className="business-categories-alert business-categories-alert--error" role="alert">
-                    <AlertCircle size={17} /><span>{error}</span>
-                    <button type="button" onClick={() => setError("")} aria-label="Dismiss error"><X size={15} /></button>
+                  <div
+                    className="business-categories-alert business-categories-alert--error"
+                    role="alert"
+                  >
+                    <AlertCircle size={17} />
+                    <span>{error}</span>
+                    <button
+                      type="button"
+                      onClick={() => setError("")}
+                      aria-label="Dismiss error"
+                    >
+                      <X size={15} />
+                    </button>
                   </div>
                 )}
                 <label className="business-categories-field">
-                  <span>Category name <b>*</b></span>
-                  <input value={form.name} onChange={(event) => updateField("name", event.target.value)} maxLength={100} placeholder="e.g. Food & Takeaways" required autoFocus />
-                  <small>Maximum 100 characters. The URL slug is generated automatically.</small>
+                  <span>
+                    Category name <b>*</b>
+                  </span>
+                  <input
+                    value={form.name}
+                    onChange={(event) =>
+                      updateField("name", event.target.value)
+                    }
+                    maxLength={100}
+                    placeholder="e.g. Food & Takeaways"
+                    required
+                    autoFocus
+                  />
+                  <small>
+                    Maximum 100 characters. The URL slug is generated
+                    automatically.
+                  </small>
                 </label>
                 <label className="business-categories-field">
                   <span>Description</span>
-                  <textarea value={form.description} onChange={(event) => updateField("description", event.target.value)} maxLength={500} rows={3} placeholder="Briefly describe the types of businesses in this category." />
+                  <textarea
+                    value={form.description}
+                    onChange={(event) =>
+                      updateField("description", event.target.value)
+                    }
+                    maxLength={500}
+                    rows={3}
+                    placeholder="Briefly describe the types of businesses in this category."
+                  />
                   <small>{form.description.length}/500 characters</small>
                 </label>
                 <div className="business-categories-form-grid">
                   <label className="business-categories-field">
                     <span>Icon identifier</span>
-                    <input value={form.icon} onChange={(event) => updateField("icon", event.target.value)} maxLength={80} placeholder="e.g. Utensils" />
+                    <input
+                      value={form.icon}
+                      onChange={(event) =>
+                        updateField("icon", event.target.value)
+                      }
+                      maxLength={80}
+                      placeholder="e.g. Utensils"
+                    />
                     <small>Optional icon name or identifier.</small>
                   </label>
                   <label className="business-categories-field">
                     <span>Sort order</span>
-                    <input type="number" min={0} max={10000} step={1} value={form.sortOrder} onChange={(event) => updateField("sortOrder", event.target.value)} />
+                    <input
+                      type="number"
+                      min={0}
+                      max={10000}
+                      step={1}
+                      value={form.sortOrder}
+                      onChange={(event) =>
+                        updateField("sortOrder", event.target.value)
+                      }
+                    />
                     <small>Lower numbers appear first.</small>
                   </label>
                 </div>
                 {editingCategory && (
                   <div className="business-categories-slug-preview">
-                    <span>Current URL slug</span><code>{editingCategory.slug}</code>
-                    <small>The slug is regenerated automatically if you change the category name.</small>
+                    <span>Current URL slug</span>
+                    <code>{editingCategory.slug}</code>
+                    <small>
+                      The slug is regenerated automatically if you change the
+                      category name.
+                    </small>
                   </div>
                 )}
               </div>
               <footer className="business-categories-modal-footer">
-                <button type="button" className="business-categories-button business-categories-button--secondary" onClick={closeForm} disabled={saving}>Cancel</button>
-                <button type="submit" className="business-categories-button business-categories-button--primary" disabled={saving}>
-                  {saving ? <LoaderCircle size={16} className="business-categories-spin" /> : <CheckCircle2 size={16} />}
-                  {saving ? "Saving..." : editingCategory ? "Save changes" : "Create category"}
+                <button
+                  type="button"
+                  className="business-categories-button business-categories-button--secondary"
+                  onClick={closeForm}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="business-categories-button business-categories-button--primary"
+                  disabled={saving}
+                >
+                  {saving ? (
+                    <LoaderCircle
+                      size={16}
+                      className="business-categories-spin"
+                    />
+                  ) : (
+                    <CheckCircle2 size={16} />
+                  )}
+                  {saving
+                    ? "Saving..."
+                    : editingCategory
+                      ? "Save changes"
+                      : "Create category"}
                 </button>
               </footer>
             </form>
