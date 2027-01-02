@@ -19,6 +19,7 @@ import homepageRoutes from "./routes/homepage.routes.js";
 import adminHomepageRoutes from "./routes/adminHomepage.routes.js";
 import adminBusinessRoutes from "./routes/adminBusiness.routes.js";
 import organisationRoutes from "./routes/organisation.routes.js";
+import adminOrganisationRoutes from "./routes/adminOrganisation.routes.js";
 
 import {
   doubleCsrfProtection,
@@ -145,6 +146,7 @@ app.use("/api/admin/administrators", administratorRoutes);
 app.use("/api/admin/businesses", adminBusinessRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/organisations", organisationRoutes);
+app.use("/api/admin/organisations", adminOrganisationRoutes);
 
 // API health check.
 app.get("/api/health", (_req, res) => {
