@@ -4,6 +4,10 @@ import type { Request, Response, NextFunction } from "express";
 import { prisma } from "../lib/prisma.js";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
 
+// -----------------------------------------------------
+// CONSTANTS AND TYPES
+// -----------------------------------------------------
+
 const ORGANISATION_STATUSES = [
   "DRAFT",
   "PUBLISHED",
@@ -11,13 +15,44 @@ const ORGANISATION_STATUSES = [
   "ARCHIVED",
 ] as const;
 
-type OrganisationStatus = (typeof ORGANISATION_STATUSES)[number];
+type OrganisationStatus =
+  (typeof ORGANISATION_STATUSES)[number];
 
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 100;
 
+type OrganisationUpdateData = {
+  name?: string;
+  slug?: string;
+  description?: string;
+  category?: string | null;
+  logo?: string | null;
+  coverImage?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  address?: string | null;
+  facebook?: string | null;
+  instagram?: string | null;
+  isFeatured?: boolean;
+};
+
+// -----------------------------------------------------
+// ADMIN AND REQUEST HELPERS
+// -----------------------------------------------------
+
 const getAdmin = (req: Request) =>
   (req as AuthenticatedRequest).admin;
+
+const getOrganisationId = (
+  req: Request
+): string | null => {
+  const id = req.params.id;
+
+  return typeof id === "string" && id.trim()
+    ? id.trim()
+    : null;
+};
 
 const sendError = (
   res: Response,
@@ -47,18 +82,24 @@ const isOrganisationStatus = (
   value: unknown
 ): value is OrganisationStatus =>
   typeof value === "string" &&
-  ORGANISATION_STATUSES.includes(value as OrganisationStatus);
+  ORGANISATION_STATUSES.includes(
+    value as OrganisationStatus
+  );
 
-const isValidEmail = (value: string): boolean => {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-};
+// -----------------------------------------------------
+// VALIDATION HELPERS
+// -----------------------------------------------------
+
+const isValidEmail = (value: string): boolean =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
 const isValidHttpUrl = (value: string): boolean => {
   try {
     const url = new URL(value);
 
     return (
-      (url.protocol === "https:" || url.protocol === "http:") &&
+      (url.protocol === "https:" ||
+        url.protocol === "http:") &&
       !url.username &&
       !url.password
     );
@@ -95,7 +136,9 @@ const generateOrganisationSlug = async (
     await prisma.communityOrganisation.findFirst({
       where: {
         slug,
-        ...(excludeId ? { id: { not: excludeId } } : {}),
+        ...(excludeId
+          ? { id: { not: excludeId } }
+          : {}),
       },
       select: { id: true },
     })
@@ -106,6 +149,10 @@ const generateOrganisationSlug = async (
 
   return slug;
 };
+
+// -----------------------------------------------------
+// AUDIT LOGGING
+// -----------------------------------------------------
 
 const writeAuditLog = async (
   req: Request,
@@ -131,6 +178,10 @@ const writeAuditLog = async (
     },
   });
 };
+
+// -----------------------------------------------------
+// ORGANISATION INPUT VALIDATION
+// -----------------------------------------------------
 
 const validateOrganisationInput = (
   body: Record<string, unknown>,
@@ -166,24 +217,29 @@ const validateOrganisationInput = (
     instagram: 2048,
   };
 
-  for (const [field, maximum] of Object.entries(stringLimits)) {
+  for (const [field, maximum] of Object.entries(
+    stringLimits
+  )) {
     if (
       body[field] !== undefined &&
       body[field] !== null &&
       (typeof body[field] !== "string" ||
-        (body[field] as string).trim().length > maximum)
+        (body[field] as string).trim().length >
+          maximum)
     ) {
       return `${field} must be a valid text value of no more than ${maximum} characters.`;
     }
   }
 
-  for (const field of [
+  const urlFields = [
     "logo",
     "coverImage",
     "website",
     "facebook",
     "instagram",
-  ]) {
+  ];
+
+  for (const field of urlFields) {
     const value = body[field];
 
     if (
@@ -213,6 +269,10 @@ const validateOrganisationInput = (
   return null;
 };
 
+// -----------------------------------------------------
+// PRISMA SELECT
+// -----------------------------------------------------
+
 const organisationSelect = {
   id: true,
   name: true,
@@ -234,7 +294,11 @@ const organisationSelect = {
   updatedAt: true,
 } as const;
 
+// -----------------------------------------------------
+// GET ALL ORGANISATIONS
 // GET /api/admin/organisations
+// -----------------------------------------------------
+
 export const getAdminOrganisations = async (
   req: Request,
   res: Response,
@@ -253,7 +317,10 @@ export const getAdminOrganisations = async (
 
     const page = Math.max(
       1,
-      Number.parseInt(String(req.query.page ?? "1"), 10) || 1
+      Number.parseInt(
+        String(req.query.page ?? "1"),
+        10
+      ) || 1
     );
 
     const requestedLimit = Number.parseInt(
@@ -263,35 +330,58 @@ export const getAdminOrganisations = async (
 
     const limit = Math.min(
       MAX_PAGE_SIZE,
-      Math.max(1, requestedLimit || DEFAULT_PAGE_SIZE)
+      Math.max(
+        1,
+        requestedLimit || DEFAULT_PAGE_SIZE
+      )
     );
 
     const where = {
       ...(search
         ? {
             OR: [
-              { name: { contains: search, mode: "insensitive" as const } },
-              { description: { contains: search, mode: "insensitive" as const } },
-              { category: { contains: search, mode: "insensitive" as const } },
+              {
+                name: {
+                  contains: search,
+                  mode: "insensitive" as const,
+                },
+              },
+              {
+                description: {
+                  contains: search,
+                  mode: "insensitive" as const,
+                },
+              },
+              {
+                category: {
+                  contains: search,
+                  mode: "insensitive" as const,
+                },
+              },
             ],
           }
         : {}),
-      ...(isOrganisationStatus(status) ? { status } : {}),
+      ...(isOrganisationStatus(status)
+        ? { status }
+        : {}),
     };
 
-    const [organisations, total] = await prisma.$transaction([
-      prisma.communityOrganisation.findMany({
-        where,
-        select: organisationSelect,
-        orderBy: [
-          { updatedAt: "desc" },
-          { name: "asc" },
-        ],
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      prisma.communityOrganisation.count({ where }),
-    ]);
+    const [organisations, total] =
+      await prisma.$transaction([
+        prisma.communityOrganisation.findMany({
+          where,
+          select: organisationSelect,
+          orderBy: [
+            { updatedAt: "desc" },
+            { name: "asc" },
+          ],
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        prisma.communityOrganisation.count({
+          where,
+        }),
+      ]);
 
     res.json({
       status: "success",
@@ -308,16 +398,29 @@ export const getAdminOrganisations = async (
   }
 };
 
+// -----------------------------------------------------
+// GET ORGANISATION BY ID
 // GET /api/admin/organisations/:id
+// -----------------------------------------------------
+
 export const getAdminOrganisationById = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
+    const organisationId = getOrganisationId(req);
+
+    if (!organisationId) {
+      sendError(res, 400, "Invalid organisation ID.");
+      return;
+    }
+
     const organisation =
       await prisma.communityOrganisation.findUnique({
-        where: { id: req.params.id },
+        where: {
+          id: organisationId,
+        },
         select: organisationSelect,
       });
 
@@ -335,7 +438,11 @@ export const getAdminOrganisationById = async (
   }
 };
 
+// -----------------------------------------------------
+// CREATE ORGANISATION
 // POST /api/admin/organisations
+// -----------------------------------------------------
+
 export const createOrganisation = async (
   req: Request,
   res: Response,
@@ -343,12 +450,18 @@ export const createOrganisation = async (
 ): Promise<void> => {
   try {
     if (!hasPermission(req, "organisations.create")) {
-      sendError(res, 403, "You do not have permission to create organisations.");
+      sendError(
+        res,
+        403,
+        "You do not have permission to create organisations."
+      );
       return;
     }
 
     const body = req.body as Record<string, unknown>;
-    const validationError = validateOrganisationInput(body, true);
+
+    const validationError =
+      validateOrganisationInput(body, true);
 
     if (validationError) {
       sendError(res, 400, validationError);
@@ -356,60 +469,77 @@ export const createOrganisation = async (
     }
 
     const name = (body.name as string).trim();
-    const slug = await generateOrganisationSlug(name);
 
-    const organisation = await prisma.communityOrganisation.create({
-      data: {
-        name,
-        slug,
-        description: (body.description as string).trim(),
-        category:
-          typeof body.category === "string"
-            ? body.category.trim() || null
-            : null,
-        logo:
-          typeof body.logo === "string"
-            ? body.logo.trim() || null
-            : null,
-        coverImage:
-          typeof body.coverImage === "string"
-            ? body.coverImage.trim() || null
-            : null,
-        email:
-          typeof body.email === "string"
-            ? body.email.trim() || null
-            : null,
-        phone:
-          typeof body.phone === "string"
-            ? body.phone.trim() || null
-            : null,
-        website:
-          typeof body.website === "string"
-            ? body.website.trim() || null
-            : null,
-        address:
-          typeof body.address === "string"
-            ? body.address.trim() || null
-            : null,
-        facebook:
-          typeof body.facebook === "string"
-            ? body.facebook.trim() || null
-            : null,
-        instagram:
-          typeof body.instagram === "string"
-            ? body.instagram.trim() || null
-            : null,
-        isFeatured: body.isFeatured === true,
-        status: "DRAFT",
-      },
-      select: organisationSelect,
-    });
+    const slug =
+      await generateOrganisationSlug(name);
+
+    const organisation =
+      await prisma.communityOrganisation.create({
+        data: {
+          name,
+          slug,
+          description: (
+            body.description as string
+          ).trim(),
+
+          category:
+            typeof body.category === "string"
+              ? body.category.trim() || null
+              : null,
+
+          logo:
+            typeof body.logo === "string"
+              ? body.logo.trim() || null
+              : null,
+
+          coverImage:
+            typeof body.coverImage === "string"
+              ? body.coverImage.trim() || null
+              : null,
+
+          email:
+            typeof body.email === "string"
+              ? body.email.trim() || null
+              : null,
+
+          phone:
+            typeof body.phone === "string"
+              ? body.phone.trim() || null
+              : null,
+
+          website:
+            typeof body.website === "string"
+              ? body.website.trim() || null
+              : null,
+
+          address:
+            typeof body.address === "string"
+              ? body.address.trim() || null
+              : null,
+
+          facebook:
+            typeof body.facebook === "string"
+              ? body.facebook.trim() || null
+              : null,
+
+          instagram:
+            typeof body.instagram === "string"
+              ? body.instagram.trim() || null
+              : null,
+
+          isFeatured: body.isFeatured === true,
+          status: "DRAFT",
+        },
+        select: organisationSelect,
+      });
 
     await writeAuditLog(
       req,
       "ORGANISATION_CREATED",
       organisation.id,
-      { name: organisation.name }
+      {
+        name: organisation.name,
+      }
     );
 
     res.status(201).json({
@@ -422,7 +552,11 @@ export const createOrganisation = async (
   }
 };
 
+// -----------------------------------------------------
+// UPDATE ORGANISATION
 // PATCH /api/admin/organisations/:id
+// -----------------------------------------------------
+
 export const updateOrganisation = async (
   req: Request,
   res: Response,
@@ -430,12 +564,25 @@ export const updateOrganisation = async (
 ): Promise<void> => {
   try {
     if (!hasPermission(req, "organisations.update")) {
-      sendError(res, 403, "You do not have permission to update organisations.");
+      sendError(
+        res,
+        403,
+        "You do not have permission to update organisations."
+      );
+      return;
+    }
+
+    const organisationId = getOrganisationId(req);
+
+    if (!organisationId) {
+      sendError(res, 400, "Invalid organisation ID.");
       return;
     }
 
     const body = req.body as Record<string, unknown>;
-    const validationError = validateOrganisationInput(body);
+
+    const validationError =
+      validateOrganisationInput(body);
 
     if (validationError) {
       sendError(res, 400, validationError);
@@ -453,8 +600,13 @@ export const updateOrganisation = async (
 
     const existing =
       await prisma.communityOrganisation.findUnique({
-        where: { id: req.params.id },
-        select: { id: true, name: true },
+        where: {
+          id: organisationId,
+        },
+        select: {
+          id: true,
+          name: true,
+        },
       });
 
     if (!existing) {
@@ -462,11 +614,9 @@ export const updateOrganisation = async (
       return;
     }
 
-    const data: Record<string, unknown> = {};
+    const data: OrganisationUpdateData = {};
 
     const textFields = [
-      "name",
-      "description",
       "category",
       "logo",
       "coverImage",
@@ -491,23 +641,32 @@ export const updateOrganisation = async (
 
     if (typeof body.name === "string") {
       if (!body.name.trim()) {
-        sendError(res, 400, "Organisation name cannot be empty.");
+        sendError(
+          res,
+          400,
+          "Organisation name cannot be empty."
+        );
         return;
       }
 
       data.name = body.name.trim();
 
       if (body.name.trim() !== existing.name) {
-        data.slug = await generateOrganisationSlug(
-          body.name.trim(),
-          existing.id
-        );
+        data.slug =
+          await generateOrganisationSlug(
+            body.name.trim(),
+            existing.id
+          );
       }
     }
 
     if (typeof body.description === "string") {
       if (!body.description.trim()) {
-        sendError(res, 400, "Organisation description cannot be empty.");
+        sendError(
+          res,
+          400,
+          "Organisation description cannot be empty."
+        );
         return;
       }
 
@@ -519,21 +678,30 @@ export const updateOrganisation = async (
     }
 
     if (Object.keys(data).length === 0) {
-      sendError(res, 400, "No valid changes were supplied.");
+      sendError(
+        res,
+        400,
+        "No valid changes were supplied."
+      );
       return;
     }
 
-    const organisation = await prisma.communityOrganisation.update({
-      where: { id: existing.id },
-      data,
-      select: organisationSelect,
-    });
+    const organisation =
+      await prisma.communityOrganisation.update({
+        where: {
+          id: existing.id,
+        },
+        data,
+        select: organisationSelect,
+      });
 
     await writeAuditLog(
       req,
       "ORGANISATION_UPDATED",
       organisation.id,
-      { updatedFields: Object.keys(data) }
+      {
+        updatedFields: Object.keys(data),
+      }
     );
 
     res.json({
@@ -546,7 +714,11 @@ export const updateOrganisation = async (
   }
 };
 
+// -----------------------------------------------------
+// UPDATE ORGANISATION STATUS
 // PATCH /api/admin/organisations/:id/status
+// -----------------------------------------------------
+
 export const updateOrganisationStatus = async (
   req: Request,
   res: Response,
@@ -554,24 +726,45 @@ export const updateOrganisationStatus = async (
 ): Promise<void> => {
   try {
     if (!hasPermission(req, "organisations.publish")) {
-      sendError(res, 403, "You do not have permission to manage publication.");
+      sendError(
+        res,
+        403,
+        "You do not have permission to manage publication."
+      );
       return;
     }
 
-    const { status } = req.body as { status?: unknown };
+    const organisationId = getOrganisationId(req);
+
+    if (!organisationId) {
+      sendError(res, 400, "Invalid organisation ID.");
+      return;
+    }
+
+    const { status } = req.body as {
+      status?: unknown;
+    };
 
     if (!isOrganisationStatus(status)) {
-      sendError(res, 400, "A valid organisation status is required.");
+      sendError(
+        res,
+        400,
+        "A valid organisation status is required."
+      );
       return;
     }
 
     const existing =
       await prisma.communityOrganisation.findUnique({
-        where: { id: req.params.id },
+        where: {
+          id: organisationId,
+        },
         select: {
           id: true,
           status: true,
           publishedAt: true,
+          name: true,
+          description: true,
         },
       });
 
@@ -584,18 +777,9 @@ export const updateOrganisationStatus = async (
       status === "PUBLISHED" &&
       existing.status !== "PUBLISHED"
     ) {
-      const requiredContent =
-        await prisma.communityOrganisation.findUnique({
-          where: { id: existing.id },
-          select: {
-            name: true,
-            description: true,
-          },
-        });
-
       if (
-        !requiredContent?.name.trim() ||
-        !requiredContent.description.trim()
+        !existing.name.trim() ||
+        !existing.description.trim()
       ) {
         sendError(
           res,
@@ -606,17 +790,20 @@ export const updateOrganisationStatus = async (
       }
     }
 
-    const organisation = await prisma.communityOrganisation.update({
-      where: { id: existing.id },
-      data: {
-        status,
-        publishedAt:
-          status === "PUBLISHED"
-            ? existing.publishedAt ?? new Date()
-            : existing.publishedAt,
-      },
-      select: organisationSelect,
-    });
+    const organisation =
+      await prisma.communityOrganisation.update({
+        where: {
+          id: existing.id,
+        },
+        data: {
+          status,
+          publishedAt:
+            status === "PUBLISHED"
+              ? existing.publishedAt ?? new Date()
+              : existing.publishedAt,
+        },
+        select: organisationSelect,
+      });
 
     await writeAuditLog(
       req,
@@ -638,7 +825,11 @@ export const updateOrganisationStatus = async (
   }
 };
 
+// -----------------------------------------------------
+// DELETE ORGANISATION
 // DELETE /api/admin/organisations/:id
+// -----------------------------------------------------
+
 export const deleteOrganisation = async (
   req: Request,
   res: Response,
@@ -646,14 +837,30 @@ export const deleteOrganisation = async (
 ): Promise<void> => {
   try {
     if (!hasPermission(req, "organisations.delete")) {
-      sendError(res, 403, "You do not have permission to delete organisations.");
+      sendError(
+        res,
+        403,
+        "You do not have permission to delete organisations."
+      );
+      return;
+    }
+
+    const organisationId = getOrganisationId(req);
+
+    if (!organisationId) {
+      sendError(res, 400, "Invalid organisation ID.");
       return;
     }
 
     const existing =
       await prisma.communityOrganisation.findUnique({
-        where: { id: req.params.id },
-        select: { id: true, name: true },
+        where: {
+          id: organisationId,
+        },
+        select: {
+          id: true,
+          name: true,
+        },
       });
 
     if (!existing) {
@@ -662,14 +869,18 @@ export const deleteOrganisation = async (
     }
 
     await prisma.communityOrganisation.delete({
-      where: { id: existing.id },
+      where: {
+        id: existing.id,
+      },
     });
 
     await writeAuditLog(
       req,
       "ORGANISATION_DELETED",
       existing.id,
-      { name: existing.name }
+      {
+        name: existing.name,
+      }
     );
 
     res.json({
